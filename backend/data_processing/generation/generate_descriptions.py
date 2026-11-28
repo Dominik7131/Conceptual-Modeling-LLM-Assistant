@@ -112,7 +112,8 @@ def main() -> None:
     user_choice = args.user_choice
     text_filtering_variation = args.filtering
 
-    llm_assistant = LLMAssistant(Settings().llm_backend_url)
+    settings = Settings()
+    llm_assistant = LLMAssistant(settings.llm_backend_url, settings.log_level)
 
     for index, domain_model in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):
