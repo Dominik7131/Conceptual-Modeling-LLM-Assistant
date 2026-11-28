@@ -1,9 +1,6 @@
 import argparse
-import sys
 
 from sentence_transformers import SentenceTransformer, util
-
-sys.path.append(".")
 
 from definitions.utility import PRONOUNS_TO_DETECT
 from utils.text_splitter import TextSplitter

@@ -4,7 +4,7 @@ import os
 
 from ufal.morphodita import Forms, TaggedLemmas, Tagger, TokenRanges
 
-CONFIG_FILE_PATH = os.path.join("text-filtering", "syntactic", "morphodita-config.json")
+CONFIG_FILE_PATH = os.path.join("text_filtering", "morphodita-config.json")
 
 
 # Code based on the `run_tagger` documentation: https://pypi.org/project/ufal.morphodita/

@@ -1,23 +1,15 @@
 import json
 import logging
 import os
-import sys
 
 from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME
 from definitions.utility import CLASSES_BLACK_LIST, Field, TextFilteringVariation, UserChoice
+from text_filtering.semantic_text_filterer import SemanticTextFilterer
+from text_filtering.syntactic_text_filterer import SyntacticTextFilterer
 from utils import text_utility
 from utils.llm_manager import LLMManager
 from utils.original_text_finder import OriginalTextFinder
 from utils.prompt_manager import PromptManager
-
-TEXT_FILTERING_DIRECTORY_NAME = "text-filtering"
-
-# The text filterers live in hyphenated directories, which Python cannot import as packages.
-sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "syntactic"))
-sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "semantic"))
-
-from semantic_text_filterer import SemanticTextFilterer  # noqa: E402
-from syntactic_text_filterer import SyntacticTextFilterer  # noqa: E402
 
 ITEMS_COUNT = 5
 IS_SYSTEM_MSG = True

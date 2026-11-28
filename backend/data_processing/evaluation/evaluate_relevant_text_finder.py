@@ -1,15 +1,6 @@
 import argparse
 import json
 import os
-import sys
-
-TEXT_FILTERING_DIRECTORY_NAME = "text-filtering"
-
-sys.path.append(".")
-sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "syntactic"))
-sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "semantic"))
-
-from syntactic_text_filterer import SyntacticTextFilterer
 
 from definitions.domain_modelling import (
     DOMAIN_DESCRIPTIONS_COUNT,
@@ -18,6 +9,7 @@ from definitions.domain_modelling import (
     DOMAIN_TEXTS_COUNT,
 )
 from definitions.utility import TextFilteringVariation, UserChoice
+from text_filtering.syntactic_text_filterer import SyntacticTextFilterer
 from utils.text_splitter import TextSplitter
 
 CSV_SEPARATOR = ","
@@ -267,7 +259,7 @@ def run_test(filtering_variation, is_print_failed_tests):
 
     elif filtering_variation == TextFilteringVariation.SEMANTIC.value:
         # Imported here because the semantic filterer loads PyTorch, which the other variations do not need.
-        from semantic_text_filterer import SemanticTextFilterer  # noqa: PLC0415
+        from text_filtering.semantic_text_filterer import SemanticTextFilterer  # noqa: PLC0415
 
         text_finder = SemanticTextFilterer()
 

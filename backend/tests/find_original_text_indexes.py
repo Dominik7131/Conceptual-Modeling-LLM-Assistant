@@ -1,6 +1,5 @@
 import sys
 
-sys.path.append(".")
 from definitions.utility import UserChoice
 from utils.original_text_finder import OriginalTextFinder
 

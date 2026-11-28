@@ -2,84 +2,84 @@
   "errors": [
     {
       "column": 33,
-      "path": "data-processing/evaluation/evaluate_relevant_text_finder.py",
+      "path": "data_processing/evaluation/evaluate_relevant_text_finder.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `get`",
       "severity": "error"
     },
     {
       "column": 42,
-      "path": "data-processing/evaluation/evaluate_suggestions.py",
+      "path": "data_processing/evaluation/evaluate_suggestions.py",
       "name": "unbound-name",
       "concise_description": "`matched_element_id` may be uninitialized",
       "severity": "error"
     },
     {
       "column": 24,
-      "path": "data-processing/evaluation/evaluate_suggestions.py",
+      "path": "data_processing/evaluation/evaluate_suggestions.py",
       "name": "unbound-name",
       "concise_description": "`is_isa` may be uninitialized",
       "severity": "error"
     },
     {
       "column": 9,
-      "path": "data-processing/evaluation/evaluate_suggestions.py",
+      "path": "data_processing/evaluation/evaluate_suggestions.py",
       "name": "unbound-name",
       "concise_description": "`precision_elements_list` may be uninitialized",
       "severity": "error"
     },
     {
       "column": 13,
-      "path": "data-processing/evaluation/evaluate_suggestions.py",
+      "path": "data_processing/evaluation/evaluate_suggestions.py",
       "name": "unbound-name",
       "concise_description": "`precision_elements_strict` may be uninitialized",
       "severity": "error"
     },
     {
       "column": 13,
-      "path": "data-processing/evaluation/evaluate_suggestions.py",
+      "path": "data_processing/evaluation/evaluate_suggestions.py",
       "name": "unbound-name",
       "concise_description": "`precision_elements_construct` may be uninitialized",
       "severity": "error"
     },
     {
       "column": 13,
-      "path": "data-processing/evaluation/evaluate_suggestions.py",
+      "path": "data_processing/evaluation/evaluate_suggestions.py",
       "name": "unbound-name",
       "concise_description": "`precision_elements_isa` may be uninitialized",
       "severity": "error"
     },
     {
       "column": 13,
-      "path": "data-processing/evaluation/evaluate_suggestions.py",
+      "path": "data_processing/evaluation/evaluate_suggestions.py",
       "name": "unbound-name",
       "concise_description": "`precision_elements_construct` may be uninitialized",
       "severity": "error"
     },
     {
       "column": 13,
-      "path": "data-processing/evaluation/evaluate_suggestions.py",
+      "path": "data_processing/evaluation/evaluate_suggestions.py",
       "name": "unbound-name",
       "concise_description": "`precision_elements_isa` may be uninitialized",
       "severity": "error"
     },
     {
       "column": 13,
-      "path": "data-processing/evaluation/evaluate_suggestions.py",
+      "path": "data_processing/evaluation/evaluate_suggestions.py",
       "name": "unbound-name",
       "concise_description": "`precision_elements_isa` may be uninitialized",
       "severity": "error"
     },
     {
       "column": 23,
-      "path": "data-processing/generation/generate_descriptions.py",
+      "path": "data_processing/generation/generate_descriptions.py",
       "name": "unbound-name",
       "concise_description": "`results` may be uninitialized",
       "severity": "error"
     },
     {
       "column": 17,
-      "path": "data-processing/generation/generate_suggestions.py",
+      "path": "data_processing/generation/generate_suggestions.py",
       "name": "unbound-name",
       "concise_description": "`llm_assistant` may be uninitialized",
       "severity": "error"

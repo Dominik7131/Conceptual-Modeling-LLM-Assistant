@@ -1,9 +1,6 @@
 import argparse
 import csv
 import os
-import sys
-
-sys.path.append(".")
 
 from definitions.domain_modelling import DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELS
 from definitions.utility import TextFilteringVariation, UserChoice

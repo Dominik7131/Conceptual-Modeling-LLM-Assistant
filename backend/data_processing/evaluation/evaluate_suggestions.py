@@ -4,8 +4,6 @@ import json
 import os
 import sys
 
-sys.path.append(".")
-
 from definitions.domain_modelling import (
     DOMAIN_DESCRIPTIONS_COUNT,
     DOMAIN_MODELING_DIRECTORY_PATH,

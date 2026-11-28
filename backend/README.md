@@ -32,7 +32,7 @@ To use any of the backend scripts:
 - download a model for syntactic text filtering from [this page](https://lindat.mff.cuni.cz/repository/xmlui/handle/11858/00-097C-0000-0023-68D9-0)
     - here is a [link to download model english-morphium-wsj-140407.zip](https://lindat.mff.cuni.cz/repository/xmlui/bitstream/handle/11858/00-097C-0000-0023-68D9-0/english-morphium-wsj-140407.zip?sequence=3&isAllowed=y)
     - extract the files
-    - set path to the `.tagger` file inside [backend/text-filtering/syntactic/morphodita-config.json](../backend/text-filtering/syntactic/morphodita-config.json)
+    - set path to the `.tagger` file inside [backend/text_filtering/morphodita-config.json](../backend/text_filtering/morphodita-config.json)
 - note: the model for semantic text filtering will download automatically
 
 - run python server
@@ -109,17 +109,17 @@ To use any of the backend scripts:
 
 - how to run the syntactic algorithm with arguments:
 
-      uv run python text-filtering/syntactic/syntactic_text_filterer.py --clss [class name used for filtering] --text [text to filter]
+      uv run python -m text_filtering.syntactic_text_filterer --clss [class name used for filtering] --text [text to filter]
 
 - how to run the semantic algorithm with arguments:
 
-      uv run python text-filtering/semantic/semantic_text_filterer.py --clss [class name used for filtering] --text [text to filter]
+      uv run python -m text_filtering.semantic_text_filterer --clss [class name used for filtering] --text [text to filter]
 
 
 <br/>
 
-## How to run data-processing scripts
-- these scripts are usually used in the order described [here](../backend/data-processing/README.md)
-- only the script [../backend/data-processing/evaluation/evaluate_relevant_text_finder.py](../backend/data-processing/evaluation/evaluate_relevant_text_finder.py) takes any arguments and is run like this:
+## How to run data processing scripts
+- these scripts are usually used in the order described [here](../backend/data_processing/README.md)
+- only the script [../backend/data_processing/evaluation/evaluate_relevant_text_finder.py](../backend/data_processing/evaluation/evaluate_relevant_text_finder.py) takes any arguments and is run like this:
 
-      uv run python data-processing/evaluation/evaluate_relevant_text_finder.py --filtering [filtering variation: none|syntactic|semantic]
+      uv run python -m data_processing.evaluation.evaluate_relevant_text_finder --filtering [filtering variation: none|syntactic|semantic]
