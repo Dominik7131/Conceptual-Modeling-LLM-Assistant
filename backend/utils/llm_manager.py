@@ -94,13 +94,12 @@ class LLMManager:
     ):
         """Sends given messages to LLM and returns generator object containing all successfully parsed objects.
 
-        :param messages list: messages to send to the LLM.
-        :param user_choice UserChoice: what type of items should LLM generate.
-        :param source_class string: name of the source class.
-        :param target_class string: name of the target class.
-        :param field_class string: name of the field to generate.
-        :param conceptual_model dictionary: user's conceptual model.
-        :rtype: Generator[tuple[dict[str, bool]
+        :param messages: messages to send to the LLM.
+        :param user_choice: what type of items should LLM generate.
+        :param source_class: name of the source class.
+        :param target_class: name of the target class.
+        :param field_name: name of the field to generate.
+        :param conceptual_model: user's conceptual model.
         """
         self._reset(messages, user_choice, source_class, target_class, field_name, conceptual_model)
 

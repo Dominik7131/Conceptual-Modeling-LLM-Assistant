@@ -6,10 +6,9 @@ import re
 def replace(string: str, replacements: dict[str, str], ignore_case: bool = False) -> str:
     """Given a string and a replacement map, it returns the replaced string.
 
-    :param str string: string to execute replacements on
-    :param dict replacements: replacement dictionary {value to find: value to replace}
-    :param bool ignore_case: whether the match should be case insensitive
-    :rtype: str
+    :param string: string to execute replacements on
+    :param replacements: replacement dictionary {value to find: value to replace}
+    :param ignore_case: whether the match should be case insensitive
     """
     # Edge case that would produce a weird regex and cause a KeyError
     if not replacements:

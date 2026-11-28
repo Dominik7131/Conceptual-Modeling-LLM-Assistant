@@ -50,16 +50,13 @@ def from_camel_case_to_standard_convention(text):
     return result
 
 
-def convert_string_to_standard_convention(text):
+def convert_string_to_standard_convention(text: str) -> str:
     """Convert text from any convention to a lowercased text in standard convention.
 
     Each word of the result is delimited with a space.
 
     :param text: text to be converted into standard convention
-    :type text: str
-
     :return: lowercased text in standard convention
-    :rtype: str
     """
     if not text:
         return ""

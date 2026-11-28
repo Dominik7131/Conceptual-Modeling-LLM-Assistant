@@ -24,10 +24,7 @@ def split_into_sentences(text: str) -> list[str]:
     to incorrect splitting because they are used as markers for splitting.
 
     :param text: text to be split into sentences
-    :type text: str
-
     :return: list of sentences
-    :rtype: list[str]
     """
     text = " " + text + "  "
     text = text.replace("\n", " ")
