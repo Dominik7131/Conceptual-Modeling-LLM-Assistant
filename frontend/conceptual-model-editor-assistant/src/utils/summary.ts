@@ -2,7 +2,8 @@ import { SummaryUserEvaluationBody } from "../definitions/fetch"
 import { UserChoiceSummary } from "../definitions/utility"
 import { DomainDescriptionSnapshot, ConceptualModelSnapshot, SummaryStyleSnapshot } from "../definitions/snapshots"
 import { getSnapshotDomainDescription, getSnapshotConceptualModel, getSnapshotSummaryStyle } from "./snapshot"
-import { SAVE_SUGGESTED_SUMMARY_URL, HEADER } from "../definitions/urls"
+import { SAVE_SUGGESTED_SUMMARY_URL } from "../definitions/urls"
+import { postJson } from "./postJson"
 import { FORCE_NO_DOMAIN_DESCRIPTION, SummaryConceptualModel } from "../definitions/summary"
 
 
@@ -26,7 +27,5 @@ export const handleSaveSuggestionSummary = (userChoice: UserChoiceSummary, isPos
         summaryType: userChoice, style: currentStyle, conceptualModel: currentConceptualModel
     }
 
-    const bodyDataJSON = JSON.stringify(suggestionData)
-
-    fetch(SAVE_SUGGESTED_SUMMARY_URL, { method: "POST", headers: HEADER, body: bodyDataJSON })
+    postJson(SAVE_SUGGESTED_SUMMARY_URL, suggestionData)
 }

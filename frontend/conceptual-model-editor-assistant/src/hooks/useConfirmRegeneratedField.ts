@@ -1,5 +1,6 @@
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil"
-import { HEADER, SAVE_SUGGESTED_SINGLE_FIELD_URL } from "../definitions/urls"
+import { SAVE_SUGGESTED_SINGLE_FIELD_URL } from "../definitions/urls"
+import { postJson } from "../utils/postJson"
 import { itemTypeToUserChoice } from "../utils/utility"
 import { getSnapshotDomainDescription, getSnapshotTextFilteringVariation } from "../utils/snapshot"
 import { onClearRegeneratedItem } from "../utils/editItem"
@@ -42,9 +43,7 @@ const useConfirmRegeneratedField = () =>
             sourceClass: sourceClass, isPositive: isPositive, textFilteringVariation: currentFilteringVariation,
             item: itemSnapshot
         }
-        const bodyDataJSON = JSON.stringify(bodyData)
-    
-        fetch(SAVE_SUGGESTED_SINGLE_FIELD_URL, { method: "POST", headers: HEADER, body: bodyDataJSON })
+        postJson(SAVE_SUGGESTED_SINGLE_FIELD_URL, bodyData)
     }
     
         
