@@ -23,3 +23,12 @@
 - purpose: test if we are correctly converting names into the standard convention because the LLM generates element names in any convention and we convert them into the standard convention for consistency
 - test data: name in any convention
 - output: corresponding name in the standard convention
+
+
+<br />
+
+
+## [is_bullet_point.py](is_bullet_point.py)
+- purpose: test if we correctly detect sentences that start with a bullet point marker, because the text splitter prepends the text before a list to each of its bullet points
+- test data: text with or without a bullet point marker, including an empty string
+- output: whether the text starts with a bullet point marker

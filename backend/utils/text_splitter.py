@@ -1,7 +1,7 @@
 import re
 
 from definitions.utility import PRONOUNS_TO_DETECT
-from utils.text_utility import TextUtility
+from utils import text_utility
 
 ALPHABETS = "([A-Za-z])"
 PREFIXES = "(Mr|St|Mrs|Ms|Dr)[.]"
@@ -113,7 +113,7 @@ class TextSplitter:
                 enhanced_chunks.append(sentence)
                 continue
 
-            is_bullet_point = TextUtility.is_bullet_point(sentence)
+            is_bullet_point = text_utility.is_bullet_point(sentence)
 
             if is_bullet_point_processing:
                 if is_bullet_point:

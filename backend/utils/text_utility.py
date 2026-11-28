@@ -1,23 +1,16 @@
-class TextUtility:
-    @staticmethod
-    def prettify_messages(messages):
+def prettify_messages(messages: list[dict[str, str]]) -> str:
+    """Return the messages as text with one "role: content" line per message."""
+    return "".join(f"{message['role']}: {message['content']}\n" for message in messages)
 
-        result = ""
-        for message in messages:
-            result += f"{message['role']}: {message['content']}\n"
 
-        return result
+def is_bullet_point(text: str) -> bool:
+    """Return whether the text starts with a bullet point marker such as "-", "(a)", "I)" or "15."."""
+    if not text:
+        return False
 
-    @staticmethod
-    def is_bullet_point(text):
+    # E.g.: - text, * text, (a) text
+    if text[0] in "-*(":
+        return True
 
-        # E.g.: - text, * text, (a) text
-        if text[0] == "-" or text[0] == "*" or text[0] == "(":
-            return True
-
-        # For example text starts with: "I)", "a)", "I."
-        if len(text) > 1 and (text[1] == ")" or text[1] == "."):
-            return True
-
-        # For example text starts with: "15)", "aa)", "15."
-        return bool(len(text) > 2 and (text[2] == ")" or text[2] == "."))
+    # For example text starts with: "I)", "a)", "I." or "15)", "aa)", "15."
+    return text[1:2] in (")", ".") or text[2:3] in (")", ".")

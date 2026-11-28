@@ -5,10 +5,10 @@ import sys
 
 from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME
 from definitions.utility import CLASSES_BLACK_LIST, Field, TextFilteringVariation, UserChoice
+from utils import text_utility
 from utils.llm_manager import LLMManager
 from utils.original_text_finder import OriginalTextFinder
 from utils.prompt_manager import PromptManager
-from utils.text_utility import TextUtility
 
 TEXT_FILTERING_DIRECTORY_NAME = "text-filtering"
 
@@ -166,7 +166,7 @@ class LLMAssistant:
             new_messages = self.messages.copy()
             new_messages.append({"role": "user", "content": prompt})
 
-            messages_prettified = TextUtility.prettify_messages(new_messages)
+            messages_prettified = text_utility.prettify_messages(new_messages)
             self._log_sending_prompt_message(messages_prettified)
 
             items_iterator = self.output_generator.generate_stream(
@@ -286,7 +286,7 @@ class LLMAssistant:
         self.messages = []
         new_messages = self.messages.copy()
         new_messages.append({"role": "user", "content": prompt})
-        messages_prettified = TextUtility.prettify_messages(new_messages)
+        messages_prettified = text_utility.prettify_messages(new_messages)
 
         self._log_sending_prompt_message(messages_prettified)
 
@@ -322,7 +322,7 @@ class LLMAssistant:
         self.messages = []
         new_messages = self.messages.copy()
         new_messages.append({"role": "user", "content": prompt})
-        messages_prettified = TextUtility.prettify_messages(new_messages)
+        messages_prettified = text_utility.prettify_messages(new_messages)
 
         self._log_sending_prompt_message(messages_prettified)
 
@@ -351,7 +351,7 @@ class LLMAssistant:
         self.messages = []
         new_messages = self.messages.copy()
         new_messages.append({"role": "user", "content": prompt})
-        messages_prettified = TextUtility.prettify_messages(new_messages)
+        messages_prettified = text_utility.prettify_messages(new_messages)
 
         self._log_sending_prompt_message(messages_prettified)
 
