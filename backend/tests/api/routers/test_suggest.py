@@ -109,7 +109,7 @@ async def test_suggest_summary_descriptions_answers_the_summary(
     assert response.json() == {"classes": [{"name": "student", "description": "A person who studies."}]}
 
 
-async def test_suggest_summary_with_an_item_type_answers_400(api: AsyncClient) -> None:
+async def test_suggest_summary_with_an_item_type_answers_422(api: AsyncClient) -> None:
     response = await api.post("/suggest/summary", json=_summary_body("classes"))
 
-    assert response.status_code == 400
+    assert response.status_code == 422

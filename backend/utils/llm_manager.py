@@ -1,17 +1,32 @@
-import json
 import logging
 
 import openai
+from pydantic import ValidationError
 
 from definitions.logging import LOGGER_NAME, LOGGING_LEVEL
-from definitions.utility import DEFINED_DATA_TYPES, Field, UserChoice
-from utils.convention_convertor import convert_string_to_standard_convention
+from definitions.utility import Field, UserChoice
+from utils.suggested_item import (
+    SuggestedAssociation,
+    SuggestedAttribute,
+    SuggestedItem,
+    SuggestedObject,
+    SuggestedSingleField,
+    SuggestedSummaryPlainText,
+)
 
 PORT = 8080
 LLM_BACKEND_URL = f"http://localhost:{PORT}/v1"
 
 TEMPERATURE = 0
 MODEL_ID = ""
+
+# A user choice that is missing here suggests items with a name only.
+ITEM_MODELS: dict[str, type[SuggestedObject]] = {
+    UserChoice.ATTRIBUTES: SuggestedAttribute,
+    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS: SuggestedAssociation,
+    UserChoice.SUMMARY_PLAIN_TEXT: SuggestedSummaryPlainText,
+    UserChoice.SUMMARY_DESCRIPTIONS: SuggestedObject,
+}
 
 
 class LLMManager:
@@ -166,33 +181,9 @@ class LLMManager:
         if self._does_attribute_already_exist(item):
             return item, False
 
-        item = self._parse_data_type(item)
-
         return item, True
 
-    def _parse_data_type(self, item):
-
-        if Field.DATA_TYPE not in item:
-            return item
-
-        is_unknown_data_type = item[Field.DATA_TYPE] not in DEFINED_DATA_TYPES
-        if is_unknown_data_type:
-            self.logger.info("Converting unknown data type to string")
-            item[Field.DATA_TYPE] = "string"
-
-        return item
-
     def _parse_associations1(self, completed_item):
-
-        is_no_source_class = Field.SOURCE_CLASS not in completed_item or not completed_item[Field.SOURCE_CLASS]
-        if is_no_source_class:
-            self.logger.info(f"No source class: {completed_item}")
-            return completed_item, False
-
-        is_no_target_class = Field.TARGET_CLASS not in completed_item or not completed_item[Field.TARGET_CLASS]
-        if is_no_target_class:
-            self.logger.info(f"No target class: {completed_item}")
-            return completed_item, False
 
         # Replace "s" for "z" to solve differences between British and American English
         # E.g.:
@@ -258,31 +249,6 @@ class LLMManager:
 
         return completed_item, is_item_ok
 
-    def _check_summary_plain_text(self, completed_item):
-
-        is_item_ok = "summary" in completed_item
-
-        if not is_item_ok:
-            self.logger.error("No summary in the item")
-
-        return is_item_ok
-
-    def _parse_single_field(self, item):
-
-        is_item_ok = self.field_name in item
-
-        if not is_item_ok:
-            self.logger.error(f"No {self.field_name} in the item")
-
-        # If we generated the field "name" then convert the name into a standard convention
-        is_field_name = self.field_name == Field.NAME
-        if is_field_name:
-            item[Field.NAME] = convert_string_to_standard_convention(item[Field.NAME])
-
-        item = self._parse_data_type(item)
-
-        return item, is_item_ok
-
     def _does_class_already_exist(self, completed_item):
 
         if UserChoice.CLASSES not in self.conceptual_model:
@@ -344,26 +310,6 @@ class LLMManager:
 
         return False
 
-    def _convert_names_into_standard_convention(self, completed_item):
-
-        if not isinstance(completed_item[Field.NAME], str):
-            return completed_item, False
-
-        is_item_ok = True
-        completed_item[Field.NAME] = convert_string_to_standard_convention(completed_item[Field.NAME])
-
-        if Field.SOURCE_CLASS in completed_item:
-            completed_item[Field.SOURCE_CLASS] = convert_string_to_standard_convention(
-                completed_item[Field.SOURCE_CLASS]
-            )
-
-        if Field.TARGET_CLASS in completed_item:
-            completed_item[Field.TARGET_CLASS] = convert_string_to_standard_convention(
-                completed_item[Field.TARGET_CLASS]
-            )
-
-        return completed_item, is_item_ok
-
     def _log_debug_info(self, completed_item):
 
         self.logger.debug(f"Completed item: {completed_item['name']}")
@@ -378,46 +324,38 @@ class LLMManager:
 
     def _parse_item_streamed_output(self):
         """Yields a tuple containing parsed item and True if parsing of this item was successful otherwise False."""
+        # Replace invalid JSON characters
+        self.item = self.item.replace("\\_", " ")
+        self.item = self.item.replace("\n", " ")
+
+        is_single_field_item = self.field_name != ""
+        if is_single_field_item:
+            item_model = SuggestedSingleField
+        else:
+            item_model = ITEM_MODELS.get(self.user_choice, SuggestedItem)
+
         try:
-            # Replace invalid JSON characters
-            self.item = self.item.replace("\\_", " ")
-            self.item = self.item.replace("\n", " ")
+            completed_item = item_model.model_validate_json(self.item).to_item()
 
-            completed_item = json.loads(self.item)
-
-        except ValueError:
-            self.logger.error(f"Cannot decode JSON: {self.item}\n")
+        except ValidationError as error:
+            self.logger.error(f"Invalid item: {self.item}\n{error}\n")
             completed_item = {Field.NAME: f"Error: {self.item}"}
             yield completed_item, False
             return
 
-        is_item_ok = True
-
-        is_single_field_item = self.field_name != ""
         if is_single_field_item:
-            completed_item, is_item_ok = self._parse_single_field(completed_item)
+            is_item_ok = self.field_name in completed_item
+            if not is_item_ok:
+                self.logger.error(f"No {self.field_name} in the item")
+
             yield completed_item, is_item_ok
             return
 
-        if self.user_choice == UserChoice.SUMMARY_PLAIN_TEXT:
-            is_item_ok = self._check_summary_plain_text(completed_item)
-            yield completed_item, is_item_ok
-
-        elif self.user_choice == UserChoice.SUMMARY_DESCRIPTIONS:
-            yield completed_item, is_item_ok
+        if self.user_choice in (UserChoice.SUMMARY_PLAIN_TEXT, UserChoice.SUMMARY_DESCRIPTIONS):
+            yield completed_item, True
             return
 
-        if Field.NAME not in completed_item or not completed_item[Field.NAME] or completed_item[Field.NAME] == "none":
-            self.logger.info(f"No name: {completed_item}")
-            is_item_ok = False
-            yield completed_item, is_item_ok
-            return
-
-        completed_item, is_item_ok = self._convert_names_into_standard_convention(completed_item)
-
-        if not is_item_ok:
-            yield completed_item, is_item_ok
-            return
+        is_item_ok = True
 
         if self.user_choice == UserChoice.CLASSES:
             completed_item, is_item_ok = self._parse_classes(completed_item)

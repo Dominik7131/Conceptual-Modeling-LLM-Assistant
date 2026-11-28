@@ -33,6 +33,15 @@
 <br />
 
 
+## [utils/test_llm_manager.py](utils/test_llm_manager.py)
+- purpose: test if we keep, convert or remove each JSON object the LLM streams, because the LLM can answer invalid JSON, skip a required field or use any naming convention
+- the LLM is replaced by a scripted stream, so no test calls an LLM
+- test data: user choice, LLM output, list of expected items
+
+
+<br />
+
+
 ## [api/routers](api/routers/)
 - purpose: test each endpoint of the LLM assistant server through an HTTP client bound to the FastAPI app
 - the LLM assistant and the prompt manager are replaced by the stubs in [api](api/), so no test loads a model, calls an LLM or reads a prompt file
