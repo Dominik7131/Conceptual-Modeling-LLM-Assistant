@@ -1,28 +1,29 @@
 ## Backend general info
 
+The backend is a [uv](https://docs.astral.sh/uv/) project. The `pyproject.toml` lists the dependencies and `uv.lock` pins every package, so each install gets the same versions.
+
 To use any of the backend scripts:
 
-- download and install [Python](https://www.python.org/downloads/) if you haven't already
+- [install uv](https://docs.astral.sh/uv/getting-started/installation/) if you haven't already
+    - uv downloads the Python version from `.python-version` by itself
 
 - change directory to the `backend`:
 
       cd backend
 
+- create the virtual environment and install the dependencies:
 
-- create Python virtual environment
+      uv sync
 
-      python -m venv [virtual-environment-name]
+- run every script through `uv run`, which uses the virtual environment without activating it:
 
-- activate Python virtual environment:
-    - Linux:
-    
-          source [virtual-environment-name]/bin/activate
-    - Windows:
+      uv run python server.py
 
-          [virtual-environment-name]\Scripts\activate
+- to add or upgrade a dependency, edit `pyproject.toml` and run `uv lock`, then commit both files
 
-- install the following Python packages:
-    - `flask`, `flask-cors`, `timeout-decorator`, `openai`, `ufal.morphodita`, [pytorch with CUDA](https://pytorch.org/get-started/locally/),`sentence-transformers`, `termcolor`
+- note: `uv sync` installs the PyTorch build that PyPI serves for your platform
+    - on Linux this is the CUDA build, which the semantic text filtering uses
+    - if you want a CPU-only build, follow the [uv guide for PyTorch](https://docs.astral.sh/uv/guides/integration/pytorch/)
 
 <br/>
 
@@ -36,7 +37,7 @@ To use any of the backend scripts:
 
 - run python server
 
-      python server.py
+      uv run python server.py
     - default port is 5000
     - different port can be passed via `--port` argument
     - if you are using our frontend, then make sure that it is sending requests to the corresponding port which can be set [here](https://github.com/Dominik7131/Conceptual-Modeling-LLM-Assistant/blob/7b9048a1d991bae2651bf3fda1d43d55dc8b8eb1/frontend/conceptual-model-editor-assistant/src/definitions/urls.ts#L4-L5) in the `PORT` and the `BASE_URL` variable
@@ -93,7 +94,7 @@ To use any of the backend scripts:
 - you can run these Python scripts without any arguments
 - example how to run script [find_original_text_indexes.py](tests/find_original_text_indexes.py):
 
-      python tests/find_original_text_indexes.py
+      uv run python tests/find_original_text_indexes.py
 
 
 <br/>
@@ -108,11 +109,11 @@ To use any of the backend scripts:
 
 - how to run the syntactic algorithm with arguments:
 
-      python text-filtering/syntactic/syntactic_text_filterer.py --clss [class name used for filtering] --text [text to filter]
+      uv run python text-filtering/syntactic/syntactic_text_filterer.py --clss [class name used for filtering] --text [text to filter]
 
 - how to run the semantic algorithm with arguments:
 
-      python text-filtering/semantic/semantic_text_filterer.py --clss [class name used for filtering] --text [text to filter]
+      uv run python text-filtering/semantic/semantic_text_filterer.py --clss [class name used for filtering] --text [text to filter]
 
 
 <br/>
@@ -121,4 +122,4 @@ To use any of the backend scripts:
 - these scripts are usually used in the order described [here](../backend/data-processing/README.md)
 - only the script [../backend/data-processing/evaluation/evaluate_relevant_text_finder.py](../backend/data-processing/evaluation/evaluate_relevant_text_finder.py) takes any arguments and is run like this:
 
-      python data-processing/evaluation/evaluate_relevant_text_finder.py --filtering [filtering variation: none|syntactic|semantic]
+      uv run python data-processing/evaluation/evaluate_relevant_text_finder.py --filtering [filtering variation: none|syntactic|semantic]
