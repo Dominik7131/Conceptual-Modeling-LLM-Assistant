@@ -44,6 +44,12 @@
 
 <br/>
 
+## [suggestion_storage.py](suggestion_storage.py)
+- purpose: keep the suggestions that the user liked or disliked so they can be evaluated later
+- provides class `SuggestionStorage` for writing each saved suggestion into its own JSON file in the storage directory
+
+<br/>
+
 ## [text_splitter.py](text_splitter.py)
 - purpose: for filtering domain description divide it into chunks so for each chunk we can separately decide if we want to keep it or if we want to remove it
 - provides the functions `split_into_sentences` and `split_into_chunks` for splitting text
