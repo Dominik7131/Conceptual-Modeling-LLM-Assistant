@@ -17,6 +17,10 @@
 
       REACT_APP_BASE_URL=http://localhost:5000/
 
+- format the code with [Prettier](https://prettier.io/) before you commit
+
+      npm run format
+
 - build the app for production
 
       npm run build
