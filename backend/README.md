@@ -40,7 +40,7 @@ To use any of the backend scripts:
       uv run python server.py
     - default port is 5000
     - different port can be passed via `--port` argument
-    - if you are using our frontend, then make sure that it is sending requests to the corresponding port which can be set [here](https://github.com/Dominik7131/Conceptual-Modeling-LLM-Assistant/blob/7b9048a1d991bae2651bf3fda1d43d55dc8b8eb1/frontend/conceptual-model-editor-assistant/src/definitions/urls.ts#L4-L5) in the `PORT` and the `BASE_URL` variable
+    - if you are using our frontend, then make sure that it is sending requests to the corresponding port which can be set in the `REACT_APP_BASE_URL` variable, see the [frontend README](../frontend/conceptual-model-editor-assistant/README.md)
     - if you encounter some error, check `logs` directory
 
 

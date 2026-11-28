@@ -13,6 +13,10 @@
 
       npm start
 
+- to use a backend that runs on your machine, create the file `.env.development.local` with the backend URL and start the app again
+
+      REACT_APP_BASE_URL=http://localhost:5000/
+
 - build the app for production
 
       npm run build
