@@ -297,6 +297,8 @@ class LLMAssistant:
             json_item = json.dumps(item_object)
             return json_item
 
+        return ""
+
     def suggest_summary_plain_text(self, conceptual_model, domain_description, style):
 
         user_choice = UserChoice.SUMMARY_PLAIN_TEXT
@@ -325,7 +327,7 @@ class LLMAssistant:
             json_item = json.dumps(item)
             return json_item
 
-        return self._empty_generator()
+        return ""
 
     def suggest_summary_descriptions(self, conceptual_model, domain_description):
 
@@ -354,4 +356,4 @@ class LLMAssistant:
             json_item = json.dumps(item)
             return json_item
 
-        return self._empty_generator()
+        return ""
