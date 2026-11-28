@@ -2,7 +2,6 @@ import string
 
 
 class ConventionConvertor:
-
     @staticmethod
     def is_camel_case(text):
 
@@ -12,10 +11,7 @@ class ConventionConvertor:
         if " " in text:
             return False
 
-        if text.isspace():
-            return False
-
-        return True
+        return not text.isspace()
 
     @staticmethod
     def from_snake_case_to_standard_convention(text):
@@ -44,7 +40,7 @@ class ConventionConvertor:
                 result += " "
                 # If the next word is all in uppercase then make one space and skip it
                 # E.g. indexURL -> index URL
-                if (index + 1 < len(text) and text[index + 1].isupper()):
+                if index + 1 < len(text) and text[index + 1].isupper():
                     result += text[index:]
                     break
 
@@ -57,9 +53,9 @@ class ConventionConvertor:
 
     @staticmethod
     def convert_string_to_standard_convention(text):
-        """
-        Convert text from any convention to a lowercased text in standard convention
-        where each word is delimited with a space
+        """Convert text from any convention to a lowercased text in standard convention.
+
+        Each word of the result is delimited with a space.
 
         :param text: text to be converted into standard convention
         :type text: str
@@ -67,7 +63,6 @@ class ConventionConvertor:
         :return: lowercased text in standard convention
         :rtype: str
         """
-
         if not text:
             return ""
 

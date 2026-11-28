@@ -1,13 +1,13 @@
 import argparse
-from morphodita_tagger import MorphoditaTagger
 import sys
+
+from morphodita_tagger import MorphoditaTagger
 
 sys.path.append(".")
 from utils.text_splitter import TextSplitter
 
 
 class SyntacticTextFilterer:
-
     def __init__(self):
 
         self.tagger = MorphoditaTagger()
@@ -17,8 +17,7 @@ class SyntacticTextFilterer:
 
     def _load_chunks(self, domain_description):
 
-        self.enhanced_chunks, self.chunks = TextSplitter.split_into_chunks(
-            domain_description)
+        self.enhanced_chunks, self.chunks = TextSplitter.split_into_chunks(domain_description)
 
     def get(self, clss, domain_description):
 
@@ -28,13 +27,11 @@ class SyntacticTextFilterer:
         class_lemmas = self.tagger.get_lemmas_one_by_one(clss)
 
         for index, enhanced_chunk in enumerate(self.enhanced_chunks):
-
-            enhanced_chunk_lemmas = self.tagger.get_lemmas_one_by_one(
-                enhanced_chunk)
+            enhanced_chunk_lemmas = self.tagger.get_lemmas_one_by_one(enhanced_chunk)
 
             are_class_lemmas_contained = True
             for lemma in class_lemmas:
-                if not lemma in enhanced_chunk_lemmas:
+                if lemma not in enhanced_chunk_lemmas:
                     are_class_lemmas_contained = False
                     break
 
@@ -51,10 +48,10 @@ def main():
     default_domain_description = "Students are at school. They are studying. Hello world. Professors teach students."
 
     parser = argparse.ArgumentParser(description="Syntactic text filterer")
-    parser.add_argument("-c", "--clss", type=str, default=default_class,
-                        help="Provide class for filtering the given text")
-    parser.add_argument("-t", "--text", type=str,
-                        default=default_domain_description, help="Provide text to filter")
+    parser.add_argument(
+        "-c", "--clss", type=str, default=default_class, help="Provide class for filtering the given text"
+    )
+    parser.add_argument("-t", "--text", type=str, default=default_domain_description, help="Provide text to filter")
 
     args = parser.parse_args()
     clss = args.clss
@@ -71,6 +68,7 @@ def main():
     for relevant_text in relevant_texts:
         print(f"{relevant_text} ", end="")
     print()
+
 
 if __name__ == "__main__":
     main()

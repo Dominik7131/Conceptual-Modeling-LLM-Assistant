@@ -2,15 +2,15 @@ import argparse
 import json
 import os
 import time
+
+import timeout_decorator
 from flask import Flask, request
 from flask_cors import CORS
-import timeout_decorator
 
 from definitions.utility import Field, UserChoice
 from utils.llm_assistant import LLMAssistant
 from utils.original_text_merger import OriginalTextMerger
 from utils.prompt_manager import PromptManager
-
 
 STORAGE_DIRECTORY = "storage"
 DEFAULT_PORT = 5000
@@ -42,8 +42,14 @@ def suggest_items_with_timeout(body_data):
     conceptual_model = body_data.get("conceptualModel", {})
 
     return llm_assistant.suggest_items(
-        source_class=source_class, target_class=target_class, user_choice=user_choice, domain_description=domain_description,
-        text_filtering_variation=text_filtering_variation, conceptual_model=conceptual_model, items_count_to_suggest=5)
+        source_class=source_class,
+        target_class=target_class,
+        user_choice=user_choice,
+        domain_description=domain_description,
+        text_filtering_variation=text_filtering_variation,
+        conceptual_model=conceptual_model,
+        items_count_to_suggest=5,
+    )
 
 
 @app.route("/suggest/single_field", methods=["POST"])
@@ -72,9 +78,16 @@ def suggest_single_field_with_timeout(body_data):
         user_choice = UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value
 
     single_field = llm_assistant.suggest_single_field(
-        user_choice=user_choice, name=name, description=description, original_text=original_text,
-        source_class=source_class, target_class=target_class, domain_description=domain_description,
-        field_name=field, text_filtering_variation=text_filtering_variation)
+        user_choice=user_choice,
+        name=name,
+        description=description,
+        original_text=original_text,
+        source_class=source_class,
+        target_class=target_class,
+        domain_description=domain_description,
+        field_name=field,
+        text_filtering_variation=text_filtering_variation,
+    )
 
     if not single_field:
         single_field = ""
@@ -113,8 +126,9 @@ def merge_original_texts():
     body_data = request.get_json()
     original_text_indexes_object = body_data["originalTextIndexesObject"]
 
-    parsed_original_text_indexes_object = [(item["indexes"][0], item["indexes"][1], item["label"])
-                                           for item in original_text_indexes_object]
+    parsed_original_text_indexes_object = [
+        (item["indexes"][0], item["indexes"][1], item["label"]) for item in original_text_indexes_object
+    ]
     result = OriginalTextMerger.merge(parsed_original_text_indexes_object)
 
     return result
@@ -147,7 +161,10 @@ def save_suggested_item():
 
     if user_choice not in UserChoice.CLASSES.value:
         relevant_texts = llm_assistant.get_relevant_texts(
-            domain_description=domain_description, source_class=item[Field.SOURCE_CLASS.value], filtering_variation=text_filtering_variation)
+            domain_description=domain_description,
+            source_class=item[Field.SOURCE_CLASS.value],
+            filtering_variation=text_filtering_variation,
+        )
         completed_item["filtered_domain_description"] = relevant_texts
 
     save_item_to_storage(completed_item)
@@ -168,19 +185,26 @@ def save_suggested_single_field():
     text_filtering_variation = body_data["textFilteringVariation"]
     item = body_data.get("item", {})
 
-    completed_item = {"domain_description": domain_description, "field_name": field_name,
-                      "field_text": field_text, "is_positive": is_positive}
+    completed_item = {
+        "domain_description": domain_description,
+        "field_name": field_name,
+        "field_text": field_text,
+        "is_positive": is_positive,
+    }
 
     if field_name == Field.NAME.value:
         completed_item[Field.DESCRIPTION.value] = item[Field.DESCRIPTION.value]
         completed_item[Field.ORIGINAL_TEXT.value] = item[Field.ORIGINAL_TEXT.value]
 
     is_domain_description = domain_description != ""
-    prompt = prompt_manager.get_prompt(user_choice=user_choice, field_name=field_name, is_domain_description=is_domain_description)
+    prompt = prompt_manager.get_prompt(
+        user_choice=user_choice, field_name=field_name, is_domain_description=is_domain_description
+    )
     completed_item["prompt"] = prompt
 
     relevant_texts = llm_assistant.get_relevant_texts(
-        domain_description=domain_description, source_class=source_class, filtering_variation=text_filtering_variation)
+        domain_description=domain_description, source_class=source_class, filtering_variation=text_filtering_variation
+    )
     completed_item["filtered_domain_description"] = relevant_texts
 
     save_item_to_storage(completed_item)
@@ -199,12 +223,18 @@ def save_suggested_summary():
     is_positive = body_data["isPositive"]
     style = body_data.get("style", "")
 
-    completed_item = {"domain_description": domain_description, "summary": summary,
-                      "style": style, "is_positive": is_positive, "conceptual_model": conceptual_model}
+    completed_item = {
+        "domain_description": domain_description,
+        "summary": summary,
+        "style": style,
+        "is_positive": is_positive,
+        "conceptual_model": conceptual_model,
+    }
 
     is_domain_description = domain_description != ""
-    prompt = prompt_manager.get_prompt(user_choice=summary_type, is_domain_description=is_domain_description,
-                                       summary_plain_text_style=style)
+    prompt = prompt_manager.get_prompt(
+        user_choice=summary_type, is_domain_description=is_domain_description, summary_plain_text_style=style
+    )
     completed_item["prompt"] = prompt
 
     save_item_to_storage(completed_item)
@@ -212,7 +242,7 @@ def save_suggested_summary():
     return "Done"
 
 
-@app.route('/')
+@app.route("/")
 def index():
 
     return "<p>LLM assistant server</p>"
@@ -234,7 +264,8 @@ def main():
     llm_assistant = LLMAssistant()
     prompt_manager = PromptManager()
 
-    app.run(port=port, threaded=False, host="0.0.0.0")
+    # Listen on every interface so the frontend can reach the server from another machine.
+    app.run(port=port, threaded=False, host="0.0.0.0")  # noqa: S104
 
 
 if __name__ == "__main__":

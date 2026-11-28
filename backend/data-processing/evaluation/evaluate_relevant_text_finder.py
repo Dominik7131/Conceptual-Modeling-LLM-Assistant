@@ -1,7 +1,7 @@
-import os
-import sys
 import argparse
 import json
+import os
+import sys
 
 TEXT_FILTERING_DIRECTORY_NAME = "text-filtering"
 
@@ -10,13 +10,21 @@ sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "syntactic"))
 sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "semantic"))
 
 from syntactic_text_filterer import SyntacticTextFilterer
-from definitions.domain_modelling import DOMAIN_MODELING_DIRECTORY_PATH, DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELS, DOMAIN_TEXTS_COUNT
+
+from definitions.domain_modelling import (
+    DOMAIN_DESCRIPTIONS_COUNT,
+    DOMAIN_MODELING_DIRECTORY_PATH,
+    DOMAIN_MODELS,
+    DOMAIN_TEXTS_COUNT,
+)
 from definitions.utility import TextFilteringVariation, UserChoice
 from utils.text_splitter import TextSplitter
 
-
 CSV_SEPARATOR = ","
-CSV_HEADER = f"Domain description{CSV_SEPARATOR}Recall classes{CSV_SEPARATOR}Recall attributes{CSV_SEPARATOR}Recall associations{CSV_SEPARATOR}Precision"
+CSV_HEADER = (
+    f"Domain description{CSV_SEPARATOR}Recall classes{CSV_SEPARATOR}"
+    f"Recall attributes{CSV_SEPARATOR}Recall associations{CSV_SEPARATOR}Precision"
+)
 
 # Indexes correspond to texts in domain models and last index corresponds to all texts together
 recall_classes = [0] * (DOMAIN_TEXTS_COUNT + 1)
@@ -31,7 +39,16 @@ precision = [0] * (DOMAIN_TEXTS_COUNT + 1)
 precision_max = [0] * (DOMAIN_TEXTS_COUNT + 1)
 
 
-def compare_texts(expected_relevant_texts, actual_relevant_texts, domain_description_path, user_choice, name, source_class="", target_class="", is_print_failed_tests=False):
+def compare_texts(
+    expected_relevant_texts,
+    actual_relevant_texts,
+    domain_description_path,
+    user_choice,
+    name,
+    source_class="",
+    target_class="",
+    is_print_failed_tests=False,
+):
 
     total_tests = 0
     successful_tests = 0
@@ -45,7 +62,6 @@ def compare_texts(expected_relevant_texts, actual_relevant_texts, domain_descrip
                 break
 
         if not is_relevant_text_found:
-
             if is_print_failed_tests:
                 print("Test failed:")
                 print(f"- file: {domain_description_path}")
@@ -88,11 +104,19 @@ def get_actual_relevant_texts(filtering_variation, domain_description, source_cl
     return actual_relevant_texts
 
 
-def process_test_casses_attributes(test_case, actual_relevant_texts, all_expected_relevant_texts, domain_description_path, text_index, clss, is_print_failed_tests):
+def process_test_casses_attributes(
+    test_case,
+    actual_relevant_texts,
+    all_expected_relevant_texts,
+    domain_description_path,
+    text_index,
+    clss,
+    is_print_failed_tests,
+):
 
     test_name = UserChoice.ATTRIBUTES.value
 
-    if not test_name in test_case:
+    if test_name not in test_case:
         raise ValueError(f"Unknown test name: {test_name}")
 
     attributes_tests = test_case[UserChoice.ATTRIBUTES.value]
@@ -107,8 +131,14 @@ def process_test_casses_attributes(test_case, actual_relevant_texts, all_expecte
                 all_expected_relevant_texts.append(text)
 
         current_total, current_successfull_tests = compare_texts(
-            expected_relevant_texts, actual_relevant_texts, domain_description_path, name=name,
-            user_choice=UserChoice.ATTRIBUTES.value, source_class=clss, is_print_failed_tests=is_print_failed_tests)
+            expected_relevant_texts,
+            actual_relevant_texts,
+            domain_description_path,
+            name=name,
+            user_choice=UserChoice.ATTRIBUTES.value,
+            source_class=clss,
+            is_print_failed_tests=is_print_failed_tests,
+        )
 
         recall_attributes[text_index] += current_successfull_tests
         recall_attributes[-1] += current_successfull_tests
@@ -116,11 +146,19 @@ def process_test_casses_attributes(test_case, actual_relevant_texts, all_expecte
         recall_attributes_max[-1] += current_total
 
 
-def process_test_casses_associations(test_case, actual_relevant_texts, all_expected_relevant_texts, domain_description_path, text_index, clss, is_print_failed_tests):
+def process_test_casses_associations(
+    test_case,
+    actual_relevant_texts,
+    all_expected_relevant_texts,
+    domain_description_path,
+    text_index,
+    clss,
+    is_print_failed_tests,
+):
 
     test_name = "associations"
 
-    if not test_name in test_case:
+    if test_name not in test_case:
         raise ValueError(f"Unknown test name: {test_name}")
 
     associations_tests = test_case[test_name]
@@ -142,9 +180,15 @@ def process_test_casses_associations(test_case, actual_relevant_texts, all_expec
             target_class = clss
 
         current_total, current_successfull_tests = compare_texts(
-            expected_relevant_texts, actual_relevant_texts, domain_description_path, name=name,
-            user_choice=UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value, source_class=source_class,
-            target_class=target_class, is_print_failed_tests=is_print_failed_tests)
+            expected_relevant_texts,
+            actual_relevant_texts,
+            domain_description_path,
+            name=name,
+            user_choice=UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+            source_class=source_class,
+            target_class=target_class,
+            is_print_failed_tests=is_print_failed_tests,
+        )
 
         recall_associations[text_index] += current_successfull_tests
         recall_associations[-1] += current_successfull_tests
@@ -165,28 +209,54 @@ def calculate_precision(text_index, expected_relevant_texts, actual_relevant_tex
     precision_max[-1] += len(actual_relevant_texts)
 
 
-def process_test_cases(test_cases, text_index, filtering_variation, text_finder, domain_description, domain_description_path, is_print_failed_tests):
+def process_test_cases(
+    test_cases,
+    text_index,
+    filtering_variation,
+    text_finder,
+    domain_description,
+    domain_description_path,
+    is_print_failed_tests,
+):
 
     for test_case in test_cases:
         clss = test_case["class"]
         expected_relevant_texts = test_case["relevant_texts"]
 
-        actual_relevant_texts = get_actual_relevant_texts(
-            filtering_variation, domain_description, clss, text_finder)
+        actual_relevant_texts = get_actual_relevant_texts(filtering_variation, domain_description, clss, text_finder)
 
         current_total, current_successfull_tests = compare_texts(
-            expected_relevant_texts, actual_relevant_texts, domain_description_path, name=clss,
-            user_choice=UserChoice.CLASSES.value, is_print_failed_tests=is_print_failed_tests)
+            expected_relevant_texts,
+            actual_relevant_texts,
+            domain_description_path,
+            name=clss,
+            user_choice=UserChoice.CLASSES.value,
+            is_print_failed_tests=is_print_failed_tests,
+        )
 
         recall_classes[text_index] += current_successfull_tests
         recall_classes[-1] += current_successfull_tests
         recall_classes_max[text_index] += current_total
         recall_classes_max[-1] += current_total
 
-        process_test_casses_attributes(test_case, actual_relevant_texts, expected_relevant_texts,
-                                       domain_description_path, text_index, clss, is_print_failed_tests)
-        process_test_casses_associations(test_case, actual_relevant_texts, expected_relevant_texts,
-                                         domain_description_path, text_index, clss, is_print_failed_tests)
+        process_test_casses_attributes(
+            test_case,
+            actual_relevant_texts,
+            expected_relevant_texts,
+            domain_description_path,
+            text_index,
+            clss,
+            is_print_failed_tests,
+        )
+        process_test_casses_associations(
+            test_case,
+            actual_relevant_texts,
+            expected_relevant_texts,
+            domain_description_path,
+            text_index,
+            clss,
+            is_print_failed_tests,
+        )
         calculate_precision(text_index, expected_relevant_texts, actual_relevant_texts)
 
 
@@ -196,7 +266,9 @@ def run_test(filtering_variation, is_print_failed_tests):
         text_finder = SyntacticTextFilterer()
 
     elif filtering_variation == TextFilteringVariation.SEMANTIC.value:
-        from semantic_text_filterer import SemanticTextFilterer
+        # Imported here because the semantic filterer loads PyTorch, which the other variations do not need.
+        from semantic_text_filterer import SemanticTextFilterer  # noqa: PLC0415
+
         text_finder = SemanticTextFilterer()
 
     else:
@@ -205,14 +277,13 @@ def run_test(filtering_variation, is_print_failed_tests):
     text_index = 0
     for index, domain_model in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):
-
             domain_description_file_name = f"domain-description-0{i + 1}.txt"
             test_file_name = f"relevant-texts-one-known_class-0{i + 1}.json"
 
             domain_description_path = os.path.join(
-                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, domain_description_file_name)
-            test_file_path = os.path.join(
-                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, test_file_name)
+                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, domain_description_file_name
+            )
+            test_file_path = os.path.join(DOMAIN_MODELING_DIRECTORY_PATH, domain_model, test_file_name)
 
             if not os.path.isfile(domain_description_path):
                 raise ValueError(f"Domain description not found: {domain_description_path}")
@@ -226,8 +297,15 @@ def run_test(filtering_variation, is_print_failed_tests):
             with open(domain_description_path, encoding="utf-8") as file:
                 domain_description = file.read()
 
-            process_test_cases(test_cases, text_index, filtering_variation, text_finder,
-                               domain_description, domain_description_path, is_print_failed_tests)
+            process_test_cases(
+                test_cases,
+                text_index,
+                filtering_variation,
+                text_finder,
+                domain_description,
+                domain_description_path,
+                is_print_failed_tests,
+            )
 
             text_index += 1
 
@@ -240,7 +318,10 @@ def print_recall(index):
     recall_attributes_total = recall_attributes[index] / recall_attributes_max[index]
     recall_associations_total = recall_associations[index] / recall_associations_max[index]
 
-    print(f"{recall_classes_total:0.2f}{CSV_SEPARATOR}{recall_attributes_total:0.2f}{CSV_SEPARATOR}{recall_associations_total:0.2f}{CSV_SEPARATOR}", end="")
+    print(
+        f"{recall_classes_total:0.2f}{CSV_SEPARATOR}{recall_attributes_total:0.2f}{CSV_SEPARATOR}{recall_associations_total:0.2f}{CSV_SEPARATOR}",
+        end="",
+    )
 
 
 def print_precision(index):
@@ -256,7 +337,6 @@ def print_evaluation():
     text_index = 0
     for index, domain_model in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):
-
             print(f"{domain_model}-0{i + 1}{CSV_SEPARATOR}", end="")
             print_recall(text_index)
             print_precision(text_index)
@@ -270,8 +350,17 @@ def print_evaluation():
 def main():
 
     parser = argparse.ArgumentParser(description="Relevant texts tester")
-    parser.add_argument("--filtering", choices=[TextFilteringVariation.NONE.value, TextFilteringVariation.SYNTACTIC.value, TextFilteringVariation.SEMANTIC.value],
-                        type=str, default=TextFilteringVariation.SYNTACTIC.value, help="Choose variation for domain description filtering")
+    parser.add_argument(
+        "--filtering",
+        choices=[
+            TextFilteringVariation.NONE.value,
+            TextFilteringVariation.SYNTACTIC.value,
+            TextFilteringVariation.SEMANTIC.value,
+        ],
+        type=str,
+        default=TextFilteringVariation.SYNTACTIC.value,
+        help="Choose variation for domain description filtering",
+    )
     parser.add_argument("--print_failed_tests", action="store_true", default=False, help="")
 
     args = parser.parse_args()

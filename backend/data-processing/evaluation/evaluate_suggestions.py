@@ -6,7 +6,12 @@ import sys
 
 sys.path.append(".")
 
-from definitions.domain_modelling import DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELING_DIRECTORY_PATH, DOMAIN_MODELS, DOMAIN_TEXTS_COUNT
+from definitions.domain_modelling import (
+    DOMAIN_DESCRIPTIONS_COUNT,
+    DOMAIN_MODELING_DIRECTORY_PATH,
+    DOMAIN_MODELS,
+    DOMAIN_TEXTS_COUNT,
+)
 from definitions.utility import TextFilteringVariation, UserChoice
 
 IS_CSV = True
@@ -18,28 +23,47 @@ IS_SKIP_ASSOCIATION_FILES = False
 
 
 class SuggestionsEvaluator:
-    """
-    Evaluates recall and precision of LLM generated elements that were manually matched to their corresponding expected elements.
+    """Evaluates recall and precision of LLM generated elements matched manually to their expected elements.
 
-    "strict" variation: the generated element is matched with a semantically corresponding expected element of the same type.
+    "strict" variation: the generated element is matched with a semantically corresponding expected element
+    of the same type.
 
-    "construct" variation: the generated element is matched with a semantically corresponding expected element but doesn't have to be of the same type.
+    "construct" variation: the generated element is matched with a semantically corresponding expected element
+    but doesn't have to be of the same type.
         For example, a generated attribute can match some expected association.
 
     "isa" variation: as the "construct" variation but relaxes the exact match in the inheritance hierarchy.
-        For example, expected attribute "registration plate" belonging to the class "vehicle" can be matched to the attribute "registration plate" generated for the class "road vehicle".
+        For example, expected attribute "registration plate" belonging to the class "vehicle" can be matched
+        to the attribute "registration plate" generated for the class "road vehicle".
 
-    "list" variation: as the "isa" variation but relaxes the need to identify individual properties instead of an umbrella property.
-        For example, the attributes: "book author" and "book name" can be matched with the "book information" generated element.
+    "list" variation: as the "isa" variation but relaxes the need to identify individual properties
+    instead of an umbrella property.
+        For example, the attributes: "book author" and "book name" can be matched
+        with the "book information" generated element.
     """
 
     def __init__(self):
 
         self.expected_classes, self.expected_attributes, self.expected_associations = [], [], []
 
-        self.checked_classes_strict, self.checked_classes_construct, self.checked_classes_isa, self.checked_classes_list = [], [], [], []
-        self.checked_attributes_strict, self.checked_attributes_construct, self.checked_attributes_isa, self.checked_attributes_list = [], [], [], []
-        self.checked_associations_strict, self.checked_associations_construct, self.checked_associations_isa, self.checked_associations_list = [], [], [], []
+        (
+            self.checked_classes_strict,
+            self.checked_classes_construct,
+            self.checked_classes_isa,
+            self.checked_classes_list,
+        ) = [], [], [], []
+        (
+            self.checked_attributes_strict,
+            self.checked_attributes_construct,
+            self.checked_attributes_isa,
+            self.checked_attributes_list,
+        ) = [], [], [], []
+        (
+            self.checked_associations_strict,
+            self.checked_associations_construct,
+            self.checked_associations_isa,
+            self.checked_associations_list,
+        ) = [], [], [], []
 
         self.init_recall_data_structures()
         self.init_precision_data_structures()
@@ -91,17 +115,15 @@ class SuggestionsEvaluator:
 
     def get_domain_model_index(self, text_index):
 
-        domain_model_index = 0
-
-        for count in DOMAIN_DESCRIPTIONS_COUNT:
+        for domain_model_index, count in enumerate(DOMAIN_DESCRIPTIONS_COUNT):
             text_index -= count
 
             if text_index < 0:
                 return domain_model_index
 
-            domain_model_index += 1
-
-    def construct_expected_elements(self, test_data_path_classes, test_data_path_attributes, test_data_path_associations):
+    def construct_expected_elements(
+        self, test_data_path_classes, test_data_path_attributes, test_data_path_associations
+    ):
 
         self.construct_expected_classes(test_data_path_classes)
         self.construct_expected_attributes(test_data_path_attributes)
@@ -116,8 +138,7 @@ class SuggestionsEvaluator:
         test_cases = test_data[UserChoice.CLASSES.value]
 
         for test_case in test_cases:
-            self.expected_classes.append(
-                test_case["class"].replace(" ", "-").lower())
+            self.expected_classes.append(test_case["class"].replace(" ", "-").lower())
 
         self.checked_classes_strict = [False] * len(self.expected_classes)
         self.checked_classes_construct = [False] * len(self.expected_classes)
@@ -165,21 +186,38 @@ class SuggestionsEvaluator:
         self.checked_associations_isa = [False] * len(self.expected_associations)
         self.checked_associations_list = [False] * len(self.expected_associations)
 
-    def check_suggestion(self, user_choice, matched_user_choice, matched_element, evaluated_path, source_class=""):
+    def check_suggestion(  # noqa: PLR0915
+        self, user_choice, matched_user_choice, matched_element, evaluated_path, source_class=""
+    ):
 
         if matched_element == "" or matched_element == "*":
             return
 
         if matched_user_choice == UserChoice.CLASSES.value:
-            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = self.checked_classes_strict, self.checked_classes_construct, self.checked_classes_isa, self.checked_classes_list
+            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
+                self.checked_classes_strict,
+                self.checked_classes_construct,
+                self.checked_classes_isa,
+                self.checked_classes_list,
+            )
             expected_elements = self.expected_classes
 
         elif matched_user_choice == UserChoice.ATTRIBUTES.value:
-            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = self.checked_attributes_strict, self.checked_attributes_construct, self.checked_attributes_isa, self.checked_attributes_list
+            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
+                self.checked_attributes_strict,
+                self.checked_attributes_construct,
+                self.checked_attributes_isa,
+                self.checked_attributes_list,
+            )
             expected_elements = self.expected_attributes
 
         elif matched_user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
-            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = self.checked_associations_strict, self.checked_associations_construct, self.checked_associations_isa, self.checked_associations_list
+            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
+                self.checked_associations_strict,
+                self.checked_associations_construct,
+                self.checked_associations_isa,
+                self.checked_associations_list,
+            )
             expected_elements = self.expected_associations
 
         else:
@@ -193,7 +231,6 @@ class SuggestionsEvaluator:
         is_match_found = [False] * len(elements_to_check)
 
         for element_index, element in enumerate(elements_to_check):
-
             if is_match_found[element_index]:
                 continue
 
@@ -213,11 +250,13 @@ class SuggestionsEvaluator:
                     matched_element_id = f"{element};{source_class}".replace(" ", "-").lower()
 
             for i, expected_element in enumerate(expected_elements):
-
                 # Attributes and associations have source classes in their ID
-                # However, class does not have source class in its ID so when class matches some attribute and association
+                # However, class does not have source class in its ID
+                # so when class matches some attribute and association
                 # we need to remove this source class from ID
-                if (user_choice == UserChoice.CLASSES.value and matched_user_choice != UserChoice.CLASSES.value) or is_isa:
+                if (
+                    user_choice == UserChoice.CLASSES.value and matched_user_choice != UserChoice.CLASSES.value
+                ) or is_isa:
                     expected_element = expected_element.split(";")[0]
 
                 if expected_element != matched_element_id:
@@ -248,16 +287,15 @@ class SuggestionsEvaluator:
                 is_match_found[element_index] = True
 
         for is_match in is_match_found:
-
             if is_match or element == "*":
                 continue
 
             is_isa_match = False
             if not is_match:
-                # Element is not found = either typo or source class of the element does not correspond => set `is_isa` to True
+                # Element is not found = either typo or source class of the element does not correspond
+                # => set `is_isa` to True
 
                 for i, expected_element in enumerate(expected_elements):
-
                     expected_element = expected_element.split(";")[0]
                     matched_element_id = matched_element_id.split(";")[0]
 
@@ -290,25 +328,46 @@ class SuggestionsEvaluator:
 
             if not is_isa_match:
                 print(
-                    f"Element still not found: {element}\n- original matches element: {matched_element}\n- source class: {source_class}\n- user choice: {user_choice}\n- matched column: {matched_user_choice}\nfile: {evaluated_path}\n")
+                    f"Element still not found: {element}\n"
+                    f"- original matches element: {matched_element}\n"
+                    f"- source class: {source_class}\n"
+                    f"- user choice: {user_choice}\n"
+                    f"- matched column: {matched_user_choice}\n"
+                    f"file: {evaluated_path}\n"
+                )
 
     def compute_precision(self, user_choice, text_index, matched_class, matched_attribute, matched_association):
 
         if user_choice == UserChoice.CLASSES.value:
-            precision_elements_strict, precision_elements_construct, precision_elements_isa, precision_elements_list = self.precision_classes_strict, self.precision_classes_construct, self.precision_classes_isa, self.precision_classes_list
+            precision_elements_strict, precision_elements_construct, precision_elements_isa, precision_elements_list = (
+                self.precision_classes_strict,
+                self.precision_classes_construct,
+                self.precision_classes_isa,
+                self.precision_classes_list,
+            )
 
         elif user_choice == UserChoice.ATTRIBUTES.value:
-            precision_elements_strict, precision_elements_construct, precision_elements_isa, precision_elements_list = self.precision_attributes_strict, self.precision_attributes_construct, self.precision_attributes_isa, self.precision_attributes_list
+            precision_elements_strict, precision_elements_construct, precision_elements_isa, precision_elements_list = (
+                self.precision_attributes_strict,
+                self.precision_attributes_construct,
+                self.precision_attributes_isa,
+                self.precision_attributes_list,
+            )
 
         elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
-            precision_elements_strict, precision_elements_construct, precision_elements_isa, precision_elements_list = self.precision_associations_strict, self.precision_associations_construct, self.precision_associations_isa, self.precision_associations_list
+            precision_elements_strict, precision_elements_construct, precision_elements_isa, precision_elements_list = (
+                self.precision_associations_strict,
+                self.precision_associations_construct,
+                self.precision_associations_isa,
+                self.precision_associations_list,
+            )
 
         precision_elements_list[-1] += 1
         precision_elements_list[text_index] += 1
 
-        is_class_list = matched_class.startswith("+") or matched_class.startswith("-")
-        is_attribute_list = matched_attribute.startswith("+") or matched_attribute.startswith("-")
-        is_association_list = matched_association.startswith("+") or matched_association.startswith("-")
+        is_class_list = matched_class.startswith(("+", "-"))
+        is_attribute_list = matched_attribute.startswith(("+", "-"))
+        is_association_list = matched_association.startswith(("+", "-"))
 
         is_class_isa = matched_class.startswith(":")
         is_attribute_isa = matched_attribute.startswith(":")
@@ -318,14 +377,19 @@ class SuggestionsEvaluator:
         is_strict_attribute = not is_attribute_list and not is_attribute_isa and matched_attribute != ""
         is_strict_association = not is_association_list and not is_association_isa and matched_association != ""
 
-        is_not_construct = (user_choice != UserChoice.CLASSES.value and is_strict_class) or (user_choice != UserChoice.ATTRIBUTES.value and is_strict_attribute) or (
-            user_choice != UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value and is_strict_association)
+        is_not_construct = (
+            (user_choice != UserChoice.CLASSES.value and is_strict_class)
+            or (user_choice != UserChoice.ATTRIBUTES.value and is_strict_attribute)
+            or (user_choice != UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value and is_strict_association)
+        )
 
-        is_isa = is_not_construct and (
-            is_class_isa or is_attribute_isa or is_association_isa)
+        is_isa = is_not_construct and (is_class_isa or is_attribute_isa or is_association_isa)
 
-        is_strict = (user_choice == UserChoice.CLASSES.value and is_strict_class) or (user_choice == UserChoice.ATTRIBUTES.value and is_strict_attribute) or (
-            user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value and is_strict_association)
+        is_strict = (
+            (user_choice == UserChoice.CLASSES.value and is_strict_class)
+            or (user_choice == UserChoice.ATTRIBUTES.value and is_strict_attribute)
+            or (user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value and is_strict_association)
+        )
 
         if is_strict:
             precision_elements_strict[-1] += 1
@@ -347,7 +411,7 @@ class SuggestionsEvaluator:
 
     def evaluate_classes(self, evaluated_path, text_index):
 
-        with open(evaluated_path, "r", newline="", encoding="utf-8") as file:
+        with open(evaluated_path, newline="", encoding="utf-8") as file:
             reader = csv.reader(file, delimiter=SEPARATOR)
             for index, row in enumerate(reader):
                 if index == 0 or len(row) == 0:
@@ -363,22 +427,29 @@ class SuggestionsEvaluator:
                 if matched_class == "" and matched_attribute == "" and matched_association == "":
                     continue
 
-                self.compute_precision(UserChoice.CLASSES.value, text_index, matched_class, matched_attribute, matched_association)
+                self.compute_precision(
+                    UserChoice.CLASSES.value, text_index, matched_class, matched_attribute, matched_association
+                )
 
                 # Check if suggested class matches some expected class
                 self.check_suggestion(UserChoice.CLASSES.value, UserChoice.CLASSES.value, matched_class, evaluated_path)
 
                 # Check if suggested class matches some expected attribute
-                self.check_suggestion(UserChoice.CLASSES.value, UserChoice.ATTRIBUTES.value, matched_attribute, evaluated_path)
+                self.check_suggestion(
+                    UserChoice.CLASSES.value, UserChoice.ATTRIBUTES.value, matched_attribute, evaluated_path
+                )
 
                 # Check if suggested class matches some expected association
-                self.check_suggestion(UserChoice.CLASSES.value, UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
-                                      matched_association, evaluated_path)
+                self.check_suggestion(
+                    UserChoice.CLASSES.value,
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+                    matched_association,
+                    evaluated_path,
+                )
 
     def evaluate_attributes(self, evaluated_path, text_index):
 
-        with open(evaluated_path, "r", newline="", encoding="utf-8") as file:
-
+        with open(evaluated_path, newline="", encoding="utf-8") as file:
             reader = csv.reader(file, delimiter=SEPARATOR)
             for index, row in enumerate(reader):
                 if index == 0 or len(row) == 0:
@@ -395,24 +466,40 @@ class SuggestionsEvaluator:
                 if matched_class == "" and matched_attribute == "" and matched_association == "":
                     continue
 
-                self.compute_precision(UserChoice.ATTRIBUTES.value, text_index,
-                                       matched_class, matched_attribute, matched_association)
+                self.compute_precision(
+                    UserChoice.ATTRIBUTES.value, text_index, matched_class, matched_attribute, matched_association
+                )
 
                 # Check if suggested attribute matches some expected class
-                self.check_suggestion(UserChoice.ATTRIBUTES.value, UserChoice.CLASSES.value,
-                                      matched_class, evaluated_path, source_class=source_class)
+                self.check_suggestion(
+                    UserChoice.ATTRIBUTES.value,
+                    UserChoice.CLASSES.value,
+                    matched_class,
+                    evaluated_path,
+                    source_class=source_class,
+                )
 
                 # Check if suggested attribute matches some expected attribute
-                self.check_suggestion(UserChoice.ATTRIBUTES.value, UserChoice.ATTRIBUTES.value,
-                                      matched_attribute, evaluated_path, source_class=source_class)
+                self.check_suggestion(
+                    UserChoice.ATTRIBUTES.value,
+                    UserChoice.ATTRIBUTES.value,
+                    matched_attribute,
+                    evaluated_path,
+                    source_class=source_class,
+                )
 
                 # Check if suggested attribute matches some expected association
-                self.check_suggestion(UserChoice.ATTRIBUTES.value, UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
-                                      matched_association, evaluated_path, source_class=source_class)
+                self.check_suggestion(
+                    UserChoice.ATTRIBUTES.value,
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+                    matched_association,
+                    evaluated_path,
+                    source_class=source_class,
+                )
 
     def evaluate_associations(self, evaluated_path, text_index):
 
-        with open(evaluated_path, "r", newline="", encoding="utf-8") as file:
+        with open(evaluated_path, newline="", encoding="utf-8") as file:
             reader = csv.reader(file, delimiter=SEPARATOR)
             for index, row in enumerate(reader):
                 if index == 0 or len(row) == 0:
@@ -429,20 +516,40 @@ class SuggestionsEvaluator:
                 if matched_class == "" and matched_attribute == "" and matched_association == "":
                     continue
 
-                self.compute_precision(UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
-                                       text_index, matched_class, matched_attribute, matched_association)
+                self.compute_precision(
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+                    text_index,
+                    matched_class,
+                    matched_attribute,
+                    matched_association,
+                )
 
                 # Check if suggested association matches some expected class
-                self.check_suggestion(UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
-                                      UserChoice.CLASSES.value, matched_class, evaluated_path, source_class=inputed_class)
+                self.check_suggestion(
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+                    UserChoice.CLASSES.value,
+                    matched_class,
+                    evaluated_path,
+                    source_class=inputed_class,
+                )
 
                 # Check if suggested association matches some expected attribute
-                self.check_suggestion(UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value, UserChoice.ATTRIBUTES.value,
-                                      matched_attribute, evaluated_path, source_class=inputed_class)
+                self.check_suggestion(
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+                    UserChoice.ATTRIBUTES.value,
+                    matched_attribute,
+                    evaluated_path,
+                    source_class=inputed_class,
+                )
 
                 # Check if suggested association matches some expected association
-                self.check_suggestion(UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value, UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
-                                      matched_association, evaluated_path, source_class=inputed_class)
+                self.check_suggestion(
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+                    matched_association,
+                    evaluated_path,
+                    source_class=inputed_class,
+                )
 
     def check_file(self, path, user_choice):
 
@@ -469,16 +576,49 @@ class SuggestionsEvaluator:
     def compute_recall(self, user_choice, text_index):
 
         if user_choice == UserChoice.CLASSES.value:
-            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = self.checked_classes_strict, self.checked_classes_construct, self.checked_classes_isa, self.checked_classes_list
-            recall_strict, recall_construct, recall_isa, recall_list, recall_max = self.recall_classes_strict, self.recall_classes_construct, self.recall_classes_isa, self.recall_classes_list, self.recall_classes_max
+            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
+                self.checked_classes_strict,
+                self.checked_classes_construct,
+                self.checked_classes_isa,
+                self.checked_classes_list,
+            )
+            recall_strict, recall_construct, recall_isa, recall_list, recall_max = (
+                self.recall_classes_strict,
+                self.recall_classes_construct,
+                self.recall_classes_isa,
+                self.recall_classes_list,
+                self.recall_classes_max,
+            )
 
         elif user_choice == UserChoice.ATTRIBUTES.value:
-            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = self.checked_attributes_strict, self.checked_attributes_construct, self.checked_attributes_isa, self.checked_attributes_list
-            recall_strict, recall_construct, recall_isa, recall_list, recall_max = self.recall_attributes_strict, self.recall_attributes_construct, self.recall_attributes_isa, self.recall_attributes_list, self.recall_attributes_max
+            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
+                self.checked_attributes_strict,
+                self.checked_attributes_construct,
+                self.checked_attributes_isa,
+                self.checked_attributes_list,
+            )
+            recall_strict, recall_construct, recall_isa, recall_list, recall_max = (
+                self.recall_attributes_strict,
+                self.recall_attributes_construct,
+                self.recall_attributes_isa,
+                self.recall_attributes_list,
+                self.recall_attributes_max,
+            )
 
         elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
-            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = self.checked_associations_strict, self.checked_associations_construct, self.checked_associations_isa, self.checked_associations_list
-            recall_strict, recall_construct, recall_isa, recall_list, recall_max = self.recall_associations_strict, self.recall_associations_construct, self.recall_associations_isa, self.recall_associations_list, self.recall_associations_max
+            checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
+                self.checked_associations_strict,
+                self.checked_associations_construct,
+                self.checked_associations_isa,
+                self.checked_associations_list,
+            )
+            recall_strict, recall_construct, recall_isa, recall_list, recall_max = (
+                self.recall_associations_strict,
+                self.recall_associations_construct,
+                self.recall_associations_isa,
+                self.recall_associations_list,
+                self.recall_associations_max,
+            )
 
         else:
             raise ValueError(f"Received unexpected user choice: {user_choice}")
@@ -520,8 +660,12 @@ class SuggestionsEvaluator:
             recall_classes_list_percentage = 0
 
         if self.recall_attributes_max[index] != 0:
-            recall_attributes_strict_percentage = self.recall_attributes_strict[index] / self.recall_attributes_max[index]
-            recall_attributes_construct_percentage = self.recall_attributes_construct[index] / self.recall_attributes_max[index]
+            recall_attributes_strict_percentage = (
+                self.recall_attributes_strict[index] / self.recall_attributes_max[index]
+            )
+            recall_attributes_construct_percentage = (
+                self.recall_attributes_construct[index] / self.recall_attributes_max[index]
+            )
             recall_attributes_isa_percentage = self.recall_attributes_isa[index] / self.recall_attributes_max[index]
             recall_attributes_list_percentage = self.recall_attributes_list[index] / self.recall_attributes_max[index]
         else:
@@ -531,10 +675,18 @@ class SuggestionsEvaluator:
             recall_attributes_list_percentage = 0
 
         if self.recall_associations_max[index] != 0:
-            recall_associations_strict_percentage = self.recall_associations_strict[index] / self.recall_associations_max[index]
-            recall_associations_construct_percentage = self.recall_associations_construct[index] / self.recall_associations_max[index]
-            recall_associations_isa_percentage = self.recall_associations_isa[index] / self.recall_associations_max[index]
-            recall_associations_list_percentage = self.recall_associations_list[index] / self.recall_associations_max[index]
+            recall_associations_strict_percentage = (
+                self.recall_associations_strict[index] / self.recall_associations_max[index]
+            )
+            recall_associations_construct_percentage = (
+                self.recall_associations_construct[index] / self.recall_associations_max[index]
+            )
+            recall_associations_isa_percentage = (
+                self.recall_associations_isa[index] / self.recall_associations_max[index]
+            )
+            recall_associations_list_percentage = (
+                self.recall_associations_list[index] / self.recall_associations_max[index]
+            )
         else:
             recall_associations_strict_percentage = 0
             recall_associations_construct_percentage = 0
@@ -542,52 +694,97 @@ class SuggestionsEvaluator:
             recall_associations_list_percentage = 0
 
         if is_csv:
-            row_classes = f"{recall_classes_strict_percentage:0.2f}{SEPARATOR}{recall_classes_construct_percentage:0.2f}{SEPARATOR}{recall_classes_isa_percentage:0.2f}{SEPARATOR}{recall_classes_list_percentage:0.2f}"
-            row_attributes = f"{recall_attributes_strict_percentage:0.2f}{SEPARATOR}{recall_attributes_construct_percentage:0.2f}{SEPARATOR}{recall_attributes_isa_percentage:0.2f}{SEPARATOR}{recall_attributes_list_percentage:0.2f}"
-            row_associations = f"{recall_associations_strict_percentage:0.2f}{SEPARATOR}{recall_associations_construct_percentage:0.2f}{SEPARATOR}{recall_associations_isa_percentage:0.2f}{SEPARATOR}{recall_associations_list_percentage:0.2f}"
+            row_classes = (
+                f"{recall_classes_strict_percentage:0.2f}{SEPARATOR}"
+                f"{recall_classes_construct_percentage:0.2f}{SEPARATOR}"
+                f"{recall_classes_isa_percentage:0.2f}{SEPARATOR}"
+                f"{recall_classes_list_percentage:0.2f}"
+            )
+            row_attributes = (
+                f"{recall_attributes_strict_percentage:0.2f}{SEPARATOR}"
+                f"{recall_attributes_construct_percentage:0.2f}{SEPARATOR}"
+                f"{recall_attributes_isa_percentage:0.2f}{SEPARATOR}"
+                f"{recall_attributes_list_percentage:0.2f}"
+            )
+            row_associations = (
+                f"{recall_associations_strict_percentage:0.2f}{SEPARATOR}"
+                f"{recall_associations_construct_percentage:0.2f}{SEPARATOR}"
+                f"{recall_associations_isa_percentage:0.2f}{SEPARATOR}"
+                f"{recall_associations_list_percentage:0.2f}"
+            )
             print(f"{row_classes},{row_attributes},{row_associations}", end="")
             return
 
         print("Recall: strict")
         print(
-            f"- classes: {self.recall_classes_strict[index]}/{self.recall_classes_max[index]} - {recall_classes_strict_percentage:0.2f}")
+            f"- classes: {self.recall_classes_strict[index]}/{self.recall_classes_max[index]}"
+            f" - {recall_classes_strict_percentage:0.2f}"
+        )
         print(
-            f"- attributes: {self.recall_attributes_strict[index]}/{self.recall_attributes_max[index]} - {recall_attributes_strict_percentage:0.2f}")
+            f"- attributes: {self.recall_attributes_strict[index]}/{self.recall_attributes_max[index]}"
+            f" - {recall_attributes_strict_percentage:0.2f}"
+        )
         print(
-            f"- associations: {self.recall_associations_strict[index]}/{self.recall_associations_max[index]} - {recall_associations_strict_percentage:0.2f}")
+            f"- associations: {self.recall_associations_strict[index]}/{self.recall_associations_max[index]}"
+            f" - {recall_associations_strict_percentage:0.2f}"
+        )
         print()
 
         print("Recall: construct")
         print(
-            f"- classes: {self.recall_classes_construct[index]}/{self.recall_classes_max[index]} - {recall_classes_construct_percentage:0.2f}")
+            f"- classes: {self.recall_classes_construct[index]}/{self.recall_classes_max[index]}"
+            f" - {recall_classes_construct_percentage:0.2f}"
+        )
         print(
-            f"- attributes: {self.recall_attributes_construct[index]}/{self.recall_attributes_max[index]} - {recall_attributes_construct_percentage:0.2f}")
+            f"- attributes: {self.recall_attributes_construct[index]}/{self.recall_attributes_max[index]}"
+            f" - {recall_attributes_construct_percentage:0.2f}"
+        )
         print(
-            f"- associations: {self.recall_associations_construct[index]}/{self.recall_associations_max[index]} - {recall_associations_construct_percentage:0.2f}")
+            f"- associations: {self.recall_associations_construct[index]}/{self.recall_associations_max[index]}"
+            f" - {recall_associations_construct_percentage:0.2f}"
+        )
         print()
 
         print("Recall: isa")
-        print(f"- classes: {self.recall_classes_isa[index]}/{self.recall_classes_max[index]} - {recall_classes_isa_percentage:0.2f}")
         print(
-            f"- attributes: {self.recall_attributes_isa[index]}/{self.recall_attributes_max[index]} - {recall_attributes_isa_percentage:0.2f}")
+            f"- classes: {self.recall_classes_isa[index]}/{self.recall_classes_max[index]}"
+            f" - {recall_classes_isa_percentage:0.2f}"
+        )
         print(
-            f"- associations: {self.recall_associations_isa[index]}/{self.recall_associations_max[index]} - {recall_associations_isa_percentage:0.2f}")
+            f"- attributes: {self.recall_attributes_isa[index]}/{self.recall_attributes_max[index]}"
+            f" - {recall_attributes_isa_percentage:0.2f}"
+        )
+        print(
+            f"- associations: {self.recall_associations_isa[index]}/{self.recall_associations_max[index]}"
+            f" - {recall_associations_isa_percentage:0.2f}"
+        )
         print()
 
         print("Recall: list")
-        print(f"- classes: {self.recall_classes_list[index]}/{self.recall_classes_max[index]} - {recall_classes_list_percentage:0.2f}")
         print(
-            f"- attributes: {self.recall_attributes_list[index]}/{self.recall_attributes_max[index]} - {recall_attributes_list_percentage:0.2f}")
+            f"- classes: {self.recall_classes_list[index]}/{self.recall_classes_max[index]}"
+            f" - {recall_classes_list_percentage:0.2f}"
+        )
         print(
-            f"- associations: {self.recall_associations_list[index]}/{self.recall_associations_max[index]} - {recall_associations_list_percentage:0.2f}")
+            f"- attributes: {self.recall_attributes_list[index]}/{self.recall_attributes_max[index]}"
+            f" - {recall_attributes_list_percentage:0.2f}"
+        )
+        print(
+            f"- associations: {self.recall_associations_list[index]}/{self.recall_associations_max[index]}"
+            f" - {recall_associations_list_percentage:0.2f}"
+        )
         print()
         print()
 
     def print_precision(self, index, is_csv):
 
         if self.precision_classes_max[index] != 0:
-            precision_classes_strict_percentage = self.precision_classes_strict[index] / self.precision_classes_max[index]
-            precision_classes_construct_percentage = self.precision_classes_construct[index] / self.precision_classes_max[index]
+            precision_classes_strict_percentage = (
+                self.precision_classes_strict[index] / self.precision_classes_max[index]
+            )
+            precision_classes_construct_percentage = (
+                self.precision_classes_construct[index] / self.precision_classes_max[index]
+            )
             precision_classes_isa_percentage = self.precision_classes_isa[index] / self.precision_classes_max[index]
             precision_classes_list_percentage = self.precision_classes_list[index] / self.precision_classes_max[index]
         else:
@@ -597,10 +794,18 @@ class SuggestionsEvaluator:
             precision_classes_list_percentage = 0
 
         if self.precision_attributes_max[index] != 0:
-            precision_attributes_strict_percentage = self.precision_attributes_strict[index] / self.precision_attributes_max[index]
-            precision_attributes_construct_percentage = self.precision_attributes_construct[index] / self.precision_attributes_max[index]
-            precision_attributes_isa_percentage = self.precision_attributes_isa[index] / self.precision_attributes_max[index]
-            precision_attributes_list_percentage = self.precision_attributes_list[index] / self.precision_attributes_max[index]
+            precision_attributes_strict_percentage = (
+                self.precision_attributes_strict[index] / self.precision_attributes_max[index]
+            )
+            precision_attributes_construct_percentage = (
+                self.precision_attributes_construct[index] / self.precision_attributes_max[index]
+            )
+            precision_attributes_isa_percentage = (
+                self.precision_attributes_isa[index] / self.precision_attributes_max[index]
+            )
+            precision_attributes_list_percentage = (
+                self.precision_attributes_list[index] / self.precision_attributes_max[index]
+            )
         else:
             precision_attributes_strict_percentage = 0
             precision_attributes_construct_percentage = 0
@@ -608,11 +813,18 @@ class SuggestionsEvaluator:
             precision_attributes_list_percentage = 0
 
         if self.precision_associations_max[index] != 0:
-            precision_associations_strict_percentage = self.precision_associations_strict[index] / self.precision_associations_max[index]
-            precision_associations_construct_percentage = self.precision_associations_construct[index] / \
-                self.precision_associations_max[index]
-            precision_associations_isa_percentage = self.precision_associations_isa[index] / self.precision_associations_max[index]
-            precision_associations_list_percentage = self.precision_associations_list[index] / self.precision_associations_max[index]
+            precision_associations_strict_percentage = (
+                self.precision_associations_strict[index] / self.precision_associations_max[index]
+            )
+            precision_associations_construct_percentage = (
+                self.precision_associations_construct[index] / self.precision_associations_max[index]
+            )
+            precision_associations_isa_percentage = (
+                self.precision_associations_isa[index] / self.precision_associations_max[index]
+            )
+            precision_associations_list_percentage = (
+                self.precision_associations_list[index] / self.precision_associations_max[index]
+            )
         else:
             precision_associations_strict_percentage = 0
             precision_associations_construct_percentage = 0
@@ -620,60 +832,106 @@ class SuggestionsEvaluator:
             precision_associations_list_percentage = 0
 
         if is_csv:
-            row_classes = f"{precision_classes_strict_percentage:0.2f}{SEPARATOR}{precision_classes_construct_percentage:0.2f}{SEPARATOR}{precision_classes_isa_percentage:0.2f}{SEPARATOR}{precision_classes_list_percentage:0.2f}"
-            row_attributes = f"{precision_attributes_strict_percentage:0.2f}{SEPARATOR}{precision_attributes_construct_percentage:0.2f}{SEPARATOR}{precision_attributes_isa_percentage:0.2f}{SEPARATOR}{precision_attributes_list_percentage:0.2f}"
-            row_associations = f"{precision_associations_strict_percentage:0.2f}{SEPARATOR}{precision_associations_construct_percentage:0.2f}{SEPARATOR}{precision_associations_isa_percentage:0.2f}{SEPARATOR}{precision_associations_list_percentage:0.2f}"
+            row_classes = (
+                f"{precision_classes_strict_percentage:0.2f}{SEPARATOR}"
+                f"{precision_classes_construct_percentage:0.2f}{SEPARATOR}"
+                f"{precision_classes_isa_percentage:0.2f}{SEPARATOR}"
+                f"{precision_classes_list_percentage:0.2f}"
+            )
+            row_attributes = (
+                f"{precision_attributes_strict_percentage:0.2f}{SEPARATOR}"
+                f"{precision_attributes_construct_percentage:0.2f}{SEPARATOR}"
+                f"{precision_attributes_isa_percentage:0.2f}{SEPARATOR}"
+                f"{precision_attributes_list_percentage:0.2f}"
+            )
+            row_associations = (
+                f"{precision_associations_strict_percentage:0.2f}{SEPARATOR}"
+                f"{precision_associations_construct_percentage:0.2f}{SEPARATOR}"
+                f"{precision_associations_isa_percentage:0.2f}{SEPARATOR}"
+                f"{precision_associations_list_percentage:0.2f}"
+            )
 
             print(f"{SEPARATOR}{row_classes}{SEPARATOR}{row_attributes}{SEPARATOR}{row_associations}")
             return
 
         print("Precision: strict")
         print(
-            f"- classes: {self.precision_classes_strict[index]}/{self.precision_classes_max[index]} - {precision_classes_strict_percentage:0.2f}")
+            f"- classes: {self.precision_classes_strict[index]}/{self.precision_classes_max[index]}"
+            f" - {precision_classes_strict_percentage:0.2f}"
+        )
         print(
-            f"- attributes: {self.precision_attributes_strict[index]}/{self.precision_attributes_max[index]} - {precision_attributes_strict_percentage:0.2f}")
+            f"- attributes: {self.precision_attributes_strict[index]}/{self.precision_attributes_max[index]}"
+            f" - {precision_attributes_strict_percentage:0.2f}"
+        )
         print(
-            f"- associations: {self.precision_associations_strict[index]}/{self.precision_associations_max[index]} - {precision_associations_strict_percentage:0.2f}")
+            f"- associations: {self.precision_associations_strict[index]}/{self.precision_associations_max[index]}"
+            f" - {precision_associations_strict_percentage:0.2f}"
+        )
         print()
 
         print("Precision: construct")
         print(
-            f"- classes: {self.precision_classes_construct[index]}/{self.precision_classes_max[index]} - {precision_classes_construct_percentage:0.2f}")
+            f"- classes: {self.precision_classes_construct[index]}/{self.precision_classes_max[index]}"
+            f" - {precision_classes_construct_percentage:0.2f}"
+        )
         print(
-            f"- attributes: {self.precision_attributes_construct[index]}/{self.precision_attributes_max[index]} - {precision_attributes_construct_percentage:0.2f}")
+            f"- attributes: {self.precision_attributes_construct[index]}/{self.precision_attributes_max[index]}"
+            f" - {precision_attributes_construct_percentage:0.2f}"
+        )
         print(
-            f"- associations: {self.precision_associations_construct[index]}/{self.precision_associations_max[index]} - {precision_associations_construct_percentage:0.2f}")
+            f"- associations: {self.precision_associations_construct[index]}/{self.precision_associations_max[index]}"
+            f" - {precision_associations_construct_percentage:0.2f}"
+        )
         print()
 
         print("Precision: isa")
         print(
-            f"- classes: {self.precision_classes_isa[index]}/{self.precision_classes_max[index]} - {precision_classes_isa_percentage:0.2f}")
+            f"- classes: {self.precision_classes_isa[index]}/{self.precision_classes_max[index]}"
+            f" - {precision_classes_isa_percentage:0.2f}"
+        )
         print(
-            f"- attributes: {self.precision_attributes_isa[index]}/{self.precision_attributes_max[index]} - {precision_attributes_isa_percentage:0.2f}")
+            f"- attributes: {self.precision_attributes_isa[index]}/{self.precision_attributes_max[index]}"
+            f" - {precision_attributes_isa_percentage:0.2f}"
+        )
         print(
-            f"- associations: {self.precision_associations_isa[index]}/{self.precision_associations_max[index]} - {precision_associations_isa_percentage:0.2f}")
+            f"- associations: {self.precision_associations_isa[index]}/{self.precision_associations_max[index]}"
+            f" - {precision_associations_isa_percentage:0.2f}"
+        )
         print()
 
         print("Precision: list")
         print(
-            f"- classes: {self.precision_classes_list[index]}/{self.precision_classes_max[index]} - {precision_classes_list_percentage:0.2f}")
+            f"- classes: {self.precision_classes_list[index]}/{self.precision_classes_max[index]}"
+            f" - {precision_classes_list_percentage:0.2f}"
+        )
         print(
-            f"- attributes: {self.precision_attributes_list[index]}/{self.precision_attributes_max[index]} - {precision_attributes_list_percentage:0.2f}")
+            f"- attributes: {self.precision_attributes_list[index]}/{self.precision_attributes_max[index]}"
+            f" - {precision_attributes_list_percentage:0.2f}"
+        )
         print(
-            f"- associations: {self.precision_associations_list[index]}/{self.precision_associations_max[index]} - {precision_associations_list_percentage:0.2f}")
+            f"- associations: {self.precision_associations_list[index]}/{self.precision_associations_max[index]}"
+            f" - {precision_associations_list_percentage:0.2f}"
+        )
 
     def print_evaluation(self, is_csv):
 
         if is_csv:
             header_text_name = "text-name"
-            header_recall = "R-strict-classes,R-construct-classes,R-isa-classes,R-list-classes,R-strict-attributes,R-construct-attributes,R-isa-attributes,R-list-attributes,R-strict-associations,R-construct-associations,R-isa-associations,R-list-associations"
-            header_precision = "P-strict-classes,P-construct-classes,P-isa-classes,P-list-classes,P-strict-attributes,P-construct-attributes,P-isa-attributes,P-list-attributes,P-strict-associations,P-construct-associations,P-isa-associations,P-list-associations"
+            header_recall = (
+                "R-strict-classes,R-construct-classes,R-isa-classes,R-list-classes,"
+                "R-strict-attributes,R-construct-attributes,R-isa-attributes,R-list-attributes,"
+                "R-strict-associations,R-construct-associations,R-isa-associations,R-list-associations"
+            )
+            header_precision = (
+                "P-strict-classes,P-construct-classes,P-isa-classes,P-list-classes,"
+                "P-strict-attributes,P-construct-attributes,P-isa-attributes,P-list-attributes,"
+                "P-strict-associations,P-construct-associations,P-isa-associations,P-list-associations"
+            )
             print(f"{header_text_name}{SEPARATOR}{header_recall}{SEPARATOR}{header_precision}")
 
         text_index = 0
         for index, domain_model in enumerate(DOMAIN_MODELS):
             for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):
-
                 if not is_csv:
                     print(f"---- Results for {domain_model}-0{i + 1} ---- ")
                 else:
@@ -695,8 +953,17 @@ class SuggestionsEvaluator:
 def main():
 
     parser = argparse.ArgumentParser(description="Suggestions generator")
-    parser.add_argument("--filtering", choices=[TextFilteringVariation.NONE.value, TextFilteringVariation.SYNTACTIC.value,
-                        TextFilteringVariation.SEMANTIC.value], type=str, default=TextFilteringVariation.SYNTACTIC.value, help="Text filtering variation")
+    parser.add_argument(
+        "--filtering",
+        choices=[
+            TextFilteringVariation.NONE.value,
+            TextFilteringVariation.SYNTACTIC.value,
+            TextFilteringVariation.SEMANTIC.value,
+        ],
+        type=str,
+        default=TextFilteringVariation.SYNTACTIC.value,
+        help="Text filtering variation",
+    )
     parser.add_argument("--dir", type=str, default="", help="The directory name with the data to evaluate")
 
     args = parser.parse_args()
@@ -708,26 +975,41 @@ def main():
     text_index = 0
     for index, domain_model in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):
-
             file_index = i + 1
 
             classes_expected_suggestions_path = os.path.join(
-                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, f"{UserChoice.CLASSES.value}-expected-suggestions-0{file_index}.json")
+                DOMAIN_MODELING_DIRECTORY_PATH,
+                domain_model,
+                f"{UserChoice.CLASSES.value}-expected-suggestions-0{file_index}.json",
+            )
             attributes_expected_suggestions_path = os.path.join(
-                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, f"{UserChoice.ATTRIBUTES.value}-expected-suggestions-0{file_index}.json")
+                DOMAIN_MODELING_DIRECTORY_PATH,
+                domain_model,
+                f"{UserChoice.ATTRIBUTES.value}-expected-suggestions-0{file_index}.json",
+            )
             associations_expected_suggestions_path = os.path.join(
-                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, f"{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value}-expected-suggestions-0{file_index}.json")
+                DOMAIN_MODELING_DIRECTORY_PATH,
+                domain_model,
+                f"{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value}-expected-suggestions-0{file_index}.json",
+            )
 
             classes_evaluated_path = os.path.join(
-                manual_evaluation_dir_path, f"{domain_model}-{UserChoice.CLASSES.value}-actual-0{file_index}.csv")
+                manual_evaluation_dir_path, f"{domain_model}-{UserChoice.CLASSES.value}-actual-0{file_index}.csv"
+            )
             attributes_evaluated_path = os.path.join(
-                manual_evaluation_dir_path, f"{domain_model}-{UserChoice.ATTRIBUTES.value}-{args.filtering}-actual-0{file_index}.csv")
+                manual_evaluation_dir_path,
+                f"{domain_model}-{UserChoice.ATTRIBUTES.value}-{args.filtering}-actual-0{file_index}.csv",
+            )
             associations_evaluated_path = os.path.join(
-                manual_evaluation_dir_path, f"{domain_model}-{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value}-{args.filtering}-actual-0{file_index}.csv")
+                manual_evaluation_dir_path,
+                f"{domain_model}-{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value}-{args.filtering}-actual-0{file_index}.csv",
+            )
 
             is_file = evaluator.check_file(classes_evaluated_path, UserChoice.CLASSES.value)
             is_file = is_file and evaluator.check_file(attributes_evaluated_path, UserChoice.ATTRIBUTES.value)
-            is_file = is_file and evaluator.check_file(associations_evaluated_path, UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value)
+            is_file = is_file and evaluator.check_file(
+                associations_evaluated_path, UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value
+            )
 
             if not is_file:
                 if text_index > 0:
@@ -735,7 +1017,10 @@ def main():
                 sys.exit(0)
 
             evaluator.construct_expected_elements(
-                classes_expected_suggestions_path, attributes_expected_suggestions_path, associations_expected_suggestions_path)
+                classes_expected_suggestions_path,
+                attributes_expected_suggestions_path,
+                associations_expected_suggestions_path,
+            )
 
             if not IS_SKIP_CLASS_FILES:
                 evaluator.evaluate_classes(classes_evaluated_path, text_index)

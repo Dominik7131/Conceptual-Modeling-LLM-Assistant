@@ -1,15 +1,15 @@
 import json
-import re
 import os
-import requests
+import re
 import sys
+
+import requests
 
 sys.path.append(".")
 
-from utils.text_splitter import TextSplitter
-from definitions.utility import Field, UserChoice
 from definitions.domain_modelling import DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELING_DIRECTORY_PATH, DOMAIN_MODELS
-
+from definitions.utility import Field, UserChoice
+from utils.text_splitter import TextSplitter
 
 BASE_URL = "https://backend.dataspecer.com/simplified-semantic-model?iri="
 TAG_REGEX = r"<([^>]+)>"
@@ -27,13 +27,12 @@ def get_text_from_indexes(indexes, text):
     relevant_texts = []
     index = 0
     while index < len(indexes):
-        sub_text = text[indexes[index]: indexes[index + 1]]
+        sub_text = text[indexes[index] : indexes[index + 1]]
         relevant_text_raw = re.sub(r"<[^>]+>", "", sub_text)
 
         sentences = TextSplitter.split_into_sentences(relevant_text_raw)
 
-        for sentence in sentences:
-            relevant_texts.append(sentence)
+        relevant_texts.extend(sentences)
 
         index += 2
 
@@ -72,10 +71,22 @@ def create_suggestions_two_known_classes(dictionary, model, text):
         indexes = dictionary[association_name]
         relevant_texts = get_text_from_indexes(indexes, text)
 
-        result_two_known_classes.append({Field.NAME.value: association_name, Field.SOURCE_CLASS.value: source_class,
-                                        Field.TARGET_CLASS.value: target_class, "relevant_texts": relevant_texts})
-        associations2_out_suggestions.append({Field.NAME.value: association_name, Field.SOURCE_CLASS.value: source_class,
-                                             Field.TARGET_CLASS.value: target_class, Field.ORIGINAL_TEXT.value: " ".join(relevant_texts)})
+        result_two_known_classes.append(
+            {
+                Field.NAME.value: association_name,
+                Field.SOURCE_CLASS.value: source_class,
+                Field.TARGET_CLASS.value: target_class,
+                "relevant_texts": relevant_texts,
+            }
+        )
+        associations2_out_suggestions.append(
+            {
+                Field.NAME.value: association_name,
+                Field.SOURCE_CLASS.value: source_class,
+                Field.TARGET_CLASS.value: target_class,
+                Field.ORIGINAL_TEXT.value: " ".join(relevant_texts),
+            }
+        )
 
     generalizations2_out_suggestions = []
     for generalization in generalizations:
@@ -104,7 +115,7 @@ def get_relevant_texts(dictionary, text, model, file_path):
         class_name = clss["title"].lower().replace("-", " ")
 
         if class_name not in dictionary:
-            print(f"Warning: Class \"{class_name}\" not in annotated text: {file_path}")
+            print(f'Warning: Class "{class_name}" not in annotated text: {file_path}')
             continue
 
         indexes = dictionary[class_name]
@@ -119,7 +130,7 @@ def get_relevant_texts(dictionary, text, model, file_path):
             source_class = attribute["domain"].lower().replace("-", " ")
 
             if attribute_name not in dictionary:
-                print(f"Warning: Attribute \"{attribute_name}\" not in annotated text: {file_path}")
+                print(f'Warning: Attribute "{attribute_name}" not in annotated text: {file_path}')
                 continue
 
             if source_class == class_name:
@@ -127,7 +138,8 @@ def get_relevant_texts(dictionary, text, model, file_path):
                 relevant_texts_attributes = get_text_from_indexes(indexes, text)
                 attributes_out.append({"name": attribute_name, "relevant_texts": relevant_texts_attributes})
                 attributes_out_suggestions.append(
-                    {"name": attribute_name, Field.ORIGINAL_TEXT.value: " ".join(relevant_texts_attributes)})
+                    {"name": attribute_name, Field.ORIGINAL_TEXT.value: " ".join(relevant_texts_attributes)}
+                )
 
         associations_out = []
         associations_out_suggestions = []
@@ -142,7 +154,7 @@ def get_relevant_texts(dictionary, text, model, file_path):
                 association_name = "is staff member of academic community"
 
             if association_name not in dictionary:
-                print(f"Warning: Association \"{association_name}\" not in annotated text: {file_path}")
+                print(f'Warning: Association "{association_name}" not in annotated text: {file_path}')
                 continue
 
             is_source = target_class == class_name
@@ -150,12 +162,26 @@ def get_relevant_texts(dictionary, text, model, file_path):
             relevant_texts_associations = get_text_from_indexes(indexes, text)
 
             if source_class == class_name or target_class == class_name:
-                associations_out.append({"name": association_name, "is_source": is_source, "relevant_texts": relevant_texts_associations})
-                associations_out_suggestions.append({"name": association_name, Field.SOURCE_CLASS.value: source_class,
-                                                    Field.TARGET_CLASS.value: target_class, Field.ORIGINAL_TEXT.value: " ".join(relevant_texts_associations)})
+                associations_out.append(
+                    {"name": association_name, "is_source": is_source, "relevant_texts": relevant_texts_associations}
+                )
+                associations_out_suggestions.append(
+                    {
+                        "name": association_name,
+                        Field.SOURCE_CLASS.value: source_class,
+                        Field.TARGET_CLASS.value: target_class,
+                        Field.ORIGINAL_TEXT.value: " ".join(relevant_texts_associations),
+                    }
+                )
 
-        result_one_known_class.append({"class": class_name, "relevant_texts": relevant_texts_classes, "attributes": attributes_out,
-                                       "associations": associations_out})
+        result_one_known_class.append(
+            {
+                "class": class_name,
+                "relevant_texts": relevant_texts_classes,
+                "attributes": attributes_out,
+                "associations": associations_out,
+            }
+        )
 
         if len(attributes_out_suggestions) > 0:
             attributes_suggestions.append({"class": class_name, "expected_output": attributes_out_suggestions})
@@ -163,7 +189,13 @@ def get_relevant_texts(dictionary, text, model, file_path):
         if len(associations_out_suggestions) > 0:
             associations1_suggestions.append({"class": class_name, "expected_output": associations_out_suggestions})
 
-    return result_one_known_class, result_two_known_classes, classes_suggestions, attributes_suggestions, associations1_suggestions
+    return (
+        result_one_known_class,
+        result_two_known_classes,
+        classes_suggestions,
+        attributes_suggestions,
+        associations1_suggestions,
+    )
 
 
 def print_result(tags_indexes, text):
@@ -172,7 +204,7 @@ def print_result(tags_indexes, text):
         print(f"{key}: {value}")
         index = 0
         while index < len(value):
-            print(text[value[index]: value[index + 1]])
+            print(text[value[index] : value[index + 1]])
             print()
             index += 2
     print()
@@ -202,8 +234,7 @@ def get_tags_indexes(tags, text):
         while text_index < len(text):
             if text[text_index:].startswith(enclosed_tag):
                 start_index = text_index + len(enclosed_tag)
-                end_index = find_end_index(
-                    tag, text, text_index + len(enclosed_tag))
+                end_index = find_end_index(tag, text, text_index + len(enclosed_tag))
 
                 parsed_tag = tag.replace("-", " ")
                 if parsed_tag not in dictionary:
@@ -251,7 +282,6 @@ def main():
 
     for index, domain_model in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):
-
             file_index = i + 1
             file_name = f"domain-description-0{file_index}-annotated.txt"
             model_file_name = "domain-model.json"
@@ -260,24 +290,34 @@ def main():
 
             classes_suggestions_output_file_name = f"classes-expected-suggestions-0{file_index}.json"
             attributes_suggestions_output_file_name = f"attributes-expected-suggestions-0{file_index}.json"
-            associations1_suggestions_output_file_name = f"{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value}-expected-suggestions-0{file_index}.json"
-            associations2_suggestions_output_file_name = f"{UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES.value}-expected-suggestions-0{file_index}.json"
+            associations1_suggestions_output_file_name = (
+                f"{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value}-expected-suggestions-0{file_index}.json"
+            )
+            associations2_suggestions_output_file_name = (
+                f"{UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES.value}-expected-suggestions-0{file_index}.json"
+            )
 
             file_path = os.path.join(DOMAIN_MODELING_DIRECTORY_PATH, domain_model, file_name)
             model_file_path = os.path.join(DOMAIN_MODELING_DIRECTORY_PATH, domain_model, model_file_name)
             one_known_class_output_file_path = os.path.join(
-                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, one_known_class_output_file_name)
+                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, one_known_class_output_file_name
+            )
             two_known_classes_output_file_path = os.path.join(
-                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, two_known_classes_output_file_name)
+                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, two_known_classes_output_file_name
+            )
 
             classes_suggestions_output_file_path = os.path.join(
-                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, classes_suggestions_output_file_name)
+                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, classes_suggestions_output_file_name
+            )
             attributes_suggestions_output_file_path = os.path.join(
-                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, attributes_suggestions_output_file_name)
+                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, attributes_suggestions_output_file_name
+            )
             associations1_suggestions_output_file_path = os.path.join(
-                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, associations1_suggestions_output_file_name)
+                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, associations1_suggestions_output_file_name
+            )
             associations2_suggestions_output_file_path = os.path.join(
-                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, associations2_suggestions_output_file_name)
+                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, associations2_suggestions_output_file_name
+            )
 
             if not os.path.isfile(file_path):
                 raise ValueError(f"Annotated domain description not found: {file_path}")
@@ -298,8 +338,9 @@ def main():
             if i == 0:
                 count_conceptual_model_elements(model, index)
 
-            relevant_texts1, relevant_texts2, classes_suggestions, attributes_suggestions, associations_suggestions = get_relevant_texts(
-                tags_indexes, text, model, file_path)
+            relevant_texts1, relevant_texts2, classes_suggestions, attributes_suggestions, associations_suggestions = (
+                get_relevant_texts(tags_indexes, text, model, file_path)
+            )
             associations2_suggestions, _ = create_suggestions_two_known_classes(tags_indexes, model, text)
 
             relevant_text_test_cases_1 = {"test_cases": relevant_texts1}
@@ -307,8 +348,12 @@ def main():
 
             classes_expected_suggestions = {UserChoice.CLASSES.value: classes_suggestions}
             attributes_expected_suggestions = {UserChoice.ATTRIBUTES.value: attributes_suggestions}
-            associations1_expected_suggestions = {UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value: associations_suggestions}
-            associations2_expected_suggestions = {UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES.value: associations2_suggestions}
+            associations1_expected_suggestions = {
+                UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value: associations_suggestions
+            }
+            associations2_expected_suggestions = {
+                UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES.value: associations2_suggestions
+            }
 
             write_json_to_file(one_known_class_output_file_path, relevant_text_test_cases_1)
             write_json_to_file(two_known_classes_output_file_path, relevant_text_test_cases_2)

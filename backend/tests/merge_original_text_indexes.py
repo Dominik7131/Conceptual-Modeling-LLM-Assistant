@@ -1,4 +1,5 @@
 import sys
+
 sys.path.append(".")
 from utils.original_text_merger import OriginalTextMerger
 
@@ -60,7 +61,13 @@ def run_tests():
         {
             "name": "full intersection",
             "input": [(0, 10, "l1"), (2, 6, "l2"), (3, 7, "l3"), (3, 10, "l4")],
-            "expected": [(0, 1, "l1"), (2, 2, "l1, l2"), (3, 6, "l1, l2, l3, l4"), (7, 7, "l3, l4, l1"), (8, 10, "l1, l4")],
+            "expected": [
+                (0, 1, "l1"),
+                (2, 2, "l1, l2"),
+                (3, 6, "l1, l2, l3, l4"),
+                (7, 7, "l3, l4, l1"),
+                (8, 10, "l1, l4"),
+            ],
         },
         {
             "name": "half intersection simple",
@@ -87,5 +94,5 @@ def main():
     run_tests()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

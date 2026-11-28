@@ -6,7 +6,10 @@ from utils.text_utility import TextUtility
 ALPHABETS = "([A-Za-z])"
 PREFIXES = "(Mr|St|Mrs|Ms|Dr)[.]"
 SUFFIXES = "(Inc|Ltd|Jr|Sr|Co)"
-STARTERS = "(Mr|Mrs|Ms|Dr|Prof|Capt|Cpt|Lt|He\\s|She\\s|It\\s|They\\s|Their\\s|Our\\s|We\\s|But\\s|However\\s|That\\s|This\\s|Wherever)"
+STARTERS = (
+    "(Mr|Mrs|Ms|Dr|Prof|Capt|Cpt|Lt"
+    "|He\\s|She\\s|It\\s|They\\s|Their\\s|Our\\s|We\\s|But\\s|However\\s|That\\s|This\\s|Wherever)"
+)
 ACRONYMS = "([A-Z][.][A-Z][.](?:[A-Z][.])?)"
 WEBSITES = "[.](com|net|org|io|gov|edu|me)"
 DIGITS = "([0-9])"
@@ -14,14 +17,12 @@ MULTIPLE_DOTS = r"\.{2,}"
 
 
 class TextSplitter:
-
     # Source: https://stackoverflow.com/a/31505798
     @staticmethod
     def split_into_sentences(text: str) -> list[str]:
-        """
-        Split the text into sentences.
+        """Split the text into sentences.
 
-        If the text contains substrings "<prd>" or "<stop>", they would lead 
+        If the text contains substrings "<prd>" or "<stop>", they would lead
         to incorrect splitting because they are used as markers for splitting.
 
         :param text: text to be split into sentences
@@ -68,12 +69,12 @@ class TextSplitter:
         text = re.sub(" " + ALPHABETS + "[.]", " \\1<prd>", text)
         if "”" in text:
             text = text.replace(".”", "”.")
-        if "\"" in text:
-            text = text.replace(".\"", "\".")
+        if '"' in text:
+            text = text.replace('."', '".')
         if "!" in text:
-            text = text.replace("!\"", "\"!")
+            text = text.replace('!"', '"!')
         if "?" in text:
-            text = text.replace("?\"", "\"?")
+            text = text.replace('?"', '"?')
         text = text.replace(".", ".<stop>")
         text = text.replace("?", "?<stop>")
         text = text.replace("!", "!<stop>")
@@ -108,7 +109,6 @@ class TextSplitter:
         is_pronouns_enhancement = True
 
         for index, sentence in enumerate(original_chunks):
-
             if index == 0:
                 enhanced_chunks.append(sentence)
                 continue

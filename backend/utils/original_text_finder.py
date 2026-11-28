@@ -1,9 +1,13 @@
+import logging
 from difflib import SequenceMatcher
+
+from termcolor import cprint
+
+from definitions.logging import LOGGER_NAME
 from definitions.utility import UserChoice
 
 
 class OriginalTextFinder:
-
     @staticmethod
     def split(original_text):
 
@@ -34,7 +38,6 @@ class OriginalTextFinder:
             is_original_text_found = False
 
             while index < len(domain_description):
-
                 # Append all occurencies of the `original text_part` in the `domain_description`
                 if domain_description[index:].startswith(original_text_part):
                     is_original_text_found = True
@@ -46,19 +49,17 @@ class OriginalTextFinder:
             if is_original_text_found:
                 original_text_parts_found += 1
 
-            elif not user_choice == UserChoice.CLASSES.value:
-
+            elif user_choice != UserChoice.CLASSES.value:
                 new_result = OriginalTextFinder.find_substrings(original_text_part, domain_description)
                 if new_result:
                     is_original_text_found = True
-                    for original_text_index in new_result:
-                        result.append(original_text_index)
+                    result.extend(new_result)
                 else:
-                    print(f"Warning: original text not found: {original_text_part}")
+                    logging.getLogger(LOGGER_NAME).warning(f"Original text not found: {original_text_part}")
 
         # If we get a lot of original text indexes there is probably some bug in our recovery strategy
         # In that case reset the original text indexes
-        is_reset_result = not user_choice == UserChoice.CLASSES.value and len(result) > 10
+        is_reset_result = user_choice != UserChoice.CLASSES.value and len(result) > 10
         if is_reset_result:
             result = []
 
@@ -84,7 +85,6 @@ class OriginalTextFinder:
 
         # E.g. [(10, 20), (10, 30)] -> [(10, 30)]
         for index, number in enumerate(numbers):
-
             if index + 3 >= len(numbers):
                 continue
 
@@ -122,7 +122,7 @@ class OriginalTextFinder:
         match = seq_match.find_longest_match(0, len(s1), 0, len(s2))
 
         if match.size != 0:
-            return s1[match.a: match.a + match.size]
+            return s1[match.a : match.a + match.size]
 
         return ""
 
@@ -136,7 +136,8 @@ class OriginalTextFinder:
             last_result_index = 0
             append_only_first_occurence = False
 
-            # Skip immediately to the previous detected original text as the next original text part should not be before the previous one
+            # Skip immediately to the previous detected original text
+            # as the next original text part should not be before the previous one
             # We cannot skip immediately to the index at result[-1] if there are more original texts found
             # for the previous original text part
             if result:
@@ -144,7 +145,6 @@ class OriginalTextFinder:
                 append_only_first_occurence = True
 
             for i in range(last_result_index, len(domain_description)):
-
                 # Append all occurencies of the `original_text_part` in the `domain_description`
                 if domain_description[i:].startswith(part):
                     result.append(i)
@@ -159,41 +159,46 @@ class OriginalTextFinder:
     @staticmethod
     def find_substrings(original_text, domain_description):
 
-        longest_substring = OriginalTextFinder.get_longest_substring(
-            domain_description, original_text)
+        longest_substring = OriginalTextFinder.get_longest_substring(domain_description, original_text)
 
         if not longest_substring:
             return []
 
         if original_text.startswith(longest_substring):
-            original_text_parts = [original_text[0:len(
-                longest_substring)], original_text[len(longest_substring):]]
+            original_text_parts = [original_text[0 : len(longest_substring)], original_text[len(longest_substring) :]]
             result, is_everything_found = OriginalTextFinder.find_original_text_indexes(
-                original_text_parts, domain_description)
+                original_text_parts, domain_description
+            )
 
-            # Try to detect one typo by dividing original text into two parts and skipping the character at which it failed
+            # Try to detect one typo by dividing original text into two parts
+            # and skipping the character at which it failed
             if not is_everything_found:
-                original_text_parts = [original_text[0:len(
-                    longest_substring)], original_text[len(longest_substring) + 1:]]
+                original_text_parts = [
+                    original_text[0 : len(longest_substring)],
+                    original_text[len(longest_substring) + 1 :],
+                ]
                 result, is_everything_found = OriginalTextFinder.find_original_text_indexes(
-                    original_text_parts, domain_description)
+                    original_text_parts, domain_description
+                )
 
             return result
 
         if original_text.endswith(longest_substring):
-
             # Symmetrically do the same thing as before
             split = len(original_text) - len(longest_substring)
-            original_text_parts = [
-                original_text[:split], original_text[split:]]
+            original_text_parts = [original_text[:split], original_text[split:]]
             result, is_everything_found = OriginalTextFinder.find_original_text_indexes(
-                original_text_parts, domain_description)
+                original_text_parts, domain_description
+            )
 
             if not is_everything_found:
-                original_text_parts = [original_text[0:len(
-                    longest_substring)], original_text[len(longest_substring) + 1:]]
+                original_text_parts = [
+                    original_text[0 : len(longest_substring)],
+                    original_text[len(longest_substring) + 1 :],
+                ]
                 result, is_everything_found = OriginalTextFinder.find_original_text_indexes(
-                    original_text_parts, domain_description)
+                    original_text_parts, domain_description
+                )
 
             return result
 
@@ -206,25 +211,29 @@ class OriginalTextFinder:
                 end_index = i + len(longest_substring)
                 break
 
-        original_text_parts = [original_text[:start_index], original_text[start_index: end_index], original_text[end_index:]]
+        original_text_parts = [
+            original_text[:start_index],
+            original_text[start_index:end_index],
+            original_text[end_index:],
+        ]
 
-        result, is_everything_found = OriginalTextFinder.find_original_text_indexes(original_text_parts, domain_description)
+        result, is_everything_found = OriginalTextFinder.find_original_text_indexes(
+            original_text_parts, domain_description
+        )
 
         return result
 
     @staticmethod
     def show_in_domain_description(original_text_indexes, domain_description):
 
-        from termcolor import cprint
-
         start_at_index = 0
 
         for i in range(0, len(original_text_indexes), 2):
             original_text_index_start = original_text_indexes[i]
             original_text_index_end = original_text_indexes[i + 1]
-            print(domain_description[start_at_index: original_text_index_start], end="")
-            cprint(domain_description[original_text_index_start: original_text_index_end], "green", "on_black", end="")
+            print(domain_description[start_at_index:original_text_index_start], end="")  # noqa: T201
+            cprint(domain_description[original_text_index_start:original_text_index_end], "green", "on_black", end="")
             start_at_index = original_text_index_end
 
-        print(domain_description[start_at_index:])
-        print("\n\n")
+        print(domain_description[start_at_index:])  # noqa: T201
+        print("\n\n")  # noqa: T201

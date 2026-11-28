@@ -1,8 +1,8 @@
-import time
+import argparse
 import json
 import os
-import argparse
 import sys
+import time
 
 TEXT_FILTERING_DIRECTORY_NAME = "text-filtering"
 
@@ -10,10 +10,9 @@ sys.path.append(".")
 sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "syntactic"))
 sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "semantic"))
 
-from definitions.utility import Field, FieldUI, TextFilteringVariation, UserChoice
 from definitions.domain_modelling import DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELING_DIRECTORY_PATH, DOMAIN_MODELS
+from definitions.utility import Field, FieldUI, TextFilteringVariation, UserChoice
 from utils.llm_assistant import LLMAssistant
-
 
 ACTUAL_OUTPUT = "actual"
 EXPECTED_OUTPUT = "expected"
@@ -78,7 +77,13 @@ def create_associations1_expected_output(test_cases):
             source_class = output[Field.SOURCE_CLASS.value]
             target_class = output[Field.TARGET_CLASS.value]
 
-            entry = f"{index + 1}) {name}\n- {FieldUI.ORIGINAL_TEXT.value}: {original_text}\n- {FieldUI.SOURCE_CLASS.value}: {source_class}\n- {FieldUI.TARGET_CLASS.value}: {target_class}\n\n"
+            entry = (
+                f"{index + 1}) {name}\n"
+                f"- {FieldUI.ORIGINAL_TEXT.value}: {original_text}\n"
+                f"- {FieldUI.SOURCE_CLASS.value}: {source_class}\n"
+                f"- {FieldUI.TARGET_CLASS.value}: {target_class}\n"
+                f"\n"
+            )
             result.append(entry)
 
     return result
@@ -101,7 +106,7 @@ def generate_expected_output(test_file_path, output_file_path, user_choice):
         expected_output = create_associations1_expected_output(test_cases)
 
     else:
-        raise ValueError(f"Unexpected user choice: \"{user_choice}\".")
+        raise ValueError(f'Unexpected user choice: "{user_choice}".')
 
     with open(output_file_path, "w", encoding="utf-8") as file:
         for output in expected_output:
@@ -121,7 +126,7 @@ def write_to_file(file, index, output):
         if key in ("name", "inference_indexes"):
             continue
 
-        file.write((f"- {key}: {output[key]}\n"))
+        file.write(f"- {key}: {output[key]}\n")
 
     file.write("\n")
 
@@ -135,8 +140,9 @@ def create_classes_actual_output(llm_assistant, test_cases, user_choice, domain_
     matched_classes = 0
     total_expected_classes = len(test_cases)
 
-    iterator = llm_assistant.suggest_items(source_class="", target_class="", user_choice=user_choice,
-                                           domain_description=domain_description)
+    iterator = llm_assistant.suggest_items(
+        source_class="", target_class="", user_choice=user_choice, domain_description=domain_description
+    )
     result = []
 
     if is_csv_output:
@@ -154,12 +160,11 @@ def create_classes_actual_output(llm_assistant, test_cases, user_choice, domain_
         is_expected_class_name = class_name in expected_classes
 
         if is_csv_output:
-
             if is_expected_class_name:
                 # Automatically fill the "matches class" column if the generated class is some expected class
-                result.append(f"\"{class_name}\"{CSV_SEPARATOR}\"{class_name}\"{CSV_SEPARATOR}{CSV_SEPARATOR}")
+                result.append(f'"{class_name}"{CSV_SEPARATOR}"{class_name}"{CSV_SEPARATOR}{CSV_SEPARATOR}')
             else:
-                result.append(f"\"{class_name}\"{CSV_SEPARATOR}{CSV_SEPARATOR}{CSV_SEPARATOR}")
+                result.append(f'"{class_name}"{CSV_SEPARATOR}{CSV_SEPARATOR}{CSV_SEPARATOR}')
         else:
             result.append(f"Class: {class_name}")
 
@@ -171,12 +176,19 @@ def create_classes_actual_output(llm_assistant, test_cases, user_choice, domain_
     return result
 
 
-def create_attributes_actual_output(llm_assistant, test_cases, user_choice, domain_description, text_filtering_variation, is_csv_output):
+def create_attributes_actual_output(
+    llm_assistant, test_cases, user_choice, domain_description, text_filtering_variation, is_csv_output
+):
 
     result = []
 
     if is_csv_output:
-        result.append(f"Generated attribute{CSV_SEPARATOR}Source class{CSV_SEPARATOR}Generated original text{CSV_SEPARATOR}{CSV_HEADER}")
+        result.append(
+            f"Generated attribute{CSV_SEPARATOR}"
+            f"Source class{CSV_SEPARATOR}"
+            f"Generated original text{CSV_SEPARATOR}"
+            f"{CSV_HEADER}"
+        )
 
     for test_case in test_cases:
         source_class = test_case["class"]
@@ -187,7 +199,12 @@ def create_attributes_actual_output(llm_assistant, test_cases, user_choice, doma
             result.append(f"Class: {source_class}")
 
         iterator = llm_assistant.suggest_items(
-            source_class=source_class, target_class="", user_choice=user_choice, domain_description=domain_description, text_filtering_variation=text_filtering_variation)
+            source_class=source_class,
+            target_class="",
+            user_choice=user_choice,
+            domain_description=domain_description,
+            text_filtering_variation=text_filtering_variation,
+        )
 
         for index, suggested_item in enumerate(iterator):
             suggested_item = json.loads(suggested_item)
@@ -198,21 +215,29 @@ def create_attributes_actual_output(llm_assistant, test_cases, user_choice, doma
             if is_csv_output:
                 original_text = original_text.replace('"', "'")
                 result.append(
-                    f"\"{name}\"{CSV_SEPARATOR}\"{source_class}\"{CSV_SEPARATOR}\"{original_text}\"{CSV_SEPARATOR}{CSV_SEPARATOR}{CSV_SEPARATOR}")
+                    f'"{name}"{CSV_SEPARATOR}"{source_class}"{CSV_SEPARATOR}"{original_text}"{CSV_SEPARATOR}{CSV_SEPARATOR}{CSV_SEPARATOR}'
+                )
             else:
-                result.append(
-                    f"{index + 1}) {name}\n- {FieldUI.ORIGINAL_TEXT.value}: {original_text}\n\n")
+                result.append(f"{index + 1}) {name}\n- {FieldUI.ORIGINAL_TEXT.value}: {original_text}\n\n")
 
     return result
 
 
-def create_associations1_actual_output(llm_assistant, test_cases, user_choice, domain_description, text_filtering_variation, is_csv_output):
+def create_associations1_actual_output(
+    llm_assistant, test_cases, user_choice, domain_description, text_filtering_variation, is_csv_output
+):
 
     result = []
 
     if is_csv_output:
         result.append(
-            f"Generated association{CSV_SEPARATOR}Inputed class{CSV_SEPARATOR}Source class{CSV_SEPARATOR}Target class{CSV_SEPARATOR}Generated original text{CSV_SEPARATOR}{CSV_HEADER}")
+            f"Generated association{CSV_SEPARATOR}"
+            f"Inputed class{CSV_SEPARATOR}"
+            f"Source class{CSV_SEPARATOR}"
+            f"Target class{CSV_SEPARATOR}"
+            f"Generated original text{CSV_SEPARATOR}"
+            f"{CSV_HEADER}"
+        )
 
     for test_case in test_cases:
         inputed_class = test_case["class"]
@@ -220,10 +245,15 @@ def create_associations1_actual_output(llm_assistant, test_cases, user_choice, d
         print(f"Generating associations for: {inputed_class}")
 
         if not is_csv_output:
-            result.append(f"Class: {source_class}")
+            result.append(f"Class: {inputed_class}")
 
-        iterator = llm_assistant.suggest_items(source_class=inputed_class, target_class="", user_choice=user_choice,
-                                               domain_description=domain_description, text_filtering_variation=text_filtering_variation)
+        iterator = llm_assistant.suggest_items(
+            source_class=inputed_class,
+            target_class="",
+            user_choice=user_choice,
+            domain_description=domain_description,
+            text_filtering_variation=text_filtering_variation,
+        )
 
         for index, suggested_item in enumerate(iterator):
             suggested_item = json.loads(suggested_item)
@@ -241,15 +271,29 @@ def create_associations1_actual_output(llm_assistant, test_cases, user_choice, d
             if is_csv_output:
                 original_text = original_text.replace('"', "'")
                 result.append(
-                    f"\"{name}\"{CSV_SEPARATOR}\"{inputed_class}\"{CSV_SEPARATOR}\"{source_class}\"{CSV_SEPARATOR}\"{target_class}\"{CSV_SEPARATOR}\"{original_text}\"{CSV_SEPARATOR}{CSV_SEPARATOR}{CSV_SEPARATOR}")
+                    f'"{name}"{CSV_SEPARATOR}"{inputed_class}"{CSV_SEPARATOR}"{source_class}"{CSV_SEPARATOR}"{target_class}"{CSV_SEPARATOR}"{original_text}"{CSV_SEPARATOR}{CSV_SEPARATOR}{CSV_SEPARATOR}'
+                )
             else:
                 result.append(
-                    f"{index + 1}) {name}\n- {FieldUI.ORIGINAL_TEXT.value}: {original_text}\n- {FieldUI.SOURCE_CLASS.value}: {source_class}\n- {FieldUI.TARGET_CLASS.value}: {target_class}\n\n")
+                    f"{index + 1}) {name}\n"
+                    f"- {FieldUI.ORIGINAL_TEXT.value}: {original_text}\n"
+                    f"- {FieldUI.SOURCE_CLASS.value}: {source_class}\n"
+                    f"- {FieldUI.TARGET_CLASS.value}: {target_class}\n"
+                    f"\n"
+                )
 
     return result
 
 
-def generate_actual_output(llm_assistant, domain_description, test_file_path, actual_output_file_path, user_choice, text_filtering_variation, is_csv_output):
+def generate_actual_output(
+    llm_assistant,
+    domain_description,
+    test_file_path,
+    actual_output_file_path,
+    user_choice,
+    text_filtering_variation,
+    is_csv_output,
+):
 
     with open(test_file_path, encoding="utf-8") as file:
         test_data = json.load(file)
@@ -257,18 +301,22 @@ def generate_actual_output(llm_assistant, domain_description, test_file_path, ac
     test_cases = test_data[user_choice]
 
     if user_choice == UserChoice.CLASSES.value:
-        results = create_classes_actual_output(llm_assistant, test_cases, user_choice, domain_description, is_csv_output)
+        results = create_classes_actual_output(
+            llm_assistant, test_cases, user_choice, domain_description, is_csv_output
+        )
 
     elif user_choice == UserChoice.ATTRIBUTES.value:
-        results = create_attributes_actual_output(llm_assistant, test_cases, user_choice,
-                                                  domain_description, text_filtering_variation, is_csv_output)
+        results = create_attributes_actual_output(
+            llm_assistant, test_cases, user_choice, domain_description, text_filtering_variation, is_csv_output
+        )
 
     elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
-        results = create_associations1_actual_output(llm_assistant, test_cases, user_choice,
-                                                     domain_description, text_filtering_variation, is_csv_output)
+        results = create_associations1_actual_output(
+            llm_assistant, test_cases, user_choice, domain_description, text_filtering_variation, is_csv_output
+        )
 
     else:
-        raise ValueError(f"Unexpected user choice: \"{user_choice}\".")
+        raise ValueError(f'Unexpected user choice: "{user_choice}".')
 
     with open(actual_output_file_path, "w", encoding="utf-8") as file:
         for result in results:
@@ -278,12 +326,28 @@ def generate_actual_output(llm_assistant, domain_description, test_file_path, ac
 def main():
 
     parser = argparse.ArgumentParser(description="Suggestions generator")
-    parser.add_argument("--user_choice", choices=[UserChoice.CLASSES.value, UserChoice.ATTRIBUTES.value,
-                        UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value], type=str, default=UserChoice.CLASSES.value, help="Elements to generate")
+    parser.add_argument(
+        "--user_choice",
+        choices=[UserChoice.CLASSES.value, UserChoice.ATTRIBUTES.value, UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value],
+        type=str,
+        default=UserChoice.CLASSES.value,
+        help="Elements to generate",
+    )
     parser.add_argument("--output_format", choices=["txt", "csv"], type=str, default="csv", help="Output file format")
-    parser.add_argument("--filtering", choices=[TextFilteringVariation.NONE.value, TextFilteringVariation.SYNTACTIC.value,
-                        TextFilteringVariation.SEMANTIC.value], type=str, default=TextFilteringVariation.SYNTACTIC.value, help="Text filtering variation")
-    parser.add_argument("--generate_expected_output_only", action="store_true", default=False, help="Generate only expected output")
+    parser.add_argument(
+        "--filtering",
+        choices=[
+            TextFilteringVariation.NONE.value,
+            TextFilteringVariation.SYNTACTIC.value,
+            TextFilteringVariation.SEMANTIC.value,
+        ],
+        type=str,
+        default=TextFilteringVariation.SYNTACTIC.value,
+        help="Text filtering variation",
+    )
+    parser.add_argument(
+        "--generate_expected_output_only", action="store_true", default=False, help="Generate only expected output"
+    )
 
     args = parser.parse_args()
 
@@ -297,18 +361,17 @@ def main():
 
     for index, domain_model in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):
-
             file_index = i + 1
             test_file_name = f"{user_choice}-expected-suggestions-0{file_index}.json"
             test_file_path = os.path.join(DOMAIN_MODELING_DIRECTORY_PATH, domain_model, test_file_name)
             expected_output_file_path = os.path.join(
-                OUTPUT_EXPECTED_DIRECTORY, f"{domain_model}-{user_choice}-{EXPECTED_OUTPUT}-0{file_index}.txt")
+                OUTPUT_EXPECTED_DIRECTORY, f"{domain_model}-{user_choice}-{EXPECTED_OUTPUT}-0{file_index}.txt"
+            )
 
             if not os.path.isfile(test_file_path):
                 raise ValueError(f"Test file not found: {test_file_path}")
 
             if is_generate_expected_output:
-
                 if not os.path.exists(OUTPUT_EXPECTED_DIRECTORY):
                     os.makedirs(OUTPUT_EXPECTED_DIRECTORY)
 
@@ -326,18 +389,29 @@ def main():
                 text_filtering_name = f"-{text_filtering_variation}-"
 
             actual_output_file_path = os.path.join(
-                OUTPUT_ACTUAL_DIRECTORY, f"{domain_model}-{user_choice}{text_filtering_name}{ACTUAL_OUTPUT}-0{file_index}{output_file_extension}")
+                OUTPUT_ACTUAL_DIRECTORY,
+                f"{domain_model}-{user_choice}{text_filtering_name}{ACTUAL_OUTPUT}-0{file_index}{output_file_extension}",
+            )
             domain_description_file_name = f"domain-description-0{file_index}.txt"
-            domain_description_path = os.path.join(DOMAIN_MODELING_DIRECTORY_PATH, domain_model, domain_description_file_name)
+            domain_description_path = os.path.join(
+                DOMAIN_MODELING_DIRECTORY_PATH, domain_model, domain_description_file_name
+            )
 
             if not os.path.isfile(domain_description_path):
                 raise ValueError(f"Domain description not found: {domain_description_path}")
 
-            with open(domain_description_path, "r", encoding="utf-8") as file:
+            with open(domain_description_path, encoding="utf-8") as file:
                 domain_description = file.read()
 
-            generate_actual_output(llm_assistant, domain_description, test_file_path, actual_output_file_path,
-                                   user_choice, text_filtering_variation, is_csv_output)
+            generate_actual_output(
+                llm_assistant,
+                domain_description,
+                test_file_path,
+                actual_output_file_path,
+                user_choice,
+                text_filtering_variation,
+                is_csv_output,
+            )
 
 
 if __name__ == "__main__":

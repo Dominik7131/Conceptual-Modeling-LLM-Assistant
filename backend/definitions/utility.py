@@ -1,6 +1,5 @@
 from enum import Enum
 
-
 CLASSES_BLACK_LIST = ["employee", "department", "manager"]
 
 PRONOUNS_TO_DETECT = ["It", "He", "She", "This", "These", "The", "They"]
@@ -29,8 +28,7 @@ class DataType(Enum):
     BOOLEAN = "boolean"
 
 
-DEFINED_DATA_TYPES = [DataType.STRING.value, DataType.NUMBER.value,
-                      DataType.TIME.value, DataType.BOOLEAN.value]
+DEFINED_DATA_TYPES = [DataType.STRING.value, DataType.NUMBER.value, DataType.TIME.value, DataType.BOOLEAN.value]
 
 
 class Field(Enum):
