@@ -62,10 +62,8 @@ jobs:
       - name: Install the dependencies
         run: uv sync --frozen
 
-      # pyrefly_baseline.json lists the type errors the code had when the check was introduced.
-      # A new error fails the job, and a fixed one makes its baseline entry stale, which fails too.
       - name: Type check
-        run: uv run --no-sync pyrefly check --baseline pyrefly_baseline.json --error-stale-baseline
+        run: uv run --no-sync pyrefly check
 
       - name: Test
         run: uv run --no-sync pytest
