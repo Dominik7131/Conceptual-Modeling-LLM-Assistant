@@ -160,7 +160,7 @@ def save_suggested_item():
     prompt = get_prompt_manager().get_prompt(user_choice=user_choice, is_domain_description=is_domain_description)
     completed_item["prompt"] = prompt
 
-    if user_choice not in UserChoice.CLASSES:
+    if user_choice != UserChoice.CLASSES:
         relevant_texts = get_llm_assistant().get_relevant_texts(
             domain_description=domain_description,
             source_class=item[Field.SOURCE_CLASS],
