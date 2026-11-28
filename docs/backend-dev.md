@@ -8,8 +8,8 @@ The code is divided into these main directories:
     - all these scripts are briefly described:
         - [here separately](../backend/utils/README.md)
         - later on in [the control flow of the architecture](architecture.md#llm-assistant-workflow)
-- [tests](../backend/tests/) contain scripts for testing correctness of the implementation of some components
-    - all these scripts are briefly described:
+- [tests](../backend/tests/) contain pytest tests that check the correctness of some components
+    - all these tests are briefly described:
         - [here separately](../backend/tests/README.md)
         - later on in [the control flow of the architecture](architecture.md#llm-assistant-workflow)
 - [data_processing](../backend/data_processing/) contain scripts for experimenting with different configurations such as different prompts, text filtering strategies, LLMs, etc.
