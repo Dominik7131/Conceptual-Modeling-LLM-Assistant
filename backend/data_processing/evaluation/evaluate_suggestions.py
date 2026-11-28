@@ -228,6 +228,10 @@ class SuggestionsEvaluator:
 
         is_match_found = [False] * len(elements_to_check)
 
+        # The loop below leaves the values of its last element for the retry loop that follows it.
+        is_isa = False
+        matched_element_id = ""
+
         for element_index, element in enumerate(elements_to_check):
             if is_match_found[element_index]:
                 continue
@@ -359,6 +363,9 @@ class SuggestionsEvaluator:
                 self.precision_associations_isa,
                 self.precision_associations_list,
             )
+
+        else:
+            raise ValueError(f"Received unexpected user choice: {user_choice}")
 
         precision_elements_list[-1] += 1
         precision_elements_list[text_index] += 1

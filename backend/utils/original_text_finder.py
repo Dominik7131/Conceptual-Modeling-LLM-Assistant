@@ -195,11 +195,8 @@ def find_substrings(original_text, domain_description):
     # Longest substring detected in the middle of the original text
 
     # Get start index and end index of the middle part of the original text
-    for i in range(len(original_text)):
-        if original_text[i:].startswith(longest_substring):
-            start_index = i
-            end_index = i + len(longest_substring)
-            break
+    start_index = original_text.find(longest_substring)
+    end_index = start_index + len(longest_substring)
 
     original_text_parts = [
         original_text[:start_index],
