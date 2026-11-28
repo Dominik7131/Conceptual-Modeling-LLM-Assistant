@@ -1,5 +1,3 @@
-"""Stores the user's reactions to suggestions as JSON files."""
-
 import json
 import time
 from pathlib import Path
