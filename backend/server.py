@@ -8,8 +8,8 @@ from flask import Flask, request
 from flask_cors import CORS
 
 from definitions.utility import Field, UserChoice
+from utils import original_text_merger
 from utils.llm_assistant import LLMAssistant
-from utils.original_text_merger import OriginalTextMerger
 from utils.prompt_manager import PromptManager
 
 STORAGE_DIRECTORY = "storage"
@@ -129,7 +129,7 @@ def merge_original_texts():
     parsed_original_text_indexes_object = [
         (item["indexes"][0], item["indexes"][1], item["label"]) for item in original_text_indexes_object
     ]
-    result = OriginalTextMerger.merge(parsed_original_text_indexes_object)
+    result = original_text_merger.merge(parsed_original_text_indexes_object)
 
     return result
 

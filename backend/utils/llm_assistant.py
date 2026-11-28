@@ -6,9 +6,8 @@ from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME
 from definitions.utility import CLASSES_BLACK_LIST, Field, TextFilteringVariation, UserChoice
 from text_filtering.semantic_text_filterer import SemanticTextFilterer
 from text_filtering.syntactic_text_filterer import SyntacticTextFilterer
-from utils import text_utility
+from utils import original_text_finder, text_utility
 from utils.llm_manager import LLMManager
-from utils.original_text_finder import OriginalTextFinder
 from utils.prompt_manager import PromptManager
 
 ITEMS_COUNT = 5
@@ -88,7 +87,7 @@ class LLMAssistant:
 
         if Field.ORIGINAL_TEXT.value in item:
             original_text = item[Field.ORIGINAL_TEXT.value]
-            original_text_indexes, _, _ = OriginalTextFinder.find_in_domain_description(
+            original_text_indexes, _, _ = original_text_finder.find_in_domain_description(
                 original_text=original_text, user_choice=user_choice, domain_description=domain_description
             )
 

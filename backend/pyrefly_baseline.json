@@ -155,28 +155,28 @@
       "severity": "error"
     },
     {
-      "column": 28,
+      "column": 24,
       "path": "utils/original_text_finder.py",
       "name": "unbound-name",
       "concise_description": "`start_index` may be uninitialized",
       "severity": "error"
     },
     {
-      "column": 39,
+      "column": 35,
       "path": "utils/original_text_finder.py",
       "name": "unbound-name",
       "concise_description": "`end_index` may be uninitialized",
       "severity": "error"
     },
     {
-      "column": 26,
+      "column": 22,
       "path": "utils/replacer.py",
       "name": "bad-specialization",
       "concise_description": "`Sized` is not assignable to any of constraints `str`, `bytes` of type variable `AnyStr`",
       "severity": "error"
     },
     {
-      "column": 38,
+      "column": 34,
       "path": "utils/replacer.py",
       "name": "no-matching-overload",
       "concise_description": "No matching overload found for function `str.join` called with arguments: (map[Sized])",

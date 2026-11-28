@@ -3,7 +3,7 @@ import os
 
 from definitions.prompt_symbols import PromptSymbols
 from definitions.prompt_techniques import SELECTED_PROMPT_TECHNIQUES
-from utils.replacer import Replacer
+from utils import replacer
 
 PROMPT_DIRECTORY = os.path.join("..", "prompts")
 SYSTEM_PROMPT_DIRECTORY = os.path.join(PROMPT_DIRECTORY, "system")
@@ -69,7 +69,7 @@ class PromptManager:
         }
 
         # Substitute all the special symbols in the given prompt
-        prompt = Replacer.replace(original_prompt, replacements)
+        prompt = replacer.replace(original_prompt, replacements)
 
         return prompt
 
