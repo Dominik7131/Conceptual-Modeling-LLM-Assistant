@@ -55,7 +55,7 @@ class LLMAssistant:
         if text_filtering_variation == TextFilteringVariation.SEMANTIC.value:
             return self.semantic_text_filterer
 
-        return None
+        raise ValueError(f"Received unexpected text filtering variation: {text_filtering_variation}")
 
     def get_relevant_texts(self, source_class, domain_description, filtering_variation):
 
@@ -79,8 +79,7 @@ class LLMAssistant:
 
     def _empty_generator(self):
 
-        if False:
-            yield
+        yield from ()
 
     def _get_original_text_indexes(self, item, user_choice, domain_description):
 

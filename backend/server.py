@@ -1,4 +1,5 @@
 import argparse
+import functools
 import json
 import os
 import time
@@ -16,11 +17,19 @@ STORAGE_DIRECTORY = "storage"
 DEFAULT_PORT = 5000
 
 app = Flask(__name__)
-llm_assistant = None
-prompt_manager = None
 
 cors = CORS(app)
 app.config["CORS_HEADERS"] = "Content-Type"
+
+
+@functools.cache
+def get_llm_assistant() -> LLMAssistant:
+    return LLMAssistant()
+
+
+@functools.cache
+def get_prompt_manager() -> PromptManager:
+    return PromptManager()
 
 
 @app.route("/suggest/items", methods=["POST"])
@@ -41,7 +50,7 @@ def suggest_items_with_timeout(body_data):
     text_filtering_variation = body_data["textFilteringVariation"]
     conceptual_model = body_data.get("conceptualModel", {})
 
-    return llm_assistant.suggest_items(
+    return get_llm_assistant().suggest_items(
         source_class=source_class,
         target_class=target_class,
         user_choice=user_choice,
@@ -77,7 +86,7 @@ def suggest_single_field_with_timeout(body_data):
     if user_choice == "associations":
         user_choice = UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value
 
-    single_field = llm_assistant.suggest_single_field(
+    single_field = get_llm_assistant().suggest_single_field(
         user_choice=user_choice,
         name=name,
         description=description,
@@ -112,10 +121,10 @@ def suggest_summary_with_timeout(body_data):
     style = body_data.get("style", "")
 
     if summary_type == UserChoice.SUMMARY_PLAIN_TEXT.value:
-        return llm_assistant.suggest_summary_plain_text(conceptual_model, domain_description, style)
+        return get_llm_assistant().suggest_summary_plain_text(conceptual_model, domain_description, style)
 
     if summary_type == UserChoice.SUMMARY_DESCRIPTIONS.value:
-        return llm_assistant.suggest_summary_descriptions(conceptual_model, domain_description)
+        return get_llm_assistant().suggest_summary_descriptions(conceptual_model, domain_description)
 
     raise ValueError(f"Received unexpected summary type: {summary_type}")
 
@@ -156,11 +165,11 @@ def save_suggested_item():
     completed_item = {"domain_description": domain_description, "item": item, "is_positive": is_positive}
 
     is_domain_description = domain_description != ""
-    prompt = prompt_manager.get_prompt(user_choice=user_choice, is_domain_description=is_domain_description)
+    prompt = get_prompt_manager().get_prompt(user_choice=user_choice, is_domain_description=is_domain_description)
     completed_item["prompt"] = prompt
 
     if user_choice not in UserChoice.CLASSES.value:
-        relevant_texts = llm_assistant.get_relevant_texts(
+        relevant_texts = get_llm_assistant().get_relevant_texts(
             domain_description=domain_description,
             source_class=item[Field.SOURCE_CLASS.value],
             filtering_variation=text_filtering_variation,
@@ -197,12 +206,12 @@ def save_suggested_single_field():
         completed_item[Field.ORIGINAL_TEXT.value] = item[Field.ORIGINAL_TEXT.value]
 
     is_domain_description = domain_description != ""
-    prompt = prompt_manager.get_prompt(
+    prompt = get_prompt_manager().get_prompt(
         user_choice=user_choice, field_name=field_name, is_domain_description=is_domain_description
     )
     completed_item["prompt"] = prompt
 
-    relevant_texts = llm_assistant.get_relevant_texts(
+    relevant_texts = get_llm_assistant().get_relevant_texts(
         domain_description=domain_description, source_class=source_class, filtering_variation=text_filtering_variation
     )
     completed_item["filtered_domain_description"] = relevant_texts
@@ -232,7 +241,7 @@ def save_suggested_summary():
     }
 
     is_domain_description = domain_description != ""
-    prompt = prompt_manager.get_prompt(
+    prompt = get_prompt_manager().get_prompt(
         user_choice=summary_type, is_domain_description=is_domain_description, summary_plain_text_style=style
     )
     completed_item["prompt"] = prompt
@@ -250,8 +259,6 @@ def index():
 
 def main():
 
-    global llm_assistant, prompt_manager
-
     parser = argparse.ArgumentParser(description="Start LLM assistant server")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="Port to run the server on")
 
@@ -261,8 +268,9 @@ def main():
     args = parser.parse_args()
     port = args.port
 
-    llm_assistant = LLMAssistant()
-    prompt_manager = PromptManager()
+    # Load the models before the first request so it does not spend its timeout on them.
+    get_llm_assistant()
+    get_prompt_manager()
 
     # Listen on every interface so the frontend can reach the server from another machine.
     app.run(port=port, threaded=False, host="0.0.0.0")  # noqa: S104
