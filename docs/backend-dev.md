@@ -27,7 +27,7 @@ The code is divided into these main directories:
 
 ## LLM assistant server
 - we are using:
-    - [FastAPI](https://fastapi.tiangolo.com/) version 0.165 served by [Uvicorn](https://www.uvicorn.org/)
+    - [FastAPI](https://fastapi.tiangolo.com/) served by [Uvicorn](https://www.uvicorn.org/)
         - the request bodies are [Pydantic](https://docs.pydantic.dev/) models, so a body that does not match the schema gets a `422` response with the reason
     - [Python](https://www.python.org/) version 3.13
     - [uv](https://docs.astral.sh/uv/) to manage the Python version, the virtual environment and the dependencies
