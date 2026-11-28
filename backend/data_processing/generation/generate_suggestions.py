@@ -1,14 +1,7 @@
 import argparse
 import json
 import os
-import sys
 import time
-
-TEXT_FILTERING_DIRECTORY_NAME = "text-filtering"
-
-sys.path.append(".")
-sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "syntactic"))
-sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "semantic"))
 
 from definitions.domain_modelling import DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELING_DIRECTORY_PATH, DOMAIN_MODELS
 from definitions.utility import Field, FieldUI, TextFilteringVariation, UserChoice

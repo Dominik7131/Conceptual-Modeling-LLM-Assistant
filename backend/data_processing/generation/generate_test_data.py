@@ -1,11 +1,8 @@
 import json
 import os
 import re
-import sys
 
 import requests
-
-sys.path.append(".")
 
 from definitions.domain_modelling import DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELING_DIRECTORY_PATH, DOMAIN_MODELS
 from definitions.utility import Field, UserChoice

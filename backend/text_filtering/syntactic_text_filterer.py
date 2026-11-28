@@ -1,9 +1,6 @@
 import argparse
-import sys
 
-from morphodita_tagger import MorphoditaTagger
-
-sys.path.append(".")
+from text_filtering.morphodita_tagger import MorphoditaTagger
 from utils.text_splitter import TextSplitter
 
 

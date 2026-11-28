@@ -101,16 +101,15 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["definitions", "utils"]
+known-first-party = ["definitions", "text_filtering", "utils"]
 
 [tool.ruff.lint.extend-per-file-ignores]
 # The server entry point lives at the backend root, outside any package.
 "server.py" = ["INP001"]
-# Standalone scripts: print is their output, and they extend sys.path before they import the backend modules.
-# The hyphenated directories cannot be packages.
-"tests/**" = ["T201", "E402"]
-"data-processing/**" = ["T201", "E402", "INP001"]
-"text-filtering/**" = ["T201", "E402", "INP001"]
+# Standalone scripts: print is their output.
+"tests/**" = ["T201"]
+"data_processing/**" = ["T201"]
+"text_filtering/**" = ["T201"]
 
 [tool.ruff.lint.pylint]
 max-statements = 75
@@ -122,5 +121,5 @@ convention = "google"
 python-version = "3.13"
 python-interpreter-path = ".venv/bin/python3"
 project-includes = ["**/*.py"]
-# The scripts import the backend modules from this directory and the text filterers from their hyphenated directories.
-search-path = [".", "text-filtering/syntactic", "text-filtering/semantic"]
+# The scripts run as modules from this directory and import the backend packages from it.
+search-path = ["."]

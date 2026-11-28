@@ -1,6 +1,5 @@
 import sys
 
-sys.path.append(".")
 from utils.original_text_merger import OriginalTextMerger
 
 
