@@ -4,8 +4,8 @@ import pytest
 
 from api.llm_assistant_service import LLMAssistantService, LLMAssistantTimeoutError
 from definitions.utility import TextFilteringVariation, UserChoice
-from tests.api.conftest import SHORT_TIMEOUT_SECONDS
 from tests.api.llm_assistant_stub import LLMAssistantStub
+from utils.sleeper import NoopSleeper
 
 _DOMAIN_DESCRIPTION = "Students study at a school."
 
@@ -54,7 +54,7 @@ async def test_suggest_single_field_answers_the_field(
     assert single_field == '{"description": "A person who studies."}'
 
 
-@pytest.mark.parametrize("single_field_timeout_seconds", [SHORT_TIMEOUT_SECONDS], indirect=True)
+@pytest.mark.parametrize("sleeper", [NoopSleeper()], indirect=True)
 async def test_suggest_single_field_past_the_timeout_raises(
     llm_assistant_service: LLMAssistantService, llm_assistant: LLMAssistantStub
 ) -> None:
@@ -78,9 +78,11 @@ async def test_calls_run_one_at_a_time(
         llm_assistant_service.suggest_summary_plain_text({}, _DOMAIN_DESCRIPTION, "formal")
     )
 
-    done, _ = await asyncio.wait({single_field_task, summary_task}, timeout=SHORT_TIMEOUT_SECONDS)
-    assert done == set(), "the summary must wait behind the held single field"
-
+    await asyncio.to_thread(llm_assistant.single_field_started.wait)
     llm_assistant.single_field_released.set()
+
     assert await single_field_task == '{"description": "A person who studies."}'
     assert await summary_task == '{"summary": "Students study at a school."}'
+    assert llm_assistant.finished_calls == ["suggest_single_field", "suggest_summary_plain_text"], (
+        "the summary must wait behind the held single field"
+    )

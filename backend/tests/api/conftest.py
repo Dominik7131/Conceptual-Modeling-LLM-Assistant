@@ -11,13 +11,8 @@ from api.dependencies import ApiDependencies
 from api.llm_assistant_service import LLMAssistantService
 from tests.api.llm_assistant_stub import LLMAssistantStub
 from tests.api.prompt_manager_stub import PromptManagerStub
+from utils.sleeper import Sleeper
 from utils.suggestion_storage import SuggestionStorage
-
-# No test waits this long: a held call is released by the test, never by the clock.
-LONG_TIMEOUT_SECONDS = 5.0
-# The timeout test shortens the single field timeout to this. The only thing that has to happen
-# inside it is the timer firing.
-SHORT_TIMEOUT_SECONDS = 0.05
 
 
 @pytest.fixture
@@ -33,23 +28,22 @@ def llm_assistant_executor() -> Iterator[ThreadPoolExecutor]:
 
 
 @pytest.fixture
-def single_field_timeout_seconds(request: pytest.FixtureRequest) -> float:
-    """How long a single field suggestion may run. A test overrides it with `parametrize(..., indirect=True)`."""
-    return getattr(request, "param", LONG_TIMEOUT_SECONDS)
+def sleeper(request: pytest.FixtureRequest) -> Sleeper:
+    """The sleeper that times the LLM assistant calls.
+
+    A timeout test overrides it with `parametrize("sleeper", [NoopSleeper()], indirect=True)`, so the timeout
+    fires at once. The other tests keep the real sleeper, so a call that answers never times out.
+    """
+    return getattr(request, "param", Sleeper())
 
 
 @pytest.fixture
 def llm_assistant_service(
     llm_assistant: LLMAssistantStub,
     llm_assistant_executor: ThreadPoolExecutor,
-    single_field_timeout_seconds: float,
+    sleeper: Sleeper,
 ) -> LLMAssistantService:
-    return LLMAssistantService(
-        llm_assistant,
-        llm_assistant_executor,
-        single_field_timeout_seconds=single_field_timeout_seconds,
-        summary_timeout_seconds=LONG_TIMEOUT_SECONDS,
-    )
+    return LLMAssistantService(llm_assistant, llm_assistant_executor, sleeper)
 
 
 @pytest.fixture

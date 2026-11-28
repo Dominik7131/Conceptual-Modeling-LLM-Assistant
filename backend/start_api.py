@@ -10,6 +10,7 @@ from api.dependencies import ApiDependencies
 from api.llm_assistant_service import LLMAssistantService
 from utils.llm_assistant import LLMAssistant
 from utils.prompt_manager import PromptManager
+from utils.sleeper import Sleeper
 from utils.suggestion_storage import SuggestionStorage
 
 STORAGE_DIRECTORY = Path("storage")
@@ -22,7 +23,7 @@ def build_api_dependencies() -> ApiDependencies:
     llm_assistant_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="llm-assistant")
     return ApiDependencies(
         llm_assistant_executor=llm_assistant_executor,
-        llm_assistant_service=LLMAssistantService(LLMAssistant(), llm_assistant_executor),
+        llm_assistant_service=LLMAssistantService(LLMAssistant(), llm_assistant_executor, Sleeper()),
         prompt_manager=PromptManager(),
         suggestion_storage=SuggestionStorage(STORAGE_DIRECTORY),
     )

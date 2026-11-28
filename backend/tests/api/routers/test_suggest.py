@@ -1,8 +1,8 @@
 import pytest
 from httpx import AsyncClient
 
-from tests.api.conftest import SHORT_TIMEOUT_SECONDS
 from tests.api.llm_assistant_stub import LLMAssistantStub
+from utils.sleeper import NoopSleeper
 
 _DOMAIN_DESCRIPTION = "Students study at a school."
 
@@ -74,7 +74,7 @@ async def test_suggest_single_field_without_field_answers_an_empty_body(api: Asy
     assert response.text == ""
 
 
-@pytest.mark.parametrize("single_field_timeout_seconds", [SHORT_TIMEOUT_SECONDS], indirect=True)
+@pytest.mark.parametrize("sleeper", [NoopSleeper()], indirect=True)
 async def test_suggest_single_field_past_the_timeout_answers_504(
     api: AsyncClient, llm_assistant: LLMAssistantStub
 ) -> None:

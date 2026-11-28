@@ -8,6 +8,7 @@ from functools import partial
 
 from definitions.utility import TextFilteringVariation, UserChoice
 from utils.llm_assistant import LLMAssistant
+from utils.sleeper import Sleeper
 
 SINGLE_FIELD_TIMEOUT_SECONDS = 10
 SUMMARY_TIMEOUT_SECONDS = 20
@@ -32,11 +33,13 @@ class LLMAssistantService:
         self,
         llm_assistant: LLMAssistant,
         executor: Executor,
+        sleeper: Sleeper,
         single_field_timeout_seconds: float = SINGLE_FIELD_TIMEOUT_SECONDS,
         summary_timeout_seconds: float = SUMMARY_TIMEOUT_SECONDS,
     ) -> None:
         self._llm_assistant = llm_assistant
         self._executor = executor
+        self._sleeper = sleeper
         self._single_field_timeout_seconds = single_field_timeout_seconds
         self._summary_timeout_seconds = summary_timeout_seconds
 
@@ -128,11 +131,16 @@ class LLMAssistantService:
     async def _run[T](self, call: Callable[[], T], timeout_seconds: float | None = None) -> T:
         loop = asyncio.get_running_loop()
         future = loop.run_in_executor(self._executor, call)
+        if timeout_seconds is None:
+            return await future
+        # The call races a sleep of the timeout's length, so the sleeper decides when the timeout fires.
+        timer = asyncio.create_task(self._sleeper.sleep(timeout_seconds))
         try:
-            async with asyncio.timeout(timeout_seconds):
-                return await future
-        except TimeoutError as error:
-            logger.warning(f"LLM assistant call timed out: {timeout_seconds=}")
-            raise LLMAssistantTimeoutError(
-                f"The LLM assistant did not answer within {timeout_seconds} seconds"
-            ) from error
+            await asyncio.wait({future, timer}, return_when=asyncio.FIRST_COMPLETED)
+            if future.done():
+                return future.result()
+        finally:
+            timer.cancel()
+            future.cancel()
+        logger.warning(f"LLM assistant call timed out: {timeout_seconds=}")
+        raise LLMAssistantTimeoutError(f"The LLM assistant did not answer within {timeout_seconds} seconds")
