@@ -52,5 +52,5 @@
 
 
 ## [definitions/test_settings.py](definitions/test_settings.py)
-- purpose: test if we load the settings from the `.env` file, keep the defaults without it and let an environment variable override it
+- purpose: test if we load the settings from the `.env` file and keep the defaults without it
 - test data: `.env` file written to a temporary directory
