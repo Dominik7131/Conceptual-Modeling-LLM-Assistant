@@ -5,7 +5,7 @@ import openai
 
 from definitions.logging import LOGGER_NAME, LOGGING_LEVEL
 from definitions.utility import DEFINED_DATA_TYPES, Field, UserChoice
-from utils.convention_convertor import ConventionConvertor
+from utils import convention_convertor
 
 PORT = 8080
 LLM_BACKEND_URL = f"http://localhost:{PORT}/v1"
@@ -282,7 +282,7 @@ class LLMManager:
         # If we generated the field "name" then convert the name into a standard convention
         is_field_name = self.field_name == Field.NAME.value
         if is_field_name:
-            item[Field.NAME.value] = ConventionConvertor.convert_string_to_standard_convention(item[Field.NAME.value])
+            item[Field.NAME.value] = convention_convertor.convert_string_to_standard_convention(item[Field.NAME.value])
 
         item = self._parse_data_type(item)
 
@@ -355,17 +355,17 @@ class LLMManager:
             return completed_item, False
 
         is_item_ok = True
-        completed_item[Field.NAME.value] = ConventionConvertor.convert_string_to_standard_convention(
+        completed_item[Field.NAME.value] = convention_convertor.convert_string_to_standard_convention(
             completed_item[Field.NAME.value]
         )
 
         if Field.SOURCE_CLASS.value in completed_item:
-            completed_item[Field.SOURCE_CLASS.value] = ConventionConvertor.convert_string_to_standard_convention(
+            completed_item[Field.SOURCE_CLASS.value] = convention_convertor.convert_string_to_standard_convention(
                 completed_item[Field.SOURCE_CLASS.value]
             )
 
         if Field.TARGET_CLASS.value in completed_item:
-            completed_item[Field.TARGET_CLASS.value] = ConventionConvertor.convert_string_to_standard_convention(
+            completed_item[Field.TARGET_CLASS.value] = convention_convertor.convert_string_to_standard_convention(
                 completed_item[Field.TARGET_CLASS.value]
             )
 

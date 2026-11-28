@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from pytest_cases import parametrize_with_cases
 
-from utils.original_text_merger import OriginalTextMerger
+from utils import original_text_merger
 
 
 @dataclass(frozen=True)
@@ -87,4 +87,4 @@ class MergeCases:
 
 @parametrize_with_cases("case", cases=MergeCases)
 def test_merge(case: MergeCase) -> None:
-    assert OriginalTextMerger.merge(case.original_text_indexes) == case.expected_merged_indexes
+    assert original_text_merger.merge(case.original_text_indexes) == case.expected_merged_indexes

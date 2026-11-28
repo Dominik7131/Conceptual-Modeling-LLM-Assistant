@@ -3,7 +3,7 @@ import argparse
 from sentence_transformers import SentenceTransformer, util
 
 from definitions.utility import PRONOUNS_TO_DETECT
-from utils.text_splitter import TextSplitter
+from utils import text_splitter
 
 # Best settings for "all-MiniLM-L6-v2"
 SCORE_NECESSARY_THRESHOLD = 0.08
@@ -44,7 +44,7 @@ class SemanticTextFilterer:
 
     def get(self, clss, domain_description):
 
-        chunks = TextSplitter.split_into_sentences(domain_description)
+        chunks = text_splitter.split_into_sentences(domain_description)
         enhanced_chunks = self._enhance_chunks(chunks)
 
         query = f"Info about {clss}"

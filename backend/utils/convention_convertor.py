@@ -1,83 +1,81 @@
 import string
 
 
-class ConventionConvertor:
-    @staticmethod
-    def is_camel_case(text):
+def is_camel_case(text):
 
-        if not text:
-            return False
+    if not text:
+        return False
 
-        if " " in text:
-            return False
+    if " " in text:
+        return False
 
-        return not text.isspace()
+    return not text.isspace()
 
-    @staticmethod
-    def from_snake_case_to_standard_convention(text):
 
-        result = ""
-        name_parts = text.split("_")
+def from_snake_case_to_standard_convention(text):
 
-        for name_part in name_parts:
-            result += name_part + " "
+    result = ""
+    name_parts = text.split("_")
 
-        result = result.rstrip()  # Remove trailing space
-        return result
+    for name_part in name_parts:
+        result += name_part + " "
 
-    @staticmethod
-    def from_camel_case_to_standard_convention(text):
+    result = result.rstrip()  # Remove trailing space
+    return result
 
-        result = ""
 
-        for index, char in enumerate(text):
-            if index == 0:
-                result += char
-                continue
+def from_camel_case_to_standard_convention(text):
 
-            is_add_space = char.isupper() or char.isdigit()
-            if is_add_space:
-                result += " "
-                # If the next word is all in uppercase then make one space and skip it
-                # E.g. indexURL -> index URL
-                if index + 1 < len(text) and text[index + 1].isupper():
-                    result += text[index:]
-                    break
+    result = ""
 
-                result += char.lower()
+    for index, char in enumerate(text):
+        if index == 0:
+            result += char
+            continue
 
-            else:
-                result += char
+        is_add_space = char.isupper() or char.isdigit()
+        if is_add_space:
+            result += " "
+            # If the next word is all in uppercase then make one space and skip it
+            # E.g. indexURL -> index URL
+            if index + 1 < len(text) and text[index + 1].isupper():
+                result += text[index:]
+                break
 
-        return result
+            result += char.lower()
 
-    @staticmethod
-    def convert_string_to_standard_convention(text):
-        """Convert text from any convention to a lowercased text in standard convention.
+        else:
+            result += char
 
-        Each word of the result is delimited with a space.
+    return result
 
-        :param text: text to be converted into standard convention
-        :type text: str
 
-        :return: lowercased text in standard convention
-        :rtype: str
-        """
-        if not text:
-            return ""
+def convert_string_to_standard_convention(text):
+    """Convert text from any convention to a lowercased text in standard convention.
 
-        # Convert fully uppercase text into lower case
-        is_all_uppercase = all((char.isupper() or char in string.punctuation) for char in text)
-        if is_all_uppercase:
-            text = text.lower()
+    Each word of the result is delimited with a space.
 
-        is_snake_case = text[0].islower() and "_" in text
-        if is_snake_case:
-            result = ConventionConvertor.from_snake_case_to_standard_convention(text)
-            return result.lower()
+    :param text: text to be converted into standard convention
+    :type text: str
 
-        if ConventionConvertor.is_camel_case(text):
-            result = ConventionConvertor.from_camel_case_to_standard_convention(text)
-            return result.lower()
+    :return: lowercased text in standard convention
+    :rtype: str
+    """
+    if not text:
+        return ""
 
-        return text.lower()
+    # Convert fully uppercase text into lower case
+    is_all_uppercase = all((char.isupper() or char in string.punctuation) for char in text)
+    if is_all_uppercase:
+        text = text.lower()
+
+    is_snake_case = text[0].islower() and "_" in text
+    if is_snake_case:
+        result = from_snake_case_to_standard_convention(text)
+        return result.lower()
+
+    if is_camel_case(text):
+        result = from_camel_case_to_standard_convention(text)
+        return result.lower()
+
+    return text.lower()

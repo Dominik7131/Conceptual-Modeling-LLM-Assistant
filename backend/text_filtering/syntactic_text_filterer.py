@@ -1,7 +1,7 @@
 import argparse
 
 from text_filtering.morphodita_tagger import MorphoditaTagger
-from utils.text_splitter import TextSplitter
+from utils import text_splitter
 
 
 class SyntacticTextFilterer:
@@ -14,7 +14,7 @@ class SyntacticTextFilterer:
 
     def _load_chunks(self, domain_description):
 
-        self.enhanced_chunks, self.chunks = TextSplitter.split_into_chunks(domain_description)
+        self.enhanced_chunks, self.chunks = text_splitter.split_into_chunks(domain_description)
 
     def get(self, clss, domain_description):
 
