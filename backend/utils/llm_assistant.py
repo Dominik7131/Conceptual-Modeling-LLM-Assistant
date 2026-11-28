@@ -6,7 +6,7 @@ from typing import Any
 
 from openai.types.chat import ChatCompletionMessageParam
 
-from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME
+from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME, LogLevel
 from definitions.utility import CLASSES_BLACK_LIST, Field, TextFilteringVariation, UserChoice
 from text_filtering.semantic_text_filterer import SemanticTextFilterer
 from text_filtering.syntactic_text_filterer import SyntacticTextFilterer
@@ -21,9 +21,9 @@ IS_SYSTEM_MSG = True
 
 
 class LLMAssistant:
-    def __init__(self, llm_backend_url: str) -> None:
+    def __init__(self, llm_backend_url: str, log_level: LogLevel) -> None:
 
-        self._setup_logging()
+        self._setup_logging(log_level)
 
         self.syntactic_text_filterer = SyntacticTextFilterer()
         self.semantic_text_filterer = SemanticTextFilterer()
@@ -35,14 +35,14 @@ class LLMAssistant:
         self.suggested_classes: list[str] = []
         self.is_some_item_generated = False
 
-    def _setup_logging(self) -> None:
+    def _setup_logging(self, log_level: LogLevel) -> None:
 
         if not os.path.exists(LOG_DIRECTORY):
             os.makedirs(LOG_DIRECTORY)
 
         file_handler = logging.FileHandler(LOG_FILE_PATH, mode="w", encoding="utf-8")
         file_handler.setFormatter(JsonLogFormatter())
-        logging.basicConfig(level=logging.DEBUG, handlers=[file_handler])
+        logging.basicConfig(level=log_level, handlers=[file_handler])
         self.logger = logging.getLogger(LOGGER_NAME)
 
     def _append_default_messages(self, user_choice: str, is_domain_description: bool = False) -> None:

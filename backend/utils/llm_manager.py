@@ -6,7 +6,7 @@ import openai
 from openai.types.chat import ChatCompletionMessageParam
 from pydantic import ValidationError
 
-from definitions.logging import LOGGER_NAME, LOGGING_LEVEL
+from definitions.logging import LOGGER_NAME
 from definitions.utility import Field, UserChoice
 from utils.suggested_item import (
     SuggestedAssociation,
@@ -34,7 +34,6 @@ class LLMManager:
 
         self.client = openai.OpenAI(base_url=llm_backend_url, api_key="sk-no-key-required")
         self.logger = logging.getLogger(LOGGER_NAME)
-        self.logger.setLevel(LOGGING_LEVEL)
 
         self.item = ""
         self.new_lines_in_a_row = 0

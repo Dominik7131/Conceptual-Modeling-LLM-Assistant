@@ -367,8 +367,9 @@ def main() -> None:
     text_filtering_variation = args.filtering
     is_csv_output = args.output_format == "csv"
 
+    settings = Settings()
     # The expected output comes from the test files alone, so that mode skips loading the models.
-    llm_assistant = None if is_generate_expected_output else LLMAssistant(Settings().llm_backend_url)
+    llm_assistant = None if is_generate_expected_output else LLMAssistant(settings.llm_backend_url, settings.log_level)
 
     for index, domain_model in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):

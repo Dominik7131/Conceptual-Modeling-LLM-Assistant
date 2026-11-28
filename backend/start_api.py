@@ -24,7 +24,7 @@ def build_api_dependencies(settings: Settings) -> ApiDependencies:
     return ApiDependencies(
         llm_assistant_executor=llm_assistant_executor,
         llm_assistant_service=LLMAssistantService(
-            LLMAssistant(settings.llm_backend_url), llm_assistant_executor, Sleeper()
+            LLMAssistant(settings.llm_backend_url, settings.log_level), llm_assistant_executor, Sleeper()
         ),
         prompt_manager=PromptManager(),
         suggestion_storage=SuggestionStorage(STORAGE_DIRECTORY),
