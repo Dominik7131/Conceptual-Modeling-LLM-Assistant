@@ -102,9 +102,6 @@ def suggest_single_field_with_timeout(body_data):
         text_filtering_variation=text_filtering_variation,
     )
 
-    if not single_field:
-        single_field = ""
-
     return single_field
 
 
