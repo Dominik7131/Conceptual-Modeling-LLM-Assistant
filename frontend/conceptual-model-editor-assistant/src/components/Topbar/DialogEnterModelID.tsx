@@ -70,7 +70,6 @@ const DialogEnterModelID: React.FC = (): JSX.Element =>
         const content = JSON.stringify(conceptualModelJson)
 
         const fetchOptions = { method: "PUT", headers: HEADER, body: content }
-        console.log(content)
         fetch(enteredURL, fetchOptions)
     }
 

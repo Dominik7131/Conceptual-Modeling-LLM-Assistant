@@ -353,8 +353,6 @@ export const editNodeClass = (newClass: Class, oldClass: Class, setNodes: Setter
                     ...currentEdge, id:edgeID, target: editedClass[Field.IRI], data: newEdgeData
                 }
 
-                console.log(updatedEdge)
-
                 return updatedEdge
             }
             return currentEdge
@@ -463,8 +461,6 @@ export const editEdgeAssociation = (newAssociation: Association, oldAssociation 
             let newEdge: Edge = {
                 ...currentEdge, id: newID, source: newAssociation[Field.SOURCE_CLASS], target: newAssociation[Field.TARGET_CLASS], data: newData
             }
-
-            console.log("Edited edge: ", newEdge)
 
             return newEdge
         }
