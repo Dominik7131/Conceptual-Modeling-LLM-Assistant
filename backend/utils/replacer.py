@@ -3,7 +3,7 @@ import re
 # Source: https://gist.github.com/bgusach/a967e0587d6e01e889fd1d776c5f3729
 
 
-def replace(string, replacements, ignore_case=False):
+def replace(string: str, replacements: dict[str, str], ignore_case: bool = False) -> str:
     """Given a string and a replacement map, it returns the replaced string.
 
     :param str string: string to execute replacements on
@@ -20,14 +20,14 @@ def replace(string, replacements, ignore_case=False):
     # "HEY", "hEy", etc.
     if ignore_case:
 
-        def normalize_old(s):
+        def normalize_old(s: str) -> str:
             return s.lower()
 
         re_mode = re.IGNORECASE
 
     else:
 
-        def normalize_old(s):
+        def normalize_old(s: str) -> str:
             return s
 
         re_mode = 0
