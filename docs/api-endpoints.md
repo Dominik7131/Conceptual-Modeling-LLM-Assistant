@@ -1,5 +1,8 @@
 # API Endpoints
 
+- the running server serves this documentation interactively at `/docs/swagger` and the OpenAPI schema at `/docs/openapi.json`
+- a request body that does not match the endpoint's schema gets the response `422` with the list of the invalid parameters
+
 
 **POST** /suggest/items
 
@@ -47,6 +50,7 @@
 
 **Response**
 - JSON object containing a single field named by the `field` parameter
+- the response `504` means that the LLM did not answer within 10 seconds
 
 
 <br/>
@@ -66,6 +70,7 @@
 **Response**
 - if `userChoice=summaryPlainText` then a single JSON object with a single field `summary`
 - otherwise a single JSON object as specified in [this prompt](https://github.com/Dominik7131/Conceptual-Modeling-LLM-Assistant/blob/1ae0b95bc5cd753fc5feba83c13df9b110ef9872/prompts/summaryDescriptions/.txt#L2)
+- the response `504` means that the LLM did not answer within 20 seconds
 
 <br/>
 <br/>
@@ -90,7 +95,7 @@
 
 ## Save endpoints
 - used for saving user's liked and disliked suggestions
-- all **POST** save endpoints return no value
+- all **POST** save endpoints return an empty JSON object
 
 <br/>
 
