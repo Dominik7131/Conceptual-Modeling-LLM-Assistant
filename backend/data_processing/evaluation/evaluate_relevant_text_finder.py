@@ -86,14 +86,12 @@ def compare_texts(
     return total_tests, successful_tests
 
 
-def get_actual_relevant_texts(filtering_variation, domain_description, source_class, text_finder=None):
+def get_actual_relevant_texts(domain_description, source_class, text_finder):
 
-    if filtering_variation == TextFilteringVariation.NONE.value:
-        actual_relevant_texts = split_into_sentences(domain_description)
-    else:
-        actual_relevant_texts = text_finder.get(source_class, domain_description)
+    if text_finder is None:
+        return split_into_sentences(domain_description)
 
-    return actual_relevant_texts
+    return text_finder.get(source_class, domain_description)
 
 
 def process_test_casses_attributes(
@@ -204,7 +202,6 @@ def calculate_precision(text_index, expected_relevant_texts, actual_relevant_tex
 def process_test_cases(
     test_cases,
     text_index,
-    filtering_variation,
     text_finder,
     domain_description,
     domain_description_path,
@@ -215,7 +212,7 @@ def process_test_cases(
         clss = test_case["class"]
         expected_relevant_texts = test_case["relevant_texts"]
 
-        actual_relevant_texts = get_actual_relevant_texts(filtering_variation, domain_description, clss, text_finder)
+        actual_relevant_texts = get_actual_relevant_texts(domain_description, clss, text_finder)
 
         current_total, current_successfull_tests = compare_texts(
             expected_relevant_texts,
@@ -292,7 +289,6 @@ def run_test(filtering_variation, is_print_failed_tests):
             process_test_cases(
                 test_cases,
                 text_index,
-                filtering_variation,
                 text_finder,
                 domain_description,
                 domain_description_path,
