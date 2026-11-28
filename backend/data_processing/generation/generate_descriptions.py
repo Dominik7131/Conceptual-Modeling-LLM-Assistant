@@ -5,6 +5,7 @@ import time
 from typing import Any
 
 from definitions.domain_modelling import DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELING_DIRECTORY_PATH, DOMAIN_MODELS
+from definitions.settings import Settings
 from definitions.utility import Field, TextFilteringVariation, UserChoice
 from utils.llm_assistant import LLMAssistant
 
@@ -111,7 +112,7 @@ def main() -> None:
     user_choice = args.user_choice
     text_filtering_variation = args.filtering
 
-    llm_assistant = LLMAssistant()
+    llm_assistant = LLMAssistant(Settings().llm_backend_url)
 
     for index, domain_model in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):

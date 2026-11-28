@@ -158,7 +158,7 @@ def _stream(llm_output: str) -> list[SimpleNamespace]:
 
 @parametrize_with_cases("case", cases=GenerateStreamCases)
 def test_generate_stream(case: GenerateStreamCase, monkeypatch: pytest.MonkeyPatch) -> None:
-    llm_manager = LLMManager()
+    llm_manager = LLMManager("http://localhost:8080/v1")
     completions = SimpleNamespace(create=lambda **_: _stream(case.llm_output))
     monkeypatch.setattr(llm_manager, "client", SimpleNamespace(chat=SimpleNamespace(completions=completions)))
 

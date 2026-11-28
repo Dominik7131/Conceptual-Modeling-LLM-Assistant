@@ -20,7 +20,7 @@ IS_SYSTEM_MSG = True
 
 
 class LLMAssistant:
-    def __init__(self) -> None:
+    def __init__(self, llm_backend_url: str) -> None:
 
         self._setup_logging()
 
@@ -28,7 +28,7 @@ class LLMAssistant:
         self.semantic_text_filterer = SemanticTextFilterer()
 
         self.prompt_manager = PromptManager()
-        self.output_generator = LLMManager()
+        self.output_generator = LLMManager(llm_backend_url)
 
         self.messages: list[ChatCompletionMessageParam] = []
         self.suggested_classes: list[str] = []

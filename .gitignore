@@ -11,6 +11,7 @@ domain-modeling-benchmark/
 backend/server_mockup.py
 backend/get_stream.py
 backend/x.py
+backend/.env
 backend/logs
 backend/storage
 backend/out/*
