@@ -79,7 +79,7 @@ class LLMManager:
 
     def _log_full_message(self) -> None:
 
-        self.logger.info(f"\nFull message: {self.parsed_message}")
+        self.logger.info(f"Full message: {self.parsed_message}")
 
     def _log_remove_item(self, completed_item: dict[str, Any]) -> None:
 
@@ -334,8 +334,6 @@ class LLMManager:
 
             self.logger.debug(f"- {key}: {completed_item[key]}")
 
-        self.logger.debug("\n")
-
     def _parse_item_streamed_output(self) -> Iterator[tuple[dict[str, Any], bool]]:
         """Yields a tuple containing parsed item and True if parsing of this item was successful otherwise False."""
         # Replace invalid JSON characters
@@ -352,7 +350,7 @@ class LLMManager:
             completed_item: dict[str, Any] = item_model.model_validate_json(self.item).to_item()
 
         except ValidationError as error:
-            self.logger.error(f"Invalid item: {self.item}\n{error}\n")
+            self.logger.error(f"Invalid item: {self.item}\n{error}")
             completed_item = {Field.NAME: f"Error: {self.item}"}
             yield completed_item, False
             return

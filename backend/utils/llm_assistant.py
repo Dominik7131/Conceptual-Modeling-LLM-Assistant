@@ -10,6 +10,7 @@ from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME
 from definitions.utility import CLASSES_BLACK_LIST, Field, TextFilteringVariation, UserChoice
 from text_filtering.semantic_text_filterer import SemanticTextFilterer
 from text_filtering.syntactic_text_filterer import SyntacticTextFilterer
+from utils.json_log_formatter import JsonLogFormatter
 from utils.llm_manager import LLMManager
 from utils.original_text_finder import find_in_domain_description
 from utils.prompt_manager import PromptManager
@@ -39,7 +40,9 @@ class LLMAssistant:
         if not os.path.exists(LOG_DIRECTORY):
             os.makedirs(LOG_DIRECTORY)
 
-        logging.basicConfig(level=logging.DEBUG, format="%(message)s", filename=LOG_FILE_PATH, filemode="w")
+        file_handler = logging.FileHandler(LOG_FILE_PATH, mode="w", encoding="utf-8")
+        file_handler.setFormatter(JsonLogFormatter())
+        logging.basicConfig(level=logging.DEBUG, handlers=[file_handler])
         self.logger = logging.getLogger(LOGGER_NAME)
 
     def _append_default_messages(self, user_choice: str, is_domain_description: bool = False) -> None:
@@ -79,7 +82,7 @@ class LLMAssistant:
 
     def _log_sending_prompt_message(self, messages: str) -> None:
 
-        self.logger.info(f"\nSending this prompt to llm:\n{messages}\n")
+        self.logger.info(f"Sending this prompt to llm:\n{messages}")
 
     def _empty_generator(self) -> Iterator[str]:
 
