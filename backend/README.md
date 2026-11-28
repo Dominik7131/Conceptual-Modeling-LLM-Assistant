@@ -92,9 +92,9 @@ To use any of the backend scripts:
 
 ## How to run test scripts
 - you can run these Python scripts without any arguments
-- example how to run script [find_original_text_indexes.py](tests/find_original_text_indexes.py):
+- example how to run script [test_original_text_finder.py](tests/utils/test_original_text_finder.py):
 
-      uv run python tests/find_original_text_indexes.py
+      uv run python -m tests.utils.test_original_text_finder
 
 
 <br/>

@@ -69,7 +69,7 @@ jobs:
 
       - name: Run the test scripts
         run: |
-          uv run --no-sync python -m tests.find_original_text_indexes
-          uv run --no-sync python -m tests.merge_original_text_indexes
-          uv run --no-sync python -m tests.format_name
-          uv run --no-sync python -m tests.is_bullet_point
+          uv run --no-sync python -m tests.utils.test_original_text_finder
+          uv run --no-sync python -m tests.utils.test_original_text_merger
+          uv run --no-sync python -m tests.utils.test_convention_convertor
+          uv run --no-sync python -m tests.utils.test_text_utility
