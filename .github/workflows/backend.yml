@@ -45,7 +45,7 @@ jobs:
         run: uv run --no-sync ruff check .
 
   test:
-    name: Type check and test scripts
+    name: Type check and test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -67,9 +67,5 @@ jobs:
       - name: Type check
         run: uv run --no-sync pyrefly check --baseline pyrefly_baseline.json --error-stale-baseline
 
-      - name: Run the test scripts
-        run: |
-          uv run --no-sync python -m tests.utils.test_original_text_finder
-          uv run --no-sync python -m tests.utils.test_original_text_merger
-          uv run --no-sync python -m tests.utils.test_convention_convertor
-          uv run --no-sync python -m tests.utils.test_text_utility
+      - name: Test
+        run: uv run --no-sync pytest

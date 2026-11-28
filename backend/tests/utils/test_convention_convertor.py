@@ -1,57 +1,56 @@
-import sys
+from dataclasses import dataclass
+
+from pytest_cases import parametrize_with_cases
 
 from utils.convention_convertor import ConventionConvertor
 
 
-def convert_name_to_standard_convention_test():
-
-    input_names = [
-        "snake_case",
-        "snake_case_name_long",
-        "Camel",
-        "CamelCase",
-        "CamelCaseLong",
-        "camelCaseWithLowerCasedFirstLetter",
-        "standard case",
-        "Capitalized Name",
-        "animalID",
-        "CAPSLOCK",
-        "CONSISTS_OF",
-        "Point3D",
-    ]
-    expected_names = [
-        "snake case",
-        "snake case name long",
-        "camel",
-        "camel case",
-        "camel case long",
-        "camel case with lower cased first letter",
-        "standard case",
-        "capitalized name",
-        "animal id",
-        "capslock",
-        "consists of",
-        "point 3d",
-    ]
-
-    are_all_tests_passing = True
-
-    for index, name in enumerate(input_names):
-        actual_name = ConventionConvertor.convert_string_to_standard_convention(name)
-        if actual_name != expected_names[index]:
-            are_all_tests_passing = False
-            print(f"Test failed:\n- Expected output: {expected_names[index]}\n- Actual output: {actual_name}")
-
-    if not are_all_tests_passing:
-        sys.exit(1)
-
-    print("All tests are passing")
+@dataclass(frozen=True)
+class StandardConventionCase:
+    name: str
+    expected_name: str
 
 
-def main():
+class StandardConventionCases:
+    def case_snake_case(self) -> StandardConventionCase:
+        return StandardConventionCase(name="snake_case", expected_name="snake case")
 
-    convert_name_to_standard_convention_test()
+    def case_long_snake_case(self) -> StandardConventionCase:
+        return StandardConventionCase(name="snake_case_name_long", expected_name="snake case name long")
+
+    def case_single_capitalized_word(self) -> StandardConventionCase:
+        return StandardConventionCase(name="Camel", expected_name="camel")
+
+    def case_pascal_case(self) -> StandardConventionCase:
+        return StandardConventionCase(name="CamelCase", expected_name="camel case")
+
+    def case_long_pascal_case(self) -> StandardConventionCase:
+        return StandardConventionCase(name="CamelCaseLong", expected_name="camel case long")
+
+    def case_camel_case(self) -> StandardConventionCase:
+        return StandardConventionCase(
+            name="camelCaseWithLowerCasedFirstLetter", expected_name="camel case with lower cased first letter"
+        )
+
+    def case_standard_convention(self) -> StandardConventionCase:
+        return StandardConventionCase(name="standard case", expected_name="standard case")
+
+    def case_capitalized_words(self) -> StandardConventionCase:
+        return StandardConventionCase(name="Capitalized Name", expected_name="capitalized name")
+
+    def case_uppercase_suffix(self) -> StandardConventionCase:
+        return StandardConventionCase(name="animalID", expected_name="animal id")
+
+    def case_uppercase_word(self) -> StandardConventionCase:
+        return StandardConventionCase(name="CAPSLOCK", expected_name="capslock")
+
+    def case_uppercase_snake_case(self) -> StandardConventionCase:
+        return StandardConventionCase(name="CONSISTS_OF", expected_name="consists of")
+
+    def case_digit_inside_name(self) -> StandardConventionCase:
+        return StandardConventionCase(name="Point3D", expected_name="point 3d")
 
 
-if __name__ == "__main__":
-    main()
+@parametrize_with_cases("case", cases=StandardConventionCases)
+def test_convert_string_to_standard_convention(case: StandardConventionCase) -> None:
+    assert ConventionConvertor.convert_string_to_standard_convention(case.name) == case.expected_name

@@ -18,6 +18,8 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pyrefly==1.4.0",
+    "pytest==9.0.3",
+    "pytest-cases==3.10.1",
     "ruff==0.15.22",
 ]
 
@@ -106,8 +108,9 @@ known-first-party = ["definitions", "text_filtering", "utils"]
 [tool.ruff.lint.extend-per-file-ignores]
 # The server entry point lives at the backend root, outside any package.
 "server.py" = ["INP001"]
+# Allow asserts in tests.
+"tests/**" = ["S101"]
 # Standalone scripts: print is their output.
-"tests/**" = ["T201"]
 "data_processing/**" = ["T201"]
 "text_filtering/**" = ["T201"]
 
@@ -116,6 +119,9 @@ max-statements = 75
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.pyrefly]
 python-version = "3.13"

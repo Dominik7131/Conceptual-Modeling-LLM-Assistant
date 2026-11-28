@@ -90,11 +90,14 @@ To use any of the backend scripts:
 
 <br/>
 
-## How to run test scripts
-- you can run these Python scripts without any arguments
-- example how to run script [test_original_text_finder.py](tests/utils/test_original_text_finder.py):
+## How to run the tests
+- run every test:
 
-      uv run python -m tests.utils.test_original_text_finder
+      uv run pytest
+
+- run one test file, for example [test_original_text_finder.py](tests/utils/test_original_text_finder.py):
+
+      uv run pytest tests/utils/test_original_text_finder.py
 
 
 <br/>
