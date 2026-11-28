@@ -10,6 +10,8 @@ class LLMAssistantStub(LLMAssistant):
 
     A test sets the scripted answers after construction. It clears `single_field_released` to hold
     `suggest_single_field` on the worker thread, and sets it again to let the call finish.
+    `single_field_started` is set once the call is on the worker thread, and `finished_calls` lists
+    the single field and summary calls in the order they finished.
     """
 
     def __init__(self) -> None:
@@ -20,6 +22,8 @@ class LLMAssistantStub(LLMAssistant):
         self.summary_descriptions = ""
         self.single_field_released = threading.Event()
         self.single_field_released.set()
+        self.single_field_started = threading.Event()
+        self.finished_calls: list[str] = []
 
     def get_relevant_texts(self, source_class: str, domain_description: str, filtering_variation: str) -> str:
         return domain_description
@@ -49,13 +53,17 @@ class LLMAssistantStub(LLMAssistant):
         field_name: str,
         text_filtering_variation: str = TextFilteringVariation.SYNTACTIC.value,
     ) -> str:
+        self.single_field_started.set()
         self.single_field_released.wait()
+        self.finished_calls.append("suggest_single_field")
         return self.single_field
 
     def suggest_summary_plain_text(
         self, conceptual_model: dict[str, object], domain_description: str, style: str
     ) -> str:
+        self.finished_calls.append("suggest_summary_plain_text")
         return self.summary_plain_text
 
     def suggest_summary_descriptions(self, conceptual_model: dict[str, object], domain_description: str) -> str:
+        self.finished_calls.append("suggest_summary_descriptions")
         return self.summary_descriptions
