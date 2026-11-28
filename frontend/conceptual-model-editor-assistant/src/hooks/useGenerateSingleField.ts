@@ -1,7 +1,7 @@
 import { useRecoilValue, useSetRecoilState } from "recoil"
 import { Field, ItemType, UserChoiceSingleField, UserChoiceItem } from "../definitions/utility"
 import { snapshotDomainDescription, snapshotTextFilteringVariation } from "../utils/snapshot"
-import { HEADER, SUGGEST_SINGLE_FIELD_URL } from "../definitions/urls"
+import { SUGGEST_SINGLE_FIELD_URL } from "../definitions/urls"
 import { SingleFieldSuggestionBody } from "../definitions/fetch"
 import { editDialogErrorMsgState } from "../atoms/dialogs"
 import { domainDescriptionState, isIgnoreDomainDescriptionState } from "../atoms/domainDescription"
@@ -11,6 +11,13 @@ import { regeneratedItemState, fieldToLoadState } from "../atoms/suggestions"
 import { textFilteringVariationState } from "../atoms/textFiltering"
 import { itemTypeToUserChoice } from "../utils/utility"
 import { ItemSnapshot } from "../definitions/snapshots"
+import { streamJsonLines } from "../utils/streamJsonLines"
+
+
+interface SingleFieldResponse extends Partial<Record<Field, string | number[]>>
+{
+    [Field.ORIGINAL_TEXT_INDEXES]: number[]
+}
 
 
 const useGenerateSingleField = () =>
@@ -73,59 +80,19 @@ const useGenerateSingleField = () =>
 
     const fetchStreamedDataGeneral = (bodyDataJSON: string, field: Field) =>
     {
-        fetch(SUGGEST_SINGLE_FIELD_URL, { method: "POST", headers: HEADER, body: bodyDataJSON })
-        .then(response =>
-        {
-            const stream = response.body; // Get the readable stream from the response body
-    
-            if (stream === null)
-            {
-                console.log("Stream is null")
-                setFieldToLoad(fields => fields.filter(currentField => currentField !== field))
-                return
-            }
-    
-            const reader = stream.getReader()
-    
-            const readChunk = () =>
-            {
-                reader.read()
-                    .then(({value, done}) =>
-                    {
-                        if (done)
-                        {
-                            console.log("Stream finished")
-                            setFieldToLoad(fields => fields.filter(currentField => currentField !== field))
-                            return
-                        }
-
-                        onProcessStreamedDataGeneral(value, field)
-                        
-                        readChunk()
-                    })
-                    .catch(error =>
-                    {
-                        console.error(error)
-                        setFieldToLoad(fields => fields.filter(currentField => currentField !== field))
-                    })
-            }
-            readChunk() // Start reading the first chunk
-        })
+        streamJsonLines<SingleFieldResponse>(SUGGEST_SINGLE_FIELD_URL, bodyDataJSON, parsedData => onProcessStreamedDataGeneral(parsedData, field))
         .catch(error =>
         {
             console.error(error)
             const message = "Server is not responding"
             setErrorMessage(message)
-            setFieldToLoad(fields => fields.filter(currentField => currentField !== field))
         })
+        .finally(() => setFieldToLoad(fields => fields.filter(currentField => currentField !== field)))
     }
     
     
-    const onProcessStreamedDataGeneral = (value: Uint8Array, field: Field): void =>
+    const onProcessStreamedDataGeneral = (parsedData: SingleFieldResponse, field: Field): void =>
     {
-        const jsonString = new TextDecoder().decode(value)
-    
-        const parsedData = JSON.parse(jsonString)
         setRegeneratedItem((regeneratedItem) =>
         {
             return { ...regeneratedItem, [field]: parsedData[field] }
