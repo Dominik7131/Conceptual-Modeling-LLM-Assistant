@@ -6,7 +6,7 @@ import requests
 
 from definitions.domain_modelling import DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELING_DIRECTORY_PATH, DOMAIN_MODELS
 from definitions.utility import Field, UserChoice
-from utils import text_splitter
+from utils.text_splitter import split_into_sentences
 
 BASE_URL = "https://backend.dataspecer.com/simplified-semantic-model?iri="
 TAG_REGEX = r"<([^>]+)>"
@@ -27,7 +27,7 @@ def get_text_from_indexes(indexes, text):
         sub_text = text[indexes[index] : indexes[index + 1]]
         relevant_text_raw = re.sub(r"<[^>]+>", "", sub_text)
 
-        sentences = text_splitter.split_into_sentences(relevant_text_raw)
+        sentences = split_into_sentences(relevant_text_raw)
 
         relevant_texts.extend(sentences)
 

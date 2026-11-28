@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from pytest_cases import parametrize_with_cases
 
-from utils import convention_convertor
+from utils.convention_convertor import convert_string_to_standard_convention
 
 
 @dataclass(frozen=True)
@@ -53,4 +53,4 @@ class StandardConventionCases:
 
 @parametrize_with_cases("case", cases=StandardConventionCases)
 def test_convert_string_to_standard_convention(case: StandardConventionCase) -> None:
-    assert convention_convertor.convert_string_to_standard_convention(case.name) == case.expected_name
+    assert convert_string_to_standard_convention(case.name) == case.expected_name

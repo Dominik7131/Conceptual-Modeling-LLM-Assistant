@@ -1,7 +1,7 @@
 import re
 
 from definitions.utility import PRONOUNS_TO_DETECT
-from utils import text_utility
+from utils.text_utility import get_bullet_point_marker
 
 ALPHABETS = "([A-Za-z])"
 PREFIXES = "(Mr|St|Mrs|Ms|Dr)[.]"
@@ -94,7 +94,7 @@ def get_sentences(text):
     for line in lines:
         # Split only the text after the marker, so a marker such as "1." does not become a sentence of its own
         line = line.strip()
-        marker = text_utility.get_bullet_point_marker(line)
+        marker = get_bullet_point_marker(line)
         line_sentences = split_into_sentences(line[len(marker) :])
         if marker and line_sentences:
             line_sentences[0] = f"{marker}{line_sentences[0]}"
@@ -119,7 +119,7 @@ def split_into_chunks(domain_description):
             enhanced_chunks.append(sentence)
             continue
 
-        marker = text_utility.get_bullet_point_marker(sentence)
+        marker = get_bullet_point_marker(sentence)
         is_bullet_point = bool(marker)
 
         if is_bullet_point_processing:

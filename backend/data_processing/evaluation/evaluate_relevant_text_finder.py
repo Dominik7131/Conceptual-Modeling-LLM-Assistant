@@ -10,7 +10,7 @@ from definitions.domain_modelling import (
 )
 from definitions.utility import TextFilteringVariation, UserChoice
 from text_filtering.syntactic_text_filterer import SyntacticTextFilterer
-from utils import text_splitter
+from utils.text_splitter import split_into_sentences
 
 CSV_SEPARATOR = ","
 CSV_HEADER = (
@@ -89,7 +89,7 @@ def compare_texts(
 def get_actual_relevant_texts(filtering_variation, domain_description, source_class, text_finder=None):
 
     if filtering_variation == TextFilteringVariation.NONE.value:
-        actual_relevant_texts = text_splitter.split_into_sentences(domain_description)
+        actual_relevant_texts = split_into_sentences(domain_description)
     else:
         actual_relevant_texts = text_finder.get(source_class, domain_description)
 
