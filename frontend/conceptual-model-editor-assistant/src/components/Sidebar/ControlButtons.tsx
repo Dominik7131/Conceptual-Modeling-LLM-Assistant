@@ -6,7 +6,7 @@ import { useRecoilValue, useSetRecoilState } from "recoil"
 import ThumbUpIcon from "@mui/icons-material/ThumbUp"
 import ThumbDownIcon from "@mui/icons-material/ThumbDown"
 import { useState } from "react"
-import { HEADER, SAVE_SUGESTED_ITEM_URL } from "../../definitions/urls"
+import { HEADER, SAVE_SUGGESTED_ITEM_URL } from "../../definitions/urls"
 import { createErrorMessage, onAddItem } from "../../utils/conceptualModel"
 import { getSnapshotDomainDescription, getSnapshotTextFilteringVariation } from "../../utils/snapshot"
 import { SuggestedItemUserEvaluationBody } from "../../definitions/fetch"
@@ -91,7 +91,7 @@ const ControlButtons: React.FC<Props> = ({ item, isDisabled }): JSX.Element =>
 
         const bodyDataJSON = JSON.stringify(suggestionData)
 
-        fetch(SAVE_SUGESTED_ITEM_URL, { method: "POST", headers: HEADER, body: bodyDataJSON })
+        fetch(SAVE_SUGGESTED_ITEM_URL, { method: "POST", headers: HEADER, body: bodyDataJSON })
 
         setIsClicked(true)
     }
