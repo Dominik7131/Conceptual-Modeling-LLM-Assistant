@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pytest_cases import parametrize_with_cases
 
 from definitions.utility import UserChoice
-from utils import original_text_finder
+from utils.original_text_finder import find_in_domain_description
 
 TWO_SENTENCES = "This is the first sentence. This is the second sentence."
 SENTENCE_WITH_START = "This is the start of the first sentence and the second sentence."
@@ -73,7 +73,7 @@ class FindInDomainDescriptionCases:
 
 @parametrize_with_cases("case", cases=FindInDomainDescriptionCases)
 def test_find_in_domain_description(case: FindInDomainDescriptionCase) -> None:
-    original_text_indexes, _, _ = original_text_finder.find_in_domain_description(
+    original_text_indexes, _, _ = find_in_domain_description(
         case.original_text, case.domain_description, user_choice=UserChoice.ATTRIBUTES.value
     )
 

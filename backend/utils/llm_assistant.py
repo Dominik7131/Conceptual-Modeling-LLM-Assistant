@@ -6,9 +6,10 @@ from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME
 from definitions.utility import CLASSES_BLACK_LIST, Field, TextFilteringVariation, UserChoice
 from text_filtering.semantic_text_filterer import SemanticTextFilterer
 from text_filtering.syntactic_text_filterer import SyntacticTextFilterer
-from utils import original_text_finder, text_utility
 from utils.llm_manager import LLMManager
+from utils.original_text_finder import find_in_domain_description
 from utils.prompt_manager import PromptManager
+from utils.text_utility import prettify_messages
 
 ITEMS_COUNT = 5
 IS_SYSTEM_MSG = True
@@ -87,7 +88,7 @@ class LLMAssistant:
 
         if Field.ORIGINAL_TEXT.value in item:
             original_text = item[Field.ORIGINAL_TEXT.value]
-            original_text_indexes, _, _ = original_text_finder.find_in_domain_description(
+            original_text_indexes, _, _ = find_in_domain_description(
                 original_text=original_text, user_choice=user_choice, domain_description=domain_description
             )
 
@@ -157,7 +158,7 @@ class LLMAssistant:
             new_messages = self.messages.copy()
             new_messages.append({"role": "user", "content": prompt})
 
-            messages_prettified = text_utility.prettify_messages(new_messages)
+            messages_prettified = prettify_messages(new_messages)
             self._log_sending_prompt_message(messages_prettified)
 
             items_iterator = self.output_generator.generate_stream(
@@ -277,7 +278,7 @@ class LLMAssistant:
         self.messages = []
         new_messages = self.messages.copy()
         new_messages.append({"role": "user", "content": prompt})
-        messages_prettified = text_utility.prettify_messages(new_messages)
+        messages_prettified = prettify_messages(new_messages)
 
         self._log_sending_prompt_message(messages_prettified)
 
@@ -313,7 +314,7 @@ class LLMAssistant:
         self.messages = []
         new_messages = self.messages.copy()
         new_messages.append({"role": "user", "content": prompt})
-        messages_prettified = text_utility.prettify_messages(new_messages)
+        messages_prettified = prettify_messages(new_messages)
 
         self._log_sending_prompt_message(messages_prettified)
 
@@ -342,7 +343,7 @@ class LLMAssistant:
         self.messages = []
         new_messages = self.messages.copy()
         new_messages.append({"role": "user", "content": prompt})
-        messages_prettified = text_utility.prettify_messages(new_messages)
+        messages_prettified = prettify_messages(new_messages)
 
         self._log_sending_prompt_message(messages_prettified)
 

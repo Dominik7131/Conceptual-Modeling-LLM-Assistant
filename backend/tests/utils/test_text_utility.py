@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from pytest_cases import parametrize_with_cases
 
-from utils import text_utility
+from utils.text_utility import is_bullet_point
 
 
 @dataclass(frozen=True)
@@ -78,4 +78,4 @@ class IsBulletPointCases:
 
 @parametrize_with_cases("case", cases=IsBulletPointCases)
 def test_is_bullet_point(case: IsBulletPointCase) -> None:
-    assert text_utility.is_bullet_point(case.text) == case.expected_is_bullet_point
+    assert is_bullet_point(case.text) == case.expected_is_bullet_point
