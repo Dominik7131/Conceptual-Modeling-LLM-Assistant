@@ -32,8 +32,10 @@ def check_tests(tests):
             )
             OriginalTextFinder.show_in_domain_description(actual_original_text_indexes, domain_description)
 
-    if are_all_tests_passing:
-        print("All tests are passing")
+    if not are_all_tests_passing:
+        sys.exit(1)
+
+    print("All tests are passing")
 
 
 def run_tests():

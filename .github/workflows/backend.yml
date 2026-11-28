@@ -1,0 +1,71 @@
+name: Backend
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  lint:
+    name: Lock file, formatting and lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: backend
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Check that uv.lock matches pyproject.toml
+        run: uv lock --check
+
+      # The dev group holds ruff. The runtime dependencies are not needed to lint.
+      - name: Install the dev tools
+        run: uv sync --frozen --only-group dev
+
+      - name: Check formatting
+        run: uv run --no-sync ruff format --check .
+
+      - name: Lint
+        run: uv run --no-sync ruff check .
+
+  test:
+    name: Type check and test scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: backend
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      # Installs the PyTorch build the lock pins for Linux, which is the CUDA build. This is the slow step.
+      - name: Install the dependencies
+        run: uv sync --frozen
+
+      # pyrefly_baseline.json lists the type errors the code had when the check was introduced.
+      # A new error fails the job, and a fixed one makes its baseline entry stale, which fails too.
+      - name: Type check
+        run: uv run --no-sync pyrefly check --baseline pyrefly_baseline.json --error-stale-baseline
+
+      - name: Run the test scripts
+        run: |
+          uv run --no-sync python tests/find_original_text_indexes.py
+          uv run --no-sync python tests/merge_original_text_indexes.py
+          uv run --no-sync python tests/format_name.py

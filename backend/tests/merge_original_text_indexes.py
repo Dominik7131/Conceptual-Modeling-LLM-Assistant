@@ -21,8 +21,10 @@ def check_tests(tests):
             print(f"Actual: {actual}\n")
             are_all_tests_passing = False
 
-    if are_all_tests_passing:
-        print("All tests are passing")
+    if not are_all_tests_passing:
+        sys.exit(1)
+
+    print("All tests are passing")
 
 
 def run_tests():
