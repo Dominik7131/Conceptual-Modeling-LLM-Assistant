@@ -43,8 +43,10 @@ def convert_name_to_standard_convention_test():
             are_all_tests_passing = False
             print(f"Test failed:\n- Expected output: {expected_names[index]}\n- Actual output: {actual_name}")
 
-    if are_all_tests_passing:
-        print("All tests are passing")
+    if not are_all_tests_passing:
+        sys.exit(1)
+
+    print("All tests are passing")
 
 
 def main():
