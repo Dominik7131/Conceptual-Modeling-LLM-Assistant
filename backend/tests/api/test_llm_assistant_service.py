@@ -84,3 +84,21 @@ async def test_calls_run_one_at_a_time(
     llm_assistant.single_field_released.set()
     assert await single_field_task == '{"description": "A person who studies."}'
     assert await summary_task == '{"summary": "Students study at a school."}'
+
+
+@pytest.mark.parametrize("single_field_timeout_seconds", [SHORT_TIMEOUT_SECONDS], indirect=True)
+async def test_a_timed_out_call_frees_the_worker(
+    llm_assistant_service: LLMAssistantService, llm_assistant: LLMAssistantStub
+) -> None:
+    llm_assistant.summary_plain_text = '{"summary": "Students study at a school."}'
+    llm_assistant.single_field_released.clear()
+    try:
+        with pytest.raises(LLMAssistantTimeoutError):
+            await _suggest_single_field(llm_assistant_service)
+
+        # The held single field is never released, so only its cancel event lets the summary run.
+        summary = await llm_assistant_service.suggest_summary_plain_text({}, _DOMAIN_DESCRIPTION, "formal")
+    finally:
+        llm_assistant.single_field_released.set()
+
+    assert summary == '{"summary": "Students study at a school."}'

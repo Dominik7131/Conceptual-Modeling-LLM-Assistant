@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import threading
 from collections.abc import AsyncIterator, Callable, Iterator
 from concurrent.futures import Executor
 from functools import partial
@@ -24,8 +25,8 @@ class LLMAssistantService:
 
     The assistant keeps the state of one generation in instance variables, so two calls must not
     run at once. An executor with one worker thread queues them, and the event loop stays free
-    for other requests meanwhile. A call that outlives its timeout keeps running on the worker,
-    and the queued calls wait behind it.
+    for other requests meanwhile. A call that outlives its timeout stops at the next chunk the LLM
+    sends, and frees the worker for the queued calls.
     """
 
     def __init__(
@@ -127,12 +128,19 @@ class LLMAssistantService:
 
     async def _run[T](self, call: Callable[[], T], timeout_seconds: float | None = None) -> T:
         loop = asyncio.get_running_loop()
-        future = loop.run_in_executor(self._executor, call)
+        cancel_event = threading.Event()
+        future = loop.run_in_executor(self._executor, self._run_on_worker, call, cancel_event)
         try:
             async with asyncio.timeout(timeout_seconds):
                 return await future
         except TimeoutError as error:
+            cancel_event.set()
             logger.warning(f"LLM assistant call timed out: {timeout_seconds=}")
             raise LLMAssistantTimeoutError(
                 f"The LLM assistant did not answer within {timeout_seconds} seconds"
             ) from error
+
+    def _run_on_worker[T](self, call: Callable[[], T], cancel_event: threading.Event) -> T:
+        # The event is handed over on the worker, so a late cancel never reaches the next call.
+        self._llm_assistant.set_cancel_event(cancel_event)
+        return call()

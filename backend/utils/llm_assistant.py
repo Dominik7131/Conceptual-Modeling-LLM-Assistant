@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import threading
 
 from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME
 from definitions.utility import CLASSES_BLACK_LIST, Field, TextFilteringVariation, UserChoice
@@ -29,6 +30,10 @@ class LLMAssistant:
         self.messages = []
         self.suggested_classes = []
         self.is_some_item_generated = False
+
+    def set_cancel_event(self, cancel_event: threading.Event) -> None:
+        """Stop the LLM generations of the next call when the event is set."""
+        self.output_generator.cancel_event = cancel_event
 
     def _setup_logging(self):
 

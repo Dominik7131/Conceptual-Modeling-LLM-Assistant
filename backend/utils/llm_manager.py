@@ -1,5 +1,6 @@
 import json
 import logging
+import threading
 
 import openai
 
@@ -34,6 +35,8 @@ class LLMManager:
         self.target_class = ""
         self.field_name = ""
         self.conceptual_model = {}
+        # Set by the caller to stop the generation that is running.
+        self.cancel_event = threading.Event()
 
     def _reset(self, messages, user_choice="", source_class="", target_class="", field_name="", conceptual_model=None):
 
@@ -101,7 +104,10 @@ class LLMManager:
         :param field_name: name of the field to generate.
         :param conceptual_model: user's conceptual model.
         """
+        cancel_event = self.cancel_event
         self._reset(messages, user_choice, source_class, target_class, field_name, conceptual_model)
+        if cancel_event.is_set():
+            return
 
         output = self.client.chat.completions.create(
             messages=self.messages, model=MODEL_ID, stream=True, temperature=TEMPERATURE
@@ -112,6 +118,12 @@ class LLMManager:
         self.is_disable_json_nesting = self.user_choice != UserChoice.SUMMARY_DESCRIPTIONS
 
         for text in output:
+            # The check runs once per received chunk, so a call that waits for the first chunk is not stopped.
+            if cancel_event.is_set():
+                self.logger.info("Stopping the generation: the call was canceled")
+                output.close()
+                return
+
             if text.choices[0].delta.content is None:
                 continue
 
