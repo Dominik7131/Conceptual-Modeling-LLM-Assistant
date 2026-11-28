@@ -1,23 +1,19 @@
-import json
 import logging
-import os
 
 from ufal.morphodita import Forms, TaggedLemmas, Tagger, TokenRanges
 
-CONFIG_FILE_PATH = os.path.join("text_filtering", "morphodita-config.json")
+from definitions.settings import BACKEND_DIRECTORY, Settings
 
 
 # Code based on the `run_tagger` documentation: https://pypi.org/project/ufal.morphodita/
 class MorphoditaTagger:
     def __init__(self) -> None:
 
-        with open(CONFIG_FILE_PATH, encoding="utf-8") as file:
-            config = json.load(file)
-
-        tagger_path = config["tagger_path"]
-        self.tagger = Tagger.load(tagger_path)
+        # A relative path starts at the backend directory, so the working directory does not matter.
+        tagger_path = BACKEND_DIRECTORY / Settings().morphodita_tagger_path
+        self.tagger = Tagger.load(str(tagger_path))
         if not self.tagger:
-            logging.error(f"Cannot load tagger from file: {tagger_path}")
+            logging.error(f"Cannot load tagger from file: {tagger_path}. Set the MORPHODITA_TAGGER_PATH variable.")
             exit(1)
 
         self.forms = Forms()

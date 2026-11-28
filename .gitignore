@@ -13,5 +13,6 @@ backend/get_stream.py
 backend/x.py
 backend/.env
 backend/logs
+backend/models
 backend/storage
 backend/out/*

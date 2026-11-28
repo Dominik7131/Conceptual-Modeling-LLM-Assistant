@@ -2,7 +2,8 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ENV_FILE_PATH = Path(__file__).parent.parent / ".env"
+BACKEND_DIRECTORY = Path(__file__).parent.parent
+ENV_FILE_PATH = BACKEND_DIRECTORY / ".env"
 
 
 class Settings(BaseSettings):
@@ -12,3 +13,4 @@ class Settings(BaseSettings):
 
     api_port: int = 5000
     llm_backend_url: str = "http://localhost:8080/v1"
+    morphodita_tagger_path: Path = Path("models/english-morphium-wsj-140407/english-morphium-wsj-140407.tagger")
