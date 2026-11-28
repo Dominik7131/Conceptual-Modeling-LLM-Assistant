@@ -19,6 +19,7 @@ dependencies = [
 dev = [
     "pyrefly==1.4.0",
     "pytest==9.0.3",
+    "pytest-asyncio==1.5.0",
     "pytest-cases==3.10.1",
     "ruff==0.15.22",
 ]
@@ -103,7 +104,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["definitions", "text_filtering", "utils"]
+known-first-party = ["api", "definitions", "text_filtering", "utils"]
 
 [tool.ruff.lint.extend-per-file-ignores]
 # The server entry point lives at the backend root, outside any package.
@@ -122,6 +123,7 @@ convention = "google"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+asyncio_mode = "auto"
 
 [tool.pyrefly]
 python-version = "3.13"
