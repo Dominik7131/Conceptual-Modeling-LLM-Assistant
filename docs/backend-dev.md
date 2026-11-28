@@ -23,8 +23,10 @@ The code is divided into these main directories:
 
 ## LLM assistant server
 - we are using:
-    - [Flask](https://flask.palletsprojects.com/en/3.0.x/) version 3.0.1
-    - [Python](https://www.python.org/) version 3.10
+    - [Flask](https://flask.palletsprojects.com/en/stable/) version 3.1
+    - [Python](https://www.python.org/) version 3.13
+    - [uv](https://docs.astral.sh/uv/) to manage the Python version, the virtual environment and the dependencies
+        - `backend/pyproject.toml` lists the dependencies and `backend/uv.lock` pins their versions
 
 - [here is documentation of our API endpoints](api-endpoints.md)
 

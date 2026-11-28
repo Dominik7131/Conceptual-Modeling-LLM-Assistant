@@ -1,5 +1,7 @@
 __pycache__/
 .vscode/
+.venv/
+.ruff_cache/
 
 commands.txt
 llama/
