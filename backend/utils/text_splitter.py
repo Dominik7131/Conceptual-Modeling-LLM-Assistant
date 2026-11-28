@@ -91,8 +91,16 @@ class TextSplitter:
         # Divide the text into: sentences and bullet points
         lines = text.split(sep="\n")
         lines = list(filter(None, lines))  # Remove empty elements
-        sentences = [TextSplitter.split_into_sentences(line) for line in lines]
-        sentences = [x for xs in sentences for x in xs]  # flatten sentences
+
+        sentences = []
+        for line in lines:
+            # Split only the text after the marker, so a marker such as "1." does not become a sentence of its own
+            line = line.strip()
+            marker = text_utility.get_bullet_point_marker(line)
+            line_sentences = TextSplitter.split_into_sentences(line[len(marker) :])
+            if marker and line_sentences:
+                line_sentences[0] = f"{marker}{line_sentences[0]}"
+            sentences.extend(line_sentences)
 
         return sentences
 
@@ -113,11 +121,12 @@ class TextSplitter:
                 enhanced_chunks.append(sentence)
                 continue
 
-            is_bullet_point = text_utility.is_bullet_point(sentence)
+            marker = text_utility.get_bullet_point_marker(sentence)
+            is_bullet_point = bool(marker)
 
             if is_bullet_point_processing:
                 if is_bullet_point:
-                    enhanced_chunks.append(f"{sentence[:2]}{text_before_bullet_points} {sentence[2:]}")
+                    enhanced_chunks.append(f"{marker}{text_before_bullet_points} {sentence[len(marker) :]}")
                 else:
                     is_bullet_point_processing = False
                     enhanced_chunks.append(sentence)
@@ -126,7 +135,7 @@ class TextSplitter:
             if is_bullet_point:
                 # For each bullet point prepend text from row before these bullet points
                 text_before_bullet_points = original_chunks[index - 1]
-                enhanced_chunks.append(f"{sentence[:2]}{text_before_bullet_points} {sentence[2:]}")
+                enhanced_chunks.append(f"{marker}{text_before_bullet_points} {sentence[len(marker) :]}")
                 is_bullet_point_processing = True
                 continue
 

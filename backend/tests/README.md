@@ -30,5 +30,5 @@
 
 ## [is_bullet_point.py](is_bullet_point.py)
 - purpose: test if we correctly detect sentences that start with a bullet point marker, because the text splitter prepends the text before a list to each of its bullet points
-- test data: text with or without a bullet point marker, including an empty string
+- test data: text with or without a bullet point marker, including an empty string and sentences that start like a marker, such as "Mr. Smith ..." or "No. 5 ..."
 - output: whether the text starts with a bullet point marker
