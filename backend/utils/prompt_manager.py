@@ -1,17 +1,15 @@
 import json
 import os
 
-from definitions.prompt_techniques import SELECTED_PROMPT_TECHNIQUES
 from definitions.prompt_symbols import PromptSymbols
+from definitions.prompt_techniques import SELECTED_PROMPT_TECHNIQUES
 from utils.replacer import Replacer
-
 
 PROMPT_DIRECTORY = os.path.join("..", "prompts")
 SYSTEM_PROMPT_DIRECTORY = os.path.join(PROMPT_DIRECTORY, "system")
 
 
 class PromptManager:
-
     def __init__(self):
         pass
 
@@ -25,18 +23,34 @@ class PromptManager:
 
         prompt_file_path = os.path.join(SYSTEM_PROMPT_DIRECTORY, prompt_file_name)
 
-        with open(prompt_file_path, "r", encoding="utf-8") as file:
+        with open(prompt_file_path, encoding="utf-8") as file:
             system_prompt = file.read()
 
         return system_prompt
 
-    def create_prompt(self, user_choice, source_class="", target_class="", relevant_texts="", is_domain_description=True,
-                      items_count_to_suggest=5, conceptual_model=None, field_name="",
-                      attribute_name="", association_name="", description="", original_text="", summary_plain_text_style=""):
+    def create_prompt(
+        self,
+        user_choice,
+        source_class="",
+        target_class="",
+        relevant_texts="",
+        is_domain_description=True,
+        items_count_to_suggest=5,
+        conceptual_model=None,
+        field_name="",
+        attribute_name="",
+        association_name="",
+        description="",
+        original_text="",
+        summary_plain_text_style="",
+    ):
 
         original_prompt = self.get_prompt(
-            user_choice=user_choice, field_name=field_name, is_domain_description=is_domain_description,
-            summary_plain_text_style=summary_plain_text_style)
+            user_choice=user_choice,
+            field_name=field_name,
+            is_domain_description=is_domain_description,
+            summary_plain_text_style=summary_plain_text_style,
+        )
 
         if conceptual_model is None:
             conceptual_model = {}
@@ -83,7 +97,7 @@ class PromptManager:
 
         prompt_file_path = os.path.join(PROMPT_DIRECTORY, user_choice, prompt_file_name)
 
-        with open(prompt_file_path, "r", encoding="utf-8") as file:
+        with open(prompt_file_path, encoding="utf-8") as file:
             prompt = file.read()
 
         return prompt

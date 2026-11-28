@@ -1,5 +1,6 @@
 import json
 import logging
+
 import openai
 
 from definitions.logging import LOGGER_NAME, LOGGING_LEVEL
@@ -14,7 +15,6 @@ MODEL_ID = ""
 
 
 class LLMManager:
-
     def __init__(self):
 
         self.client = openai.OpenAI(base_url=LLM_BACKEND_URL, api_key="sk-no-key-required")
@@ -89,9 +89,11 @@ class LLMManager:
 
         return False
 
-    def generate_stream(self, messages, user_choice, source_class, target_class="", field_name="", conceptual_model=None):
-        """
-        Sends given messages to LLM and returns generator object containing all successfully parsed objects.
+    def generate_stream(
+        self, messages, user_choice, source_class, target_class="", field_name="", conceptual_model=None
+    ):
+        """Sends given messages to LLM and returns generator object containing all successfully parsed objects.
+
         :param messages list: messages to send to the LLM.
         :param user_choice UserChoice: what type of items should LLM generate.
         :param source_class string: name of the source class.
@@ -100,18 +102,17 @@ class LLMManager:
         :param conceptual_model dictionary: user's conceptual model.
         :rtype: Generator[tuple[dict[str, bool]
         """
-
         self._reset(messages, user_choice, source_class, target_class, field_name, conceptual_model)
 
         output = self.client.chat.completions.create(
-            messages=self.messages, model=MODEL_ID, stream=True, temperature=TEMPERATURE)
+            messages=self.messages, model=MODEL_ID, stream=True, temperature=TEMPERATURE
+        )
 
         # E.g.: "classNames": {[{ "name": "customer"}, {...}]}
         # To parse only the inner item {"name": "customer"}, we need to reset parsing when we encounter the "{" symbol
         self.is_disable_json_nesting = self.user_choice != UserChoice.SUMMARY_DESCRIPTIONS.value
 
         for text in output:
-
             if text.choices[0].delta.content is None:
                 continue
 
@@ -119,7 +120,6 @@ class LLMManager:
             self.parsed_message += text
 
             for char in text:
-
                 is_return = self.process_character(char)
 
                 if is_return:
@@ -130,7 +130,6 @@ class LLMManager:
                     parsed_item_iterator = self._parse_item_streamed_output()
 
                     for completed_item, is_item_ok in parsed_item_iterator:
-
                         if is_item_ok:
                             yield completed_item
                         else:
@@ -148,7 +147,6 @@ class LLMManager:
             parsed_item_iterator = self._parse_item_streamed_output()
 
             for completed_item, is_item_ok in parsed_item_iterator:
-
                 if is_item_ok:
                     yield completed_item
                 else:
@@ -175,7 +173,7 @@ class LLMManager:
 
     def _parse_data_type(self, item):
 
-        if not Field.DATA_TYPE.value in item:
+        if Field.DATA_TYPE.value not in item:
             return item
 
         is_unknown_data_type = item[Field.DATA_TYPE.value] not in DEFINED_DATA_TYPES
@@ -187,12 +185,16 @@ class LLMManager:
 
     def _parse_associations1(self, completed_item):
 
-        is_no_source_class = not Field.SOURCE_CLASS.value in completed_item or not completed_item[Field.SOURCE_CLASS.value]
+        is_no_source_class = (
+            Field.SOURCE_CLASS.value not in completed_item or not completed_item[Field.SOURCE_CLASS.value]
+        )
         if is_no_source_class:
             self.logger.info(f"No source class: {completed_item}")
             return completed_item, False
 
-        is_no_target_class = not Field.TARGET_CLASS.value in completed_item or not completed_item[Field.TARGET_CLASS.value]
+        is_no_target_class = (
+            Field.TARGET_CLASS.value not in completed_item or not completed_item[Field.TARGET_CLASS.value]
+        )
         if is_no_target_class:
             self.logger.info(f"No target class: {completed_item}")
             return completed_item, False
@@ -207,14 +209,17 @@ class LLMManager:
         source_class_replaced = self.source_class.replace("s", "z")
         target_class_replaced = self.source_class.replace("s", "z")
 
-        is_source_or_target_included = source_class_replaced == source_class_generated or target_class_replaced == target_class_generated
-        is_none = (source_class_generated == "none") or (
-            target_class_generated == "none")
+        is_source_or_target_included = (
+            source_class_replaced == source_class_generated or target_class_replaced == target_class_generated
+        )
+        is_none = (source_class_generated == "none") or (target_class_generated == "none")
 
         if not is_source_or_target_included or is_none:
-
             if not is_source_or_target_included:
-                self.logger.info(f"{self.source_class} != {source_class_generated} and {self.target_class} != {target_class_generated}")
+                self.logger.info(
+                    f"{self.source_class} != {source_class_generated}"
+                    f" and {self.target_class} != {target_class_generated}"
+                )
 
             self.logger.info(f"Inputed class is not source or target class: {completed_item}")
             return completed_item, False
@@ -239,16 +244,21 @@ class LLMManager:
             target_class = self.target_class.lower().replace("s", "z")
 
             is_match = (source_class == source_class_generated and target_class == target_class_generated) or (
-                target_class == source_class_generated and source_class == target_class_generated)
+                target_class == source_class_generated and source_class == target_class_generated
+            )
             is_none = (source_class_generated == "none") or (target_class_generated == "none")
 
             if not is_match:
                 self.logger.info(
-                    f"Not matched:\n- given classes: {source_class}, {target_class}\n- generated classes: {source_class_generated}, {target_class_generated}\n")
+                    f"Not matched:\n"
+                    f"- given classes: {source_class}, {target_class}\n"
+                    f"- generated classes: {source_class_generated}, {target_class_generated}\n"
+                )
 
             if not is_match or is_none:
-                completed_item[
-                    Field.NAME.value] = f"Deleted: Inputed classes are not contained in source and target classes: {completed_item['name']}"
+                completed_item[Field.NAME.value] = (
+                    f"Deleted: Inputed classes are not contained in source and target classes: {completed_item['name']}"
+                )
                 is_item_ok = False
 
         return completed_item, is_item_ok
@@ -286,7 +296,6 @@ class LLMManager:
         classes = self.conceptual_model[UserChoice.CLASSES.value]
 
         for clss in classes:
-
             is_class_present = completed_item[Field.NAME.value] == clss["title"].lower()
             if is_class_present:
                 self.logger.info(f"Class is already present: {completed_item}")
@@ -302,7 +311,6 @@ class LLMManager:
         attributes = self.conceptual_model[UserChoice.ATTRIBUTES.value]
 
         for attribute in attributes:
-
             is_name_same = completed_item[Field.NAME.value] == attribute["iri"].replace("-", " ")
             is_source_class_same = self.source_class == attribute["domain"].replace("-", " ")
 
@@ -322,7 +330,6 @@ class LLMManager:
         associations = self.conceptual_model[associations_string]
 
         for association in associations:
-
             is_name_same = completed_item[Field.NAME.value] == association[Field.IRI.value].replace("-", " ")
             domain_association = association[Field.DOMAIN.value].replace("-", " ")
             range_association = association[Field.RANGE.value].replace("-", " ")
@@ -349,15 +356,18 @@ class LLMManager:
 
         is_item_ok = True
         completed_item[Field.NAME.value] = ConventionConvertor.convert_string_to_standard_convention(
-            completed_item[Field.NAME.value])
+            completed_item[Field.NAME.value]
+        )
 
         if Field.SOURCE_CLASS.value in completed_item:
             completed_item[Field.SOURCE_CLASS.value] = ConventionConvertor.convert_string_to_standard_convention(
-                completed_item[Field.SOURCE_CLASS.value])
+                completed_item[Field.SOURCE_CLASS.value]
+            )
 
         if Field.TARGET_CLASS.value in completed_item:
             completed_item[Field.TARGET_CLASS.value] = ConventionConvertor.convert_string_to_standard_convention(
-                completed_item[Field.TARGET_CLASS.value])
+                completed_item[Field.TARGET_CLASS.value]
+            )
 
         return completed_item, is_item_ok
 
@@ -374,10 +384,7 @@ class LLMManager:
         self.logger.debug("\n")
 
     def _parse_item_streamed_output(self):
-        """
-        Yields a tuple containing parsed item and True if parsing of this item was successful otherwise False.
-        """
-
+        """Yields a tuple containing parsed item and True if parsing of this item was successful otherwise False."""
         try:
             # Replace invalid JSON characters
             self.item = self.item.replace("\\_", " ")
@@ -407,7 +414,11 @@ class LLMManager:
             yield completed_item, is_item_ok
             return
 
-        if Field.NAME.value not in completed_item or not completed_item[Field.NAME.value] or completed_item[Field.NAME.value] == "none":
+        if (
+            Field.NAME.value not in completed_item
+            or not completed_item[Field.NAME.value]
+            or completed_item[Field.NAME.value] == "none"
+        ):
             self.logger.info(f"No name: {completed_item}")
             is_item_ok = False
             yield completed_item, is_item_ok

@@ -1,20 +1,18 @@
 import re
 
-
 # Source: https://gist.github.com/bgusach/a967e0587d6e01e889fd1d776c5f3729
 
-class Replacer:
 
+class Replacer:
     @staticmethod
     def replace(string, replacements, ignore_case=False):
-        """
-        Given a string and a replacement map, it returns the replaced string.
+        """Given a string and a replacement map, it returns the replaced string.
+
         :param str string: string to execute replacements on
         :param dict replacements: replacement dictionary {value to find: value to replace}
         :param bool ignore_case: whether the match should be case insensitive
         :rtype: str
         """
-
         # Edge case that would produce a weird regex and cause a KeyError
         if not replacements:
             return string
@@ -23,12 +21,14 @@ class Replacer:
         # can be found. For instance with {"HEY": "lol"} we should match and find a replacement for "hey",
         # "HEY", "hEy", etc.
         if ignore_case:
+
             def normalize_old(s):
                 return s.lower()
 
             re_mode = re.IGNORECASE
 
         else:
+
             def normalize_old(s):
                 return s
 

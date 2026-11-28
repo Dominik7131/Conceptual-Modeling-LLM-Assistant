@@ -1,30 +1,29 @@
-import os
-import logging
 import json
+import logging
+import os
 import sys
+
+from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME
+from definitions.utility import CLASSES_BLACK_LIST, Field, TextFilteringVariation, UserChoice
+from utils.llm_manager import LLMManager
+from utils.original_text_finder import OriginalTextFinder
+from utils.prompt_manager import PromptManager
+from utils.text_utility import TextUtility
 
 TEXT_FILTERING_DIRECTORY_NAME = "text-filtering"
 
+# The text filterers live in hyphenated directories, which Python cannot import as packages.
 sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "syntactic"))
 sys.path.append(os.path.join(TEXT_FILTERING_DIRECTORY_NAME, "semantic"))
 
-from semantic_text_filterer import SemanticTextFilterer
-from syntactic_text_filterer import SyntacticTextFilterer
-
-from utils.original_text_finder import OriginalTextFinder
-from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME
-from utils.text_utility import TextUtility
-from definitions.utility import CLASSES_BLACK_LIST, Field, TextFilteringVariation, UserChoice
-from utils.llm_manager import LLMManager
-from utils.prompt_manager import PromptManager
-
+from semantic_text_filterer import SemanticTextFilterer  # noqa: E402
+from syntactic_text_filterer import SyntacticTextFilterer  # noqa: E402
 
 ITEMS_COUNT = 5
 IS_SYSTEM_MSG = True
 
 
 class LLMAssistant:
-
     def __init__(self):
 
         self._setup_logging()
@@ -98,7 +97,8 @@ class LLMAssistant:
         if Field.ORIGINAL_TEXT.value in item:
             original_text = item[Field.ORIGINAL_TEXT.value]
             original_text_indexes, _, _ = OriginalTextFinder.find_in_domain_description(
-                original_text=original_text, user_choice=user_choice, domain_description=domain_description)
+                original_text=original_text, user_choice=user_choice, domain_description=domain_description
+            )
 
         else:
             self.logger.warn(f"Original text not in item: {item}")
@@ -110,7 +110,6 @@ class LLMAssistant:
         suggestion_dictionary = json.loads(json.dumps(item))
 
         if user_choice == UserChoice.CLASSES.value:
-
             if suggestion_dictionary["name"] in self.suggested_classes:
                 self.logger.info(f"Skipping duplicate class: {suggestion_dictionary['name']}")
                 return item, True
@@ -121,28 +120,44 @@ class LLMAssistant:
 
             self.suggested_classes.append(suggestion_dictionary["name"])
 
-            if not Field.ORIGINAL_TEXT.value in suggestion_dictionary:
+            if Field.ORIGINAL_TEXT.value not in suggestion_dictionary:
                 # Find occurencies of the class name in the domain description
                 item[Field.ORIGINAL_TEXT.value] = suggestion_dictionary["name"]
 
-        original_text_indexes = self._get_original_text_indexes(item=item, user_choice=user_choice, domain_description=domain_description)
+        original_text_indexes = self._get_original_text_indexes(
+            item=item, user_choice=user_choice, domain_description=domain_description
+        )
         suggestion_dictionary[Field.ORIGINAL_TEXT_INDEXES.value] = original_text_indexes
 
         json_item = json.dumps(suggestion_dictionary)
         return json_item, False
 
-    def _get_output(self, user_choice, source_class, target_class, is_domain_description, domain_description, relevant_texts, items_count_to_suggest, conceptual_model):
+    def _get_output(
+        self,
+        user_choice,
+        source_class,
+        target_class,
+        is_domain_description,
+        domain_description,
+        relevant_texts,
+        items_count_to_suggest,
+        conceptual_model,
+    ):
 
         max_attempts_count = 2
 
         # Some LLMs sometimes stop too early
-        # When this happens try to generate the output again with a little bit different prompt to force different output
+        # When this happens try to generate the output again with a little bit different prompt
+        # to force different output
         for attempt_number in range(max_attempts_count):
-
             prompt = self.prompt_manager.create_prompt(
-                user_choice=user_choice, source_class=source_class, target_class=target_class,
-                is_domain_description=is_domain_description, items_count_to_suggest=items_count_to_suggest,
-                relevant_texts=relevant_texts)
+                user_choice=user_choice,
+                source_class=source_class,
+                target_class=target_class,
+                is_domain_description=is_domain_description,
+                items_count_to_suggest=items_count_to_suggest,
+                relevant_texts=relevant_texts,
+            )
 
             if attempt_number > 0:
                 self.logger.info(f"Attempt: {attempt_number}")
@@ -155,17 +170,21 @@ class LLMAssistant:
             self._log_sending_prompt_message(messages_prettified)
 
             items_iterator = self.output_generator.generate_stream(
-                messages=new_messages, user_choice=user_choice, source_class=source_class,
-                target_class=target_class, conceptual_model=conceptual_model)
+                messages=new_messages,
+                user_choice=user_choice,
+                source_class=source_class,
+                target_class=target_class,
+                conceptual_model=conceptual_model,
+            )
 
             if user_choice == UserChoice.CLASSES.value:
                 self.suggested_classes = []
 
             for item in items_iterator:
-
                 self.is_some_item_generated = True
                 json_item, is_continue = self.process_item(
-                    item=item, user_choice=user_choice, domain_description=domain_description)
+                    item=item, user_choice=user_choice, domain_description=domain_description
+                )
 
                 if is_continue:
                     continue
@@ -178,7 +197,16 @@ class LLMAssistant:
         self.logger.info("Returning empty generator")
         return self._empty_generator()
 
-    def suggest_items(self, source_class, target_class, user_choice, domain_description, conceptual_model=None, text_filtering_variation=TextFilteringVariation.SYNTACTIC.value, items_count_to_suggest=5):
+    def suggest_items(
+        self,
+        source_class,
+        target_class,
+        user_choice,
+        domain_description,
+        conceptual_model=None,
+        text_filtering_variation=TextFilteringVariation.SYNTACTIC.value,
+        items_count_to_suggest=5,
+    ):
 
         source_class = source_class.strip()
         target_class = target_class.strip()
@@ -193,7 +221,10 @@ class LLMAssistant:
 
         if user_choice != UserChoice.CLASSES.value:
             relevant_texts = self.get_relevant_texts(
-                source_class=source_class, domain_description=domain_description, filtering_variation=text_filtering_variation)
+                source_class=source_class,
+                domain_description=domain_description,
+                filtering_variation=text_filtering_variation,
+            )
         else:
             relevant_texts = domain_description
 
@@ -204,22 +235,53 @@ class LLMAssistant:
 
         self.is_some_item_generated = False
 
-        return self._get_output(user_choice, source_class, target_class, is_domain_description, domain_description, relevant_texts, items_count_to_suggest, conceptual_model)
+        return self._get_output(
+            user_choice,
+            source_class,
+            target_class,
+            is_domain_description,
+            domain_description,
+            relevant_texts,
+            items_count_to_suggest,
+            conceptual_model,
+        )
 
-    def suggest_single_field(self, user_choice, name, description, original_text, source_class, target_class, domain_description, field_name, text_filtering_variation=TextFilteringVariation.SYNTACTIC.value):
+    def suggest_single_field(
+        self,
+        user_choice,
+        name,
+        description,
+        original_text,
+        source_class,
+        target_class,
+        domain_description,
+        field_name,
+        text_filtering_variation=TextFilteringVariation.SYNTACTIC.value,
+    ):
 
         source_class = source_class.strip()
         target_class = target_class.strip()
 
         relevant_texts = self.get_relevant_texts(
-            source_class=source_class, domain_description=domain_description, filtering_variation=text_filtering_variation)
+            source_class=source_class,
+            domain_description=domain_description,
+            filtering_variation=text_filtering_variation,
+        )
 
         is_domain_description = domain_description != ""
 
         prompt = self.prompt_manager.create_prompt(
-            user_choice=user_choice, source_class=source_class, target_class=target_class,
-            attribute_name=name, association_name=name, description=description, original_text=original_text,
-            relevant_texts=relevant_texts, field_name=field_name, is_domain_description=is_domain_description)
+            user_choice=user_choice,
+            source_class=source_class,
+            target_class=target_class,
+            attribute_name=name,
+            association_name=name,
+            description=description,
+            original_text=original_text,
+            relevant_texts=relevant_texts,
+            field_name=field_name,
+            is_domain_description=is_domain_description,
+        )
 
         self.messages = []
         new_messages = self.messages.copy()
@@ -229,15 +291,16 @@ class LLMAssistant:
         self._log_sending_prompt_message(messages_prettified)
 
         items_iterator = self.output_generator.generate_stream(
-            messages=new_messages, user_choice=user_choice, source_class=source_class, field_name=field_name)
+            messages=new_messages, user_choice=user_choice, source_class=source_class, field_name=field_name
+        )
 
         for item in items_iterator:
-
             # Convert `item` of type string into JSON and then into python dictionary
             item_object = json.loads(json.dumps(item))
 
             original_text_indexes = self._get_original_text_indexes(
-                item=item, user_choice=user_choice, domain_description=domain_description)
+                item=item, user_choice=user_choice, domain_description=domain_description
+            )
             item_object[Field.ORIGINAL_TEXT_INDEXES.value] = original_text_indexes
 
             json_item = json.dumps(item_object)
@@ -249,8 +312,12 @@ class LLMAssistant:
 
         is_domain_description = domain_description != ""
         prompt = self.prompt_manager.create_prompt(
-            user_choice=user_choice, conceptual_model=conceptual_model, relevant_texts=domain_description,
-            is_domain_description=is_domain_description, summary_plain_text_style=style)
+            user_choice=user_choice,
+            conceptual_model=conceptual_model,
+            relevant_texts=domain_description,
+            is_domain_description=is_domain_description,
+            summary_plain_text_style=style,
+        )
 
         self.messages = []
         new_messages = self.messages.copy()
@@ -259,10 +326,11 @@ class LLMAssistant:
 
         self._log_sending_prompt_message(messages_prettified)
 
-        items_iterator = self.output_generator.generate_stream(messages=new_messages, user_choice=user_choice, source_class="")
+        items_iterator = self.output_generator.generate_stream(
+            messages=new_messages, user_choice=user_choice, source_class=""
+        )
 
         for item in items_iterator:
-
             json_item = json.dumps(item)
             return json_item
 
@@ -273,8 +341,12 @@ class LLMAssistant:
         user_choice = UserChoice.SUMMARY_DESCRIPTIONS.value
 
         is_domain_description = domain_description != ""
-        prompt = self.prompt_manager.create_prompt(user_choice=user_choice, conceptual_model=conceptual_model,
-                                                   relevant_texts=domain_description, is_domain_description=is_domain_description)
+        prompt = self.prompt_manager.create_prompt(
+            user_choice=user_choice,
+            conceptual_model=conceptual_model,
+            relevant_texts=domain_description,
+            is_domain_description=is_domain_description,
+        )
 
         self.messages = []
         new_messages = self.messages.copy()
@@ -283,10 +355,11 @@ class LLMAssistant:
 
         self._log_sending_prompt_message(messages_prettified)
 
-        items_iterator = self.output_generator.generate_stream(messages=new_messages, user_choice=user_choice, source_class="")
+        items_iterator = self.output_generator.generate_stream(
+            messages=new_messages, user_choice=user_choice, source_class=""
+        )
 
         for item in items_iterator:
-
             json_item = json.dumps(item)
             return json_item
 

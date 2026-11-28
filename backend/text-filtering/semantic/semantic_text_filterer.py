@@ -1,12 +1,12 @@
 import argparse
-from sentence_transformers import SentenceTransformer, util
 import sys
+
+from sentence_transformers import SentenceTransformer, util
 
 sys.path.append(".")
 
-from utils.text_splitter import TextSplitter
 from definitions.utility import PRONOUNS_TO_DETECT
-
+from utils.text_splitter import TextSplitter
 
 # Best settings for "all-MiniLM-L6-v2"
 SCORE_NECESSARY_THRESHOLD = 0.08
@@ -19,7 +19,6 @@ RANGE_FROM_TOP = 0.46
 
 
 class SemanticTextFilterer:
-
     def __init__(self):
 
         self.model = SentenceTransformer("all-MiniLM-L6-v2")
@@ -54,8 +53,7 @@ class SemanticTextFilterer:
         query = f"Info about {clss}"
 
         queries_embeddings = self.model.encode(query, convert_to_tensor=True)
-        chunks_embeddings = self.model.encode(
-            enhanced_chunks, convert_to_tensor=True)
+        chunks_embeddings = self.model.encode(enhanced_chunks, convert_to_tensor=True)
 
         scores = util.cos_sim(queries_embeddings, chunks_embeddings)
         max_score = scores[0].max().item()
@@ -80,10 +78,10 @@ def main():
     default_domain_description = "Students are at school. They are studying. Hello world. Professors teach students."
 
     parser = argparse.ArgumentParser(description="Semantic text filterer")
-    parser.add_argument("-c", "--clss", type=str, default=default_class,
-                        help="Provide class for filtering the given text")
-    parser.add_argument("-t", "--text", type=str,
-                        default=default_domain_description, help="Provide text to filter")
+    parser.add_argument(
+        "-c", "--clss", type=str, default=default_class, help="Provide class for filtering the given text"
+    )
+    parser.add_argument("-t", "--text", type=str, default=default_domain_description, help="Provide text to filter")
 
     args = parser.parse_args()
     clss = args.clss

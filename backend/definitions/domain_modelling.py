@@ -1,10 +1,16 @@
 import os
 
-
 DOMAIN_MODELING_BENCHMARK_DIRECTORY = "domain-modeling-benchmark"
 DOMAIN_MODELING_DIRECTORY_PATH = os.path.join(DOMAIN_MODELING_BENCHMARK_DIRECTORY, "manual evaluation domains")
 
-DOMAIN_MODELS = ["aircraft manufacturing", "conference papers", "farming", "college", "zoological gardens", "registry of road vehicles"]
+DOMAIN_MODELS = [
+    "aircraft manufacturing",
+    "conference papers",
+    "farming",
+    "college",
+    "zoological gardens",
+    "registry of road vehicles",
+]
 
 DOMAIN_DESCRIPTIONS_COUNT = [3, 3, 3, 1, 1, 1]
 

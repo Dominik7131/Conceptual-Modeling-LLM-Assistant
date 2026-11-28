@@ -1,18 +1,17 @@
-import logging
 import json
+import logging
 import os
 
-from ufal.morphodita import Tagger, Forms, TaggedLemmas, TokenRanges
+from ufal.morphodita import Forms, TaggedLemmas, Tagger, TokenRanges
 
-CONFIG_FILE_PATH = os.path.join(
-    "text-filtering", "syntactic", "morphodita-config.json")
+CONFIG_FILE_PATH = os.path.join("text-filtering", "syntactic", "morphodita-config.json")
+
 
 # Code based on the `run_tagger` documentation: https://pypi.org/project/ufal.morphodita/
 class MorphoditaTagger:
-
     def __init__(self):
 
-        with open(CONFIG_FILE_PATH, "r", encoding="utf-8") as file:
+        with open(CONFIG_FILE_PATH, encoding="utf-8") as file:
             config = json.load(file)
 
         tagger_path = config["tagger_path"]
@@ -44,8 +43,7 @@ class MorphoditaTagger:
 
             for i in range(len(self.lemmas)):
                 token = self.tokens[i]
-                token = self._encode_entities(
-                    text[token.start: token.start + token.length])
+                token = self._encode_entities(text[token.start : token.start + token.length])
                 result.append(token.lower())
         return result
 
@@ -71,7 +69,6 @@ class MorphoditaTagger:
         result = []
 
         for token in tokens:
-
             # For example split "non-motorised vehicle" into "non", "motorised", "vehicle"
             if "-" in token:
                 words = token.split("-")
@@ -90,7 +87,10 @@ class MorphoditaTagger:
 def main():
 
     # Simple usage example
-    text = "It contains records of user's road vehicles, the owners and operators of these vehicles, lost, stolen, damaged and destroyed road vehicle registration certificates and registration plates."
+    text = (
+        "It contains records of user's road vehicles, the owners and operators of these vehicles, "
+        "lost, stolen, damaged and destroyed road vehicle registration certificates and registration plates."
+    )
     morphodita_tagger = MorphoditaTagger()
     result = morphodita_tagger.get_lemmas_one_by_one(text)
 
