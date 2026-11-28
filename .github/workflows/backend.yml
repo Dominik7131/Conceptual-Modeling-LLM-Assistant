@@ -28,6 +28,8 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
+          # Each job installs a different set of packages, so each keeps its own cache.
+          cache-suffix: lint
 
       - name: Check that uv.lock matches pyproject.toml
         run: uv lock --check
@@ -54,8 +56,9 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
+          cache-suffix: test
 
-      # Installs the PyTorch build the lock pins for Linux, which is the CUDA build. This is the slow step.
+      # Installs every runtime dependency, including the CUDA build of PyTorch the lock pins for Linux.
       - name: Install the dependencies
         run: uv sync --frozen
 
