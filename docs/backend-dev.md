@@ -2,6 +2,10 @@
 
 ## Project structure
 The code is divided into these main directories:
+- [api](../backend/api/) contains the FastAPI app of the LLM assistant server
+    - [routers](../backend/api/routers/) hold the endpoints, one file per group of endpoints, with their request models
+    - [llm_assistant_service.py](../backend/api/llm_assistant_service.py) runs the LLM assistant on one worker thread, so the endpoints never run two generations at once
+    - [start_api.py](../backend/start_api.py) at the backend root builds the dependencies and starts the server
 - [definitions](../backend/definitions/) contain definitions of constant variables and enums
 - [text_filtering](../backend/text_filtering/) contain semantic and syntactic algorithm for domain description filtering
 - [utils](../backend/utils/) contain scripts used by the LLM assistant server
@@ -23,12 +27,14 @@ The code is divided into these main directories:
 
 ## LLM assistant server
 - we are using:
-    - [Flask](https://flask.palletsprojects.com/en/stable/) version 3.1
+    - [FastAPI](https://fastapi.tiangolo.com/) version 0.165 served by [Uvicorn](https://www.uvicorn.org/)
+        - the request bodies are [Pydantic](https://docs.pydantic.dev/) models, so a body that does not match the schema gets a `422` response with the reason
     - [Python](https://www.python.org/) version 3.13
     - [uv](https://docs.astral.sh/uv/) to manage the Python version, the virtual environment and the dependencies
         - `backend/pyproject.toml` lists the dependencies and `backend/uv.lock` pins their versions
 
 - [here is documentation of our API endpoints](api-endpoints.md)
+    - the running server also serves the interactive documentation at `/docs/swagger`
 
 <br/>
 

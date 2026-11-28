@@ -17,7 +17,7 @@ To use any of the backend scripts:
 
 - run every script through `uv run`, which uses the virtual environment without activating it:
 
-      uv run python server.py
+      uv run python start_api.py
 
 - to add or upgrade a dependency, edit `pyproject.toml` and run `uv lock`, then commit both files
 
@@ -37,9 +37,10 @@ To use any of the backend scripts:
 
 - run python server
 
-      uv run python server.py
+      uv run python start_api.py
     - default port is 5000
     - different port can be passed via `--port` argument
+    - the interactive API documentation is served at `/docs/swagger`, the OpenAPI schema at `/docs/openapi.json`
     - if you are using our frontend, then make sure that it is sending requests to the corresponding port which can be set in the `REACT_APP_BASE_URL` variable, see the [frontend README](../frontend/conceptual-model-editor-assistant/README.md)
     - if you encounter some error, check `logs` directory
 
