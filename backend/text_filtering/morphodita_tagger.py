@@ -9,7 +9,7 @@ CONFIG_FILE_PATH = os.path.join("text_filtering", "morphodita-config.json")
 
 # Code based on the `run_tagger` documentation: https://pypi.org/project/ufal.morphodita/
 class MorphoditaTagger:
-    def __init__(self):
+    def __init__(self) -> None:
 
         with open(CONFIG_FILE_PATH, encoding="utf-8") as file:
             config = json.load(file)
@@ -29,11 +29,11 @@ class MorphoditaTagger:
             logging.error("No tokenizer is defined for the supplied model")
             exit(1)
 
-    def _encode_entities(self, text):
+    def _encode_entities(self, text: str) -> str:
 
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
-    def _split_into_tokens(self, text):
+    def _split_into_tokens(self, text: str) -> list[str]:
 
         self.tokenizer.setText(text)
         result = []
@@ -47,7 +47,7 @@ class MorphoditaTagger:
                 result.append(token.lower())
         return result
 
-    def get_lemmas(self, text):
+    def get_lemmas(self, text: str) -> list[str]:
 
         self.tokenizer.setText(text)
         result = []
@@ -61,7 +61,7 @@ class MorphoditaTagger:
 
         return result
 
-    def get_lemmas_one_by_one(self, text):
+    def get_lemmas_one_by_one(self, text: str) -> list[str]:
 
         # Same as `get_lemmas` method but instead of lemmatizing whole sentences lemmatize word by word
 
@@ -84,7 +84,7 @@ class MorphoditaTagger:
         return flatten_result
 
 
-def main():
+def main() -> None:
 
     # Simple usage example
     text = (

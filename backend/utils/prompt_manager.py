@@ -10,10 +10,10 @@ SYSTEM_PROMPT_DIRECTORY = os.path.join(PROMPT_DIRECTORY, "system")
 
 
 class PromptManager:
-    def __init__(self):
+    def __init__(self) -> None:
         pass
 
-    def create_system_prompt(self, user_choice, is_domain_description):
+    def create_system_prompt(self, user_choice: str, is_domain_description: bool) -> str:
 
         prompt_file_name = f"{user_choice}"
 
@@ -30,20 +30,20 @@ class PromptManager:
 
     def create_prompt(
         self,
-        user_choice,
-        source_class="",
-        target_class="",
-        relevant_texts="",
-        is_domain_description=True,
-        items_count_to_suggest=5,
-        conceptual_model=None,
-        field_name="",
-        attribute_name="",
-        association_name="",
-        description="",
-        original_text="",
-        summary_plain_text_style="",
-    ):
+        user_choice: str,
+        source_class: str = "",
+        target_class: str = "",
+        relevant_texts: str = "",
+        is_domain_description: bool = True,
+        items_count_to_suggest: int = 5,
+        conceptual_model: dict[str, object] | None = None,
+        field_name: str = "",
+        attribute_name: str = "",
+        association_name: str = "",
+        description: str = "",
+        original_text: str = "",
+        summary_plain_text_style: str = "",
+    ) -> str:
 
         original_prompt = self.get_prompt(
             user_choice=user_choice,
@@ -73,7 +73,13 @@ class PromptManager:
 
         return prompt
 
-    def get_prompt(self, user_choice, field_name="", is_domain_description=True, summary_plain_text_style=""):
+    def get_prompt(
+        self,
+        user_choice: str,
+        field_name: str = "",
+        is_domain_description: bool = True,
+        summary_plain_text_style: str = "",
+    ) -> str:
 
         is_generate_domain_elements = field_name == "" and user_choice in SELECTED_PROMPT_TECHNIQUES
         if is_generate_domain_elements and is_domain_description:
@@ -102,7 +108,7 @@ class PromptManager:
 
         return prompt
 
-    def remove_last_n_lines_from_prompt(self, prompt, lines_to_remove):
+    def remove_last_n_lines_from_prompt(self, prompt: str, lines_to_remove: int) -> str:
 
         for i in range(lines_to_remove):
             last_new_line_index = prompt.rfind("\n")

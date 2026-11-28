@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import time
+from typing import Any
 
 from definitions.domain_modelling import DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELING_DIRECTORY_PATH, DOMAIN_MODELS
 from definitions.utility import Field, TextFilteringVariation, UserChoice
@@ -20,7 +21,13 @@ CSV_SEPARATOR = ","
 CSV_HEADER = f"Class name{CSV_SEPARATOR}Generated description{CSV_SEPARATOR}Q1{CSV_SEPARATOR}Q2{CSV_SEPARATOR}Q3"
 
 
-def generate_class_descriptions(llm_assistant, test_cases, text_filtering_variation, user_choice, domain_description):
+def generate_class_descriptions(
+    llm_assistant: LLMAssistant,
+    test_cases: list[dict[str, Any]],
+    text_filtering_variation: str,
+    user_choice: str,
+    domain_description: str,
+) -> list[str]:
 
     result = [CSV_HEADER]
 
@@ -46,8 +53,13 @@ def generate_class_descriptions(llm_assistant, test_cases, text_filtering_variat
 
 
 def generate_actual_output(
-    llm_assistant, domain_description, test_file_path, actual_output_file_path, user_choice, text_filtering_variation
-):
+    llm_assistant: LLMAssistant,
+    domain_description: str,
+    test_file_path: str,
+    actual_output_file_path: str,
+    user_choice: str,
+    text_filtering_variation: str,
+) -> None:
 
     with open(test_file_path, encoding="utf-8") as file:
         test_data = json.load(file)
@@ -67,7 +79,7 @@ def generate_actual_output(
             file.write(f"{result}\n")
 
 
-def main():
+def main() -> None:
 
     parser = argparse.ArgumentParser(description="Suggestions generator")
     parser.add_argument(

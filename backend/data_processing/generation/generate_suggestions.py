@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import time
+from typing import Any, TextIO
 
 from definitions.domain_modelling import DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELING_DIRECTORY_PATH, DOMAIN_MODELS
 from definitions.utility import Field, FieldUI, TextFilteringVariation, UserChoice
@@ -24,7 +25,7 @@ CSV_SEPARATOR = ","
 CSV_HEADER = f"Matches class{CSV_SEPARATOR}Matches attribute{CSV_SEPARATOR}Matches association"
 
 
-def create_classes_expected_output(test_cases):
+def create_classes_expected_output(test_cases: list[dict[str, Any]]) -> list[str]:
 
     result = []
     for test_case in test_cases:
@@ -37,7 +38,7 @@ def create_classes_expected_output(test_cases):
     return result
 
 
-def create_attributes_expected_output(test_cases):
+def create_attributes_expected_output(test_cases: list[dict[str, Any]]) -> list[str]:
 
     result = []
     for test_case in test_cases:
@@ -55,7 +56,7 @@ def create_attributes_expected_output(test_cases):
     return result
 
 
-def create_associations1_expected_output(test_cases):
+def create_associations1_expected_output(test_cases: list[dict[str, Any]]) -> list[str]:
 
     result = []
     for test_case in test_cases:
@@ -82,7 +83,7 @@ def create_associations1_expected_output(test_cases):
     return result
 
 
-def generate_expected_output(test_file_path, output_file_path, user_choice):
+def generate_expected_output(test_file_path: str, output_file_path: str, user_choice: str) -> None:
 
     with open(test_file_path, encoding="utf-8") as file:
         test_data = json.load(file)
@@ -106,12 +107,12 @@ def generate_expected_output(test_file_path, output_file_path, user_choice):
             file.write(f"{output}\n")
 
 
-def write_outputs_to_file(file, outputs):
+def write_outputs_to_file(file: TextIO, outputs: list[dict[str, Any]]) -> None:
     for index, output in enumerate(outputs):
         write_to_file(file, index, output)
 
 
-def write_to_file(file, index, output):
+def write_to_file(file: TextIO, index: int, output: dict[str, Any]) -> None:
     file.write(f"{index + 1}) {output['name']}\n")
 
     for key in output:
@@ -124,7 +125,13 @@ def write_to_file(file, index, output):
     file.write("\n")
 
 
-def create_classes_actual_output(llm_assistant, test_cases, user_choice, domain_description, is_csv_output):
+def create_classes_actual_output(
+    llm_assistant: LLMAssistant,
+    test_cases: list[dict[str, Any]],
+    user_choice: str,
+    domain_description: str,
+    is_csv_output: bool,
+) -> list[str]:
 
     expected_classes = []
     for test_case in test_cases:
@@ -170,8 +177,13 @@ def create_classes_actual_output(llm_assistant, test_cases, user_choice, domain_
 
 
 def create_attributes_actual_output(
-    llm_assistant, test_cases, user_choice, domain_description, text_filtering_variation, is_csv_output
-):
+    llm_assistant: LLMAssistant,
+    test_cases: list[dict[str, Any]],
+    user_choice: str,
+    domain_description: str,
+    text_filtering_variation: str,
+    is_csv_output: bool,
+) -> list[str]:
 
     result = []
 
@@ -217,8 +229,13 @@ def create_attributes_actual_output(
 
 
 def create_associations1_actual_output(
-    llm_assistant, test_cases, user_choice, domain_description, text_filtering_variation, is_csv_output
-):
+    llm_assistant: LLMAssistant,
+    test_cases: list[dict[str, Any]],
+    user_choice: str,
+    domain_description: str,
+    text_filtering_variation: str,
+    is_csv_output: bool,
+) -> list[str]:
 
     result = []
 
@@ -279,14 +296,14 @@ def create_associations1_actual_output(
 
 
 def generate_actual_output(
-    llm_assistant,
-    domain_description,
-    test_file_path,
-    actual_output_file_path,
-    user_choice,
-    text_filtering_variation,
-    is_csv_output,
-):
+    llm_assistant: LLMAssistant,
+    domain_description: str,
+    test_file_path: str,
+    actual_output_file_path: str,
+    user_choice: str,
+    text_filtering_variation: str,
+    is_csv_output: bool,
+) -> None:
 
     with open(test_file_path, encoding="utf-8") as file:
         test_data = json.load(file)
@@ -316,7 +333,7 @@ def generate_actual_output(
             file.write(f"{result}\n")
 
 
-def main():
+def main() -> None:
 
     parser = argparse.ArgumentParser(description="Suggestions generator")
     parser.add_argument(
@@ -364,7 +381,7 @@ def main():
             if not os.path.isfile(test_file_path):
                 raise ValueError(f"Test file not found: {test_file_path}")
 
-            if is_generate_expected_output:
+            if llm_assistant is None:
                 if not os.path.exists(OUTPUT_EXPECTED_DIRECTORY):
                     os.makedirs(OUTPUT_EXPECTED_DIRECTORY)
 

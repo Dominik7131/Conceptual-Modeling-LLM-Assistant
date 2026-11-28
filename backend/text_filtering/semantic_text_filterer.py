@@ -16,12 +16,12 @@ RANGE_FROM_TOP = 0.46
 
 
 class SemanticTextFilterer:
-    def __init__(self):
+    def __init__(self) -> None:
 
         self.model = SentenceTransformer("all-MiniLM-L6-v2")
         # self.model = SentenceTransformer("all-mpnet-base-v2") # Symmetric language model
 
-    def _enhance_chunks(self, chunks):
+    def _enhance_chunks(self, chunks: list[str]) -> list[str]:
 
         enhanced_chunks = []
 
@@ -42,7 +42,7 @@ class SemanticTextFilterer:
 
         return enhanced_chunks
 
-    def get(self, clss, domain_description):
+    def get(self, clss: str, domain_description: str) -> list[str]:
 
         chunks = split_into_sentences(domain_description)
         enhanced_chunks = self._enhance_chunks(chunks)
@@ -68,7 +68,7 @@ class SemanticTextFilterer:
         return result
 
 
-def main():
+def main() -> None:
 
     # Simple usage example
     default_class = "student"

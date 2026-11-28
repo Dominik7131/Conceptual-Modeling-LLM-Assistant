@@ -1,7 +1,7 @@
 import string
 
 
-def is_camel_case(text):
+def is_camel_case(text: str) -> bool:
 
     if not text:
         return False
@@ -12,7 +12,7 @@ def is_camel_case(text):
     return not text.isspace()
 
 
-def from_snake_case_to_standard_convention(text):
+def from_snake_case_to_standard_convention(text: str) -> str:
 
     result = ""
     name_parts = text.split("_")
@@ -24,7 +24,7 @@ def from_snake_case_to_standard_convention(text):
     return result
 
 
-def from_camel_case_to_standard_convention(text):
+def from_camel_case_to_standard_convention(text: str) -> str:
 
     result = ""
 

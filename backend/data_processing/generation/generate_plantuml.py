@@ -9,7 +9,7 @@ DIRECTORY_PATH = os.path.join("out", "actual")
 SEPARATOR = ","
 
 
-def process_classes(path):
+def process_classes(path: str) -> list[str]:
 
     classes = []
 
@@ -25,7 +25,7 @@ def process_classes(path):
     return classes
 
 
-def process_attributes(path):
+def process_attributes(path: str) -> list[tuple[str, str]]:
 
     attributes = []
 
@@ -42,7 +42,7 @@ def process_attributes(path):
     return attributes
 
 
-def process_associations(path):
+def process_associations(path: str) -> list[tuple[str, str, str]]:
 
     associations = []
 
@@ -60,7 +60,7 @@ def process_associations(path):
     return associations
 
 
-def generate_plantuml(filtering_variation):
+def generate_plantuml(filtering_variation: str) -> None:
 
     for index, model_name in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):
@@ -119,7 +119,7 @@ def generate_plantuml(filtering_variation):
                     file.write(result)
 
 
-def main():
+def main() -> None:
 
     # The filtering variation is used to find the generated suggestion file names
     parser = argparse.ArgumentParser(description="Suggestions generator")

@@ -82,6 +82,8 @@ select = [
     "PLC0415",
     # Use a conversion flag (!s, !r, !a) instead of str(), repr() or ascii() inside an f-string.
     "RUF010",
+    # Require type annotations on function parameters and return values.
+    "ANN",
 ]
 ignore = [
     # Allow function calls in default arguments.
