@@ -36,3 +36,27 @@ jobs:
 
       - name: Check formatting
         run: npm run format:check
+
+  test:
+    name: Type check and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: frontend
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/conceptual-model-editor-assistant/package-lock.json
+
+      - name: Install the dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      # GitHub Actions sets CI=true, so Jest runs every test once and skips the watch mode.
+      - name: Test
+        run: npm test
