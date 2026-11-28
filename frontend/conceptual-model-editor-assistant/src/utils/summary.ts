@@ -6,26 +6,33 @@ import { SAVE_SUGGESTED_SUMMARY_URL } from "../definitions/urls"
 import { postJson } from "./postJson"
 import { FORCE_NO_DOMAIN_DESCRIPTION, SummaryConceptualModel } from "../definitions/summary"
 
-
 export const SUMMARY_PLAIN_TEXT_NAME = "Summary: plain text"
 export const SUMMARY_DESCRIPTIONS_NAME = "Summary: descriptions"
 
+export const handleSaveSuggestionSummary = (
+  userChoice: UserChoiceSummary,
+  isPositiveReaction: boolean,
+  domainDescriptionSnapshot: DomainDescriptionSnapshot,
+  conceptualModelSnapshot: ConceptualModelSnapshot,
+  summaryStyleSnapshot: SummaryStyleSnapshot,
+  summary: string | SummaryConceptualModel,
+) => {
+  let currentDomainDescription = getSnapshotDomainDescription(userChoice, domainDescriptionSnapshot)
+  const currentConceptualModel = getSnapshotConceptualModel(userChoice, conceptualModelSnapshot)
+  const currentStyle = getSnapshotSummaryStyle(userChoice, summaryStyleSnapshot)
 
-export const handleSaveSuggestionSummary = (userChoice: UserChoiceSummary, isPositiveReaction: boolean, domainDescriptionSnapshot: DomainDescriptionSnapshot, conceptualModelSnapshot: ConceptualModelSnapshot, summaryStyleSnapshot: SummaryStyleSnapshot, summary: string | SummaryConceptualModel) =>
-{
-    let currentDomainDescription = getSnapshotDomainDescription(userChoice, domainDescriptionSnapshot)        
-    const currentConceptualModel = getSnapshotConceptualModel(userChoice, conceptualModelSnapshot)
-    const currentStyle = getSnapshotSummaryStyle(userChoice, summaryStyleSnapshot)
+  if (FORCE_NO_DOMAIN_DESCRIPTION) {
+    currentDomainDescription = ""
+  }
 
-    if (FORCE_NO_DOMAIN_DESCRIPTION)
-    {
-        currentDomainDescription = ""
-    }
+  const suggestionData: SummaryUserEvaluationBody = {
+    domainDescription: currentDomainDescription,
+    isPositive: isPositiveReaction,
+    summary: summary,
+    summaryType: userChoice,
+    style: currentStyle,
+    conceptualModel: currentConceptualModel,
+  }
 
-    const suggestionData: SummaryUserEvaluationBody = {
-        domainDescription: currentDomainDescription, isPositive: isPositiveReaction, summary: summary,
-        summaryType: userChoice, style: currentStyle, conceptualModel: currentConceptualModel
-    }
-
-    postJson(SAVE_SUGGESTED_SUMMARY_URL, suggestionData)
+  postJson(SAVE_SUGGESTED_SUMMARY_URL, suggestionData)
 }

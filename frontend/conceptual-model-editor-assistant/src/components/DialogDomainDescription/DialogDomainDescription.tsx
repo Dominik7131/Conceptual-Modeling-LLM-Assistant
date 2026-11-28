@@ -11,70 +11,51 @@ import { isLoadingHighlightOriginalTextState } from "../../atoms/loadings"
 import { isShowHighlightDialogState } from "../../atoms/dialogs"
 import { ORIGINAL_TEXT_ID } from "../../definitions/utility"
 
-
-const HighlightDialog: React.FC = () =>
-{
+const HighlightDialog: React.FC = () => {
   const isLoading = useRecoilValue(isLoadingHighlightOriginalTextState)
   const [isOpened, setIsOpened] = useRecoilState(isShowHighlightDialogState)
 
-
-  const onClose = () =>
-  {
+  const onClose = () => {
     setIsOpened(false)
   }
 
-
-  useEffect(() =>
-  {
-    if (!isOpened)
-    {
+  useEffect(() => {
+    if (!isOpened) {
       return
     }
 
     // Scroll down to the first highlighted original text in the dialog
-    const delay = async () =>
-    {
-      await new Promise(resolve => setTimeout(resolve, 200))
+    const delay = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 200))
 
       let highlightedText = document.getElementById(`${ORIGINAL_TEXT_ID}-1`)
 
-      if (highlightedText)
-      {
-        highlightedText.scrollIntoView({ behavior: "smooth", block: "center"})
+      if (highlightedText) {
+        highlightedText.scrollIntoView({ behavior: "smooth", block: "center" })
       }
     }
 
     delay()
   }, [isOpened, isLoading])
 
-
   return (
-      <Dialog
-        open={ isOpened }
-        fullWidth={ true }
-        maxWidth={ "xl" }
-        scroll={ "paper" }
-        onClose={ onClose }
-      >
+    <Dialog open={isOpened} fullWidth={true} maxWidth={"xl"} scroll={"paper"} onClose={onClose}>
+      <Title />
 
-        <Title/>
+      {!isLoading && (
+        <DialogContent dividers={true}>
+          <DialogContentText>
+            <HighlightedOriginalText />
+          </DialogContentText>
+        </DialogContent>
+      )}
 
-        {
-          !isLoading &&
-
-          <DialogContent dividers={true}>
-            <DialogContentText>
-              <HighlightedOriginalText/>
-            </DialogContentText>
-          </DialogContent>
-        }
-
-        <DialogActions>
-          <Button variant="contained" sx={{textTransform: "none"}} onClick={ onClose }>
-            Close
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <DialogActions>
+        <Button variant="contained" sx={{ textTransform: "none" }} onClick={onClose}>
+          Close
+        </Button>
+      </DialogActions>
+    </Dialog>
   )
 }
 

@@ -9,40 +9,32 @@ import { RecoilRoot } from "recoil"
 import DialogEditItem from "./components/DialogEditItem/DialogEditItem"
 import { Box, Stack } from "@mui/material"
 
-
-function App(): JSX.Element
-{
+function App(): JSX.Element {
   return (
     <RecoilRoot>
+      <Stack direction="row" sx={{ width: "100hh", height: "100vh" }}>
+        <Box sx={{ flex: 4 }}>
+          <Stack sx={{ width: "100%", height: "100%" }}>
+            <Topbar />
 
-      <Stack direction="row" sx={{ width: "100hh", height: "100vh"}}>
+            <ReactFlowProvider>
+              <ConceptualModel />
+            </ReactFlowProvider>
+          </Stack>
+        </Box>
 
-      <Box sx={{ flex: 4 }}>
-        <Stack sx={{ width: "100%", height: "100%" }}>
-
-          <Topbar/>
-          
-          <ReactFlowProvider>
-            <ConceptualModel/>
-          </ReactFlowProvider>
-
-        </Stack>
-      </Box>
-
-        <SideBar/>
+        <SideBar />
       </Stack>
 
-      <HighlightDialog/>
+      <HighlightDialog />
 
-      <DialogEditItem/>
+      <DialogEditItem />
 
-      <DialogCreateEdge/>
+      <DialogCreateEdge />
 
-      <DialogEnterIRI/>
-
+      <DialogEnterIRI />
     </RecoilRoot>
   )
 }
-
 
 export default App

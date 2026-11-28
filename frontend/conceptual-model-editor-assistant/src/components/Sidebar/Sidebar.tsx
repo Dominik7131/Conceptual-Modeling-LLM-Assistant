@@ -8,48 +8,52 @@ import { isSidebarCollapsedState, sidebarTabValueState, sidebarTitlesState } fro
 import { suggestedClassesState, suggestedAttributesState, suggestedAssociationsState } from "../../atoms/suggestions"
 import { CustomTabPanel } from "../CustomElements/CustomTabPanel"
 
+const Sidebar: React.FC = () => {
+  const isCollapsed = useRecoilValue(isSidebarCollapsedState)
 
-const Sidebar: React.FC = () =>
-{
-    const isCollapsed = useRecoilValue(isSidebarCollapsedState)
+  const classes = useRecoilValue(suggestedClassesState)
+  const attributes = useRecoilValue(suggestedAttributesState)
+  const associations = useRecoilValue(suggestedAssociationsState)
 
-    const classes = useRecoilValue(suggestedClassesState)
-    const attributes = useRecoilValue(suggestedAttributesState)
-    const associations = useRecoilValue(suggestedAssociationsState)
+  const tabValue = useRecoilValue(sidebarTabValueState)
 
-    const tabValue = useRecoilValue(sidebarTabValueState)
+  const sidebarTitles = useRecoilValue(sidebarTitlesState)
 
-    const sidebarTitles = useRecoilValue(sidebarTitlesState)
+  if (isCollapsed) {
+    return <></>
+  }
 
-    if (isCollapsed)
-    {
-        return <></>
-    }
+  return (
+    <Box
+      sx={{
+        flex: 1,
+        display: "flex",
+        overflowY: "auto",
+        flexDirection: "row",
+        "& .MuiTabPanel-root": { paddingX: "0px", marginX: "2px" },
+      }}
+    >
+      <Divider orientation="vertical" />
 
-    return (
-        <Box sx={{ flex: 1, display: "flex", overflowY: "auto", flexDirection: "row", "& .MuiTabPanel-root": { paddingX: "0px", marginX: "2px" } }}>
+      <Box sx={{ flex: 1, width: "50%", overflowY: "auto" }}>
+        <TabContext value={tabValue}>
+          <Tabs />
 
-            <Divider orientation="vertical" />
-            
-            <Box sx={{ flex: 1, width: "50%", overflowY: "auto" }}>
-                <TabContext value={tabValue}>
-                    <Tabs/>
+          <CustomTabPanel value="0">
+            <Suggestions items={classes} title={sidebarTitles.classes} itemType={ItemType.CLASS} />
+          </CustomTabPanel>
 
-                    <CustomTabPanel value="0">
-                        <Suggestions items={classes} title={sidebarTitles.classes} itemType={ItemType.CLASS}/>
-                    </CustomTabPanel>
+          <CustomTabPanel value="1">
+            <Suggestions items={attributes} title={sidebarTitles.attributes} itemType={ItemType.ATTRIBUTE} />
+          </CustomTabPanel>
 
-                    <CustomTabPanel value="1">
-                        <Suggestions items={attributes} title={sidebarTitles.attributes} itemType={ItemType.ATTRIBUTE}/>
-                    </CustomTabPanel>
-
-                    <CustomTabPanel value="2">
-                        <Suggestions items={associations} title={sidebarTitles.associations} itemType={ItemType.ASSOCIATION}/>
-                    </CustomTabPanel>
-                </TabContext>
-            </Box>
-        </Box>
-    )
+          <CustomTabPanel value="2">
+            <Suggestions items={associations} title={sidebarTitles.associations} itemType={ItemType.ASSOCIATION} />
+          </CustomTabPanel>
+        </TabContext>
+      </Box>
+    </Box>
+  )
 }
 
 export default Sidebar

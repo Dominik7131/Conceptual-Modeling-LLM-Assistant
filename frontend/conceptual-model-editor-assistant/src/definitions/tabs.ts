@@ -1,5 +1,4 @@
-export const enum TopbarTab
-{
+export const enum TopbarTab {
   MAIN = "0",
   SUMMARY_PLAIN_TEXT = "1",
   SUMMARY_DESCRIPTION = "2",
@@ -8,8 +7,7 @@ export const enum TopbarTab
   INFO = "5",
 }
 
-export const enum SidebarTab
-{
+export const enum SidebarTab {
   CLASSES = "0",
   ATTRIBUTES = "1",
   ASSOCIATIONS = "2",

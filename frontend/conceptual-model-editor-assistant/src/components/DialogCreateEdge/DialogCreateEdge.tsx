@@ -9,14 +9,11 @@ import { selectedSuggestedItemState } from "../../atoms/suggestions"
 import { Association } from "../../definitions/conceptualModel"
 import { Field } from "../../definitions/utility"
 
-
-const DialogCreateEdge: React.FC = (): JSX.Element =>
-{
+const DialogCreateEdge: React.FC = (): JSX.Element => {
   const [isOpened, setIsOpened] = useRecoilState(isShowCreateEdgeDialogState)
   const association = useRecoilValue(selectedSuggestedItemState) as Association
 
-  if (!association[Field.SOURCE_CLASS] || !association[Field.TARGET_CLASS])
-  {
+  if (!association[Field.SOURCE_CLASS] || !association[Field.TARGET_CLASS]) {
     return <></>
   }
 
@@ -25,27 +22,16 @@ const DialogCreateEdge: React.FC = (): JSX.Element =>
 
   const titleText = `Select how to create association with source as "${sourceClassName}" and target as "${targetClassName}"`
 
-
-  const handleClose = (): void =>
-  {
+  const handleClose = (): void => {
     setIsOpened(false)
   }
 
-
   return (
-    <Dialog
-      open={isOpened}
-      fullWidth={true}
-      maxWidth={"md"}
-      scroll={"paper"}
-      onClose={handleClose}
-    >
-      <DialogTitle sx={{ textAlign: "center" }}>
-        { titleText }
-      </DialogTitle>
+    <Dialog open={isOpened} fullWidth={true} maxWidth={"md"} scroll={"paper"} onClose={handleClose}>
+      <DialogTitle sx={{ textAlign: "center" }}>{titleText}</DialogTitle>
 
       <DialogContent dividers={true}>
-        <ControlButtons association={association} sourceClassName={sourceClassName} targetClassName={targetClassName}/>
+        <ControlButtons association={association} sourceClassName={sourceClassName} targetClassName={targetClassName} />
       </DialogContent>
     </Dialog>
   )

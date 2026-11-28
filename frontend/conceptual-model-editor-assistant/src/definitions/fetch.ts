@@ -6,9 +6,7 @@ import { SummaryConceptualModel, SummaryStyle } from "./summary"
 import { TextFilteringVariation } from "./textFilteringVariation"
 import { UserChoiceItem, UserChoiceSummary } from "./utility"
 
-
-export interface ItemSuggestionBody
-{
+export interface ItemSuggestionBody {
   userChoice: UserChoiceItem
   domainDescription: string
   textFilteringVariation: TextFilteringVariation
@@ -17,9 +15,7 @@ export interface ItemSuggestionBody
   conceptualModel: ConceptualModelJson
 }
 
-
-export interface SingleFieldSuggestionBody
-{
+export interface SingleFieldSuggestionBody {
   name: string
   description: string
   originalText: string
@@ -31,24 +27,18 @@ export interface SingleFieldSuggestionBody
   targetClass: string
 }
 
-
-export interface SummarySuggestionBody
-{
+export interface SummarySuggestionBody {
   summaryType: UserChoiceSummary
   domainDescription: string
   conceptualModel: SummaryConceptualModel
   style: SummaryStyle
 }
 
-
-export interface OriginalTextIndexesItemBody
-{
+export interface OriginalTextIndexesItemBody {
   originalTextIndexesObject: OriginalTextIndexesItem[]
 }
 
-
-export interface SuggestedItemUserEvaluationBody
-{
+export interface SuggestedItemUserEvaluationBody {
   item: Item
   userChoice: UserChoiceItem
   domainDescription: string
@@ -56,9 +46,7 @@ export interface SuggestedItemUserEvaluationBody
   isPositive: boolean
 }
 
-
-export interface SingleFieldUserEvaluationBody
-{
+export interface SingleFieldUserEvaluationBody {
   fieldName: string
   fieldText: string
   userChoice: UserChoiceItem
@@ -69,9 +57,7 @@ export interface SingleFieldUserEvaluationBody
   item: ItemSnapshot
 }
 
-
-export interface SummaryUserEvaluationBody
-{
+export interface SummaryUserEvaluationBody {
   summaryType: UserChoiceSummary
   domainDescription: string
   conceptualModel: SummaryConceptualModel

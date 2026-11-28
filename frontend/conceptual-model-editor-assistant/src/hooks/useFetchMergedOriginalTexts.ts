@@ -4,54 +4,45 @@ import { originalTextIndexesListState, tooltipsState } from "../atoms/originalTe
 import { isLoadingHighlightOriginalTextState } from "../atoms/loadings"
 import { OriginalTextIndexesResponse } from "../definitions/originalTextIndexes"
 
+const useFetchMergedOriginalTexts = () => {
+  const setIsLoading = useSetRecoilState(isLoadingHighlightOriginalTextState)
+  const setOriginalTextIndexesList = useSetRecoilState(originalTextIndexesListState)
+  const setTooltips = useSetRecoilState(tooltipsState)
 
-const useFetchMergedOriginalTexts = () =>
-{
-    const setIsLoading = useSetRecoilState(isLoadingHighlightOriginalTextState)
-    const setOriginalTextIndexesList = useSetRecoilState(originalTextIndexesListState)
-    const setTooltips = useSetRecoilState(tooltipsState)
+  const fetchMergedOriginalTexts = (bodyDataJSON: string) => {
+    setIsLoading(true)
 
-    
-    const fetchMergedOriginalTexts = (bodyDataJSON: string) =>
-    {
-        setIsLoading(true)
-        
-        fetch(MERGE_ORIGINAL_TEXT_URL, { method: "POST", headers: HEADER, body: bodyDataJSON})
-        .then(response => response.json())
-        .then(data =>
-        {
-            onProcessMergedOriginalTexts(data)
-            setIsLoading(false)
-        })
-        .catch(error =>
-        {
-            setIsLoading(false)
-            console.log(error)
-            alert("Error: request failed")
-        })
+    fetch(MERGE_ORIGINAL_TEXT_URL, { method: "POST", headers: HEADER, body: bodyDataJSON })
+      .then((response) => response.json())
+      .then((data) => {
+        onProcessMergedOriginalTexts(data)
+        setIsLoading(false)
+      })
+      .catch((error) => {
+        setIsLoading(false)
+        console.log(error)
+        alert("Error: request failed")
+      })
 
-        return
+    return
+  }
+
+  const onProcessMergedOriginalTexts = (data: OriginalTextIndexesResponse[]): void => {
+    let tooltips: string[] = []
+    let originalTextIndexes: number[] = []
+
+    for (let index = 0; index < data.length; index++) {
+      const element: OriginalTextIndexesResponse = data[index]
+      originalTextIndexes.push(element[0])
+      originalTextIndexes.push(element[1])
+      tooltips.push(element[2])
     }
 
+    setOriginalTextIndexesList(originalTextIndexes)
+    setTooltips(tooltips)
+  }
 
-    const onProcessMergedOriginalTexts = (data: OriginalTextIndexesResponse[]): void =>
-    {
-        let tooltips : string[] = []
-        let originalTextIndexes : number[] = []
-
-        for (let index = 0; index < data.length; index++)
-        {
-            const element: OriginalTextIndexesResponse = data[index]
-            originalTextIndexes.push(element[0])
-            originalTextIndexes.push(element[1])
-            tooltips.push(element[2])
-        }
-
-        setOriginalTextIndexesList(originalTextIndexes)
-        setTooltips(tooltips)
-    }
-
-    return { fetchMergedOriginalTexts }
+  return { fetchMergedOriginalTexts }
 }
 
 export default useFetchMergedOriginalTexts

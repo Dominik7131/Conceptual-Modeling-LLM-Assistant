@@ -1,5 +1,4 @@
-export const enum TextFilteringVariation
-{
+export const enum TextFilteringVariation {
   NONE = "none",
   SYNTACTIC = "syntactic",
   SEMANTIC = "semantic",

@@ -11,39 +11,32 @@ export const TOOLTIP_LEAVE_DELAY_MS = 200
 export const SIDEBAR_BUTTON_SIZE = "small"
 export const SIDEBAR_BUTTON_COLOR = "secondary"
 
-
-export const enum UserChoiceItem
-{
+export const enum UserChoiceItem {
   CLASSES = "classes",
   ATTRIBUTES = "attributes",
   ASSOCIATIONS_ONE_KNOWN_CLASS = "associations1",
   ASSOCIATIONS_TWO_KNOWN_CLASSES = "associations2",
 }
 
-export const enum UserChoiceSummary
-{
+export const enum UserChoiceSummary {
   SUMMARY_PLAIN_TEXT = "summaryPlainText",
   SUMMARY_DESCRIPTIONS = "summaryDescriptions",
 }
 
-export const enum UserChoiceSingleField
-{
-  SINGLE_FIELD = "singleField"
+export const enum UserChoiceSingleField {
+  SINGLE_FIELD = "singleField",
 }
 
 export type UserChoice = UserChoiceItem | UserChoiceSummary | UserChoiceSingleField
 
-
-export const enum ItemType
-{
+export const enum ItemType {
   CLASS = "class",
   ATTRIBUTE = "attribute",
   ASSOCIATION = "association",
   GENERALIZATION = "generalization",
 }
 
-export const enum Field
-{
+export const enum Field {
   IRI = "iri",
   TYPE = "type",
   NAME = "name",
@@ -57,9 +50,7 @@ export const enum Field
   TARGET_CARDINALITY = "targetCardinality",
 }
 
-
-export const enum ItemFieldUIName
-{
+export const enum ItemFieldUIName {
   ID = "ID",
   TYPE = "Type",
   NAME = "Name",

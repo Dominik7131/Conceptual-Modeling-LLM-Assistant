@@ -2,9 +2,7 @@ import { SummaryConceptualModel, SummaryStyle } from "./summary"
 import { TextFilteringVariation } from "./textFilteringVariation"
 import { Field, UserChoiceItem, UserChoiceSingleField, UserChoiceSummary } from "./utility"
 
-
-export interface DomainDescriptionSnapshot
-{
+export interface DomainDescriptionSnapshot {
   [UserChoiceItem.CLASSES]: string
   [UserChoiceItem.ATTRIBUTES]: string
   [UserChoiceItem.ASSOCIATIONS_ONE_KNOWN_CLASS]: string
@@ -14,8 +12,7 @@ export interface DomainDescriptionSnapshot
   [UserChoiceSummary.SUMMARY_DESCRIPTIONS]: string
 }
 
-export interface TextFilteringVariationSnapshot
-{
+export interface TextFilteringVariationSnapshot {
   [UserChoiceItem.CLASSES]: TextFilteringVariation
   [UserChoiceItem.ATTRIBUTES]: TextFilteringVariation
   [UserChoiceItem.ASSOCIATIONS_ONE_KNOWN_CLASS]: TextFilteringVariation
@@ -25,22 +22,17 @@ export interface TextFilteringVariationSnapshot
   [UserChoiceSummary.SUMMARY_DESCRIPTIONS]: TextFilteringVariation
 }
 
-export interface ConceptualModelSnapshot
-{
+export interface ConceptualModelSnapshot {
   [UserChoiceSummary.SUMMARY_PLAIN_TEXT]: SummaryConceptualModel
   [UserChoiceSummary.SUMMARY_DESCRIPTIONS]: SummaryConceptualModel
 }
 
-
-export interface SummaryStyleSnapshot
-{
+export interface SummaryStyleSnapshot {
   [UserChoiceSummary.SUMMARY_PLAIN_TEXT]: SummaryStyle
   [UserChoiceSummary.SUMMARY_DESCRIPTIONS]: SummaryStyle
 }
 
-
-export interface ItemSnapshot
-{
+export interface ItemSnapshot {
   [Field.NAME]: string
   [Field.DESCRIPTION]: string
   [Field.ORIGINAL_TEXT]: string

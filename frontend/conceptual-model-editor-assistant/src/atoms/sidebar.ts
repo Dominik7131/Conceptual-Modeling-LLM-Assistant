@@ -2,32 +2,27 @@ import { atom } from "recoil"
 import { ItemsMessage } from "../definitions/conceptualModel"
 import { SidebarTab } from "../definitions/tabs"
 
-
 export const isSidebarOpenState = atom({
-    key: "isSidebarOpenState",
-    default: true,
+  key: "isSidebarOpenState",
+  default: true,
 })
-
 
 export const sidebarTitlesState = atom<ItemsMessage>({
-    key: "sidebarTitlesState",
-    default: { classes: "", attributes: "", associations: "" },
+  key: "sidebarTitlesState",
+  default: { classes: "", attributes: "", associations: "" },
 })
-
 
 export const sidebarTabValueState = atom<SidebarTab>({
-    key: "sidebarTabValueState",
-    default: SidebarTab.CLASSES,
+  key: "sidebarTabValueState",
+  default: SidebarTab.CLASSES,
 })
-
 
 export const sidebarErrorMsgState = atom({
-    key: "sidebarErrorMsgState",
-    default: "",
+  key: "sidebarErrorMsgState",
+  default: "",
 })
 
-
 export const isSidebarCollapsedState = atom({
-    key: "isSidebarCollapsedState",
-    default: false,
+  key: "isSidebarCollapsedState",
+  default: false,
 })

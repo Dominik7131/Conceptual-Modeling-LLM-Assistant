@@ -1,6 +1,5 @@
 const BASE_URL = process.env.REACT_APP_BASE_URL ?? "https://llm-backend.opendata.cz/"
 
-
 export const HEADER = { "Content-Type": "application/json" }
 
 const SUGGEST_ITEMS_ENDPOINT = "suggest/items"

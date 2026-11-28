@@ -17,142 +17,137 @@ import { sidebarErrorMsgState } from "../../atoms/sidebar"
 import { domainDescriptionSnapshotsState, textFilteringVariationSnapshotsState } from "../../atoms/snapshots"
 import { selectedSuggestedItemState, editedSuggestedItemState, isSuggestedItemState } from "../../atoms/suggestions"
 import { Item } from "../../definitions/conceptualModel"
-import { Field, SIDEBAR_BUTTON_COLOR, SIDEBAR_BUTTON_SIZE, TOOLTIP_ENTER_DELAY_MS, TOOLTIP_LEAVE_DELAY_MS } from "../../definitions/utility"
+import {
+  Field,
+  SIDEBAR_BUTTON_COLOR,
+  SIDEBAR_BUTTON_SIZE,
+  TOOLTIP_ENTER_DELAY_MS,
+  TOOLTIP_LEAVE_DELAY_MS,
+} from "../../definitions/utility"
 import { itemTypeToUserChoice } from "../../utils/utility"
 
-
-interface Props
-{
-    item: Item
-    isDisabled: boolean
+interface Props {
+  item: Item
+  isDisabled: boolean
 }
 
-const ControlButtons: React.FC<Props> = ({ item, isDisabled }): JSX.Element =>
-{
-    const setNodes = useSetRecoilState(nodesState)
-    const setEdges = useSetRecoilState(edgesState)
+const ControlButtons: React.FC<Props> = ({ item, isDisabled }): JSX.Element => {
+  const setNodes = useSetRecoilState(nodesState)
+  const setEdges = useSetRecoilState(edgesState)
 
-    const setErrorMessage = useSetRecoilState(sidebarErrorMsgState)
-    const setSelectedSuggestedItem = useSetRecoilState(selectedSuggestedItemState)
-    const setEditedSuggestedItem = useSetRecoilState(editedSuggestedItemState)
-    const setIsSuggestedItem = useSetRecoilState(isSuggestedItemState)
-    const setIsItemInConceptualModel = useSetRecoilState(isItemInConceptualModelState)
-    const setIsShowEditDialog = useSetRecoilState(isShowEditDialogState)
+  const setErrorMessage = useSetRecoilState(sidebarErrorMsgState)
+  const setSelectedSuggestedItem = useSetRecoilState(selectedSuggestedItemState)
+  const setEditedSuggestedItem = useSetRecoilState(editedSuggestedItemState)
+  const setIsSuggestedItem = useSetRecoilState(isSuggestedItemState)
+  const setIsItemInConceptualModel = useSetRecoilState(isItemInConceptualModelState)
+  const setIsShowEditDialog = useSetRecoilState(isShowEditDialogState)
 
-    const domainDescriptionSnapshot = useRecoilValue(domainDescriptionSnapshotsState)
-    const textFilteringVariationSnapshot = useRecoilValue(textFilteringVariationSnapshotsState)
+  const domainDescriptionSnapshot = useRecoilValue(domainDescriptionSnapshotsState)
+  const textFilteringVariationSnapshot = useRecoilValue(textFilteringVariationSnapshotsState)
 
-    const [isClicked, setIsClicked] = useState(false)
+  const [isClicked, setIsClicked] = useState(false)
 
-    const textTransform = "none"
+  const textTransform = "none"
 
+  const handleAddItem = (): void => {
+    setErrorMessage("")
 
-    const handleAddItem = (): void =>
-    {
-        setErrorMessage("")
-
-        if (item.name === "")
-        {
-            const message = "Name cannot be empty"
-            setErrorMessage(message)
-            return
-        }
-
-        const isOperationSuccessful = onAddItem(item, setNodes, setEdges)
-
-        if (isOperationSuccessful)
-        {
-            return
-        }
-
-        createErrorMessage(item, setErrorMessage)
+    if (item.name === "") {
+      const message = "Name cannot be empty"
+      setErrorMessage(message)
+      return
     }
 
+    const isOperationSuccessful = onAddItem(item, setNodes, setEdges)
 
-    const handleEditSuggestedItem = (): void =>
-    {
-        setSelectedSuggestedItem(item)
-        setEditedSuggestedItem(item)
-        setIsSuggestedItem(true)
-        setIsItemInConceptualModel(false)
-        setIsShowEditDialog(true)
+    if (isOperationSuccessful) {
+      return
     }
 
+    createErrorMessage(item, setErrorMessage)
+  }
 
-    const handleSaveSuggestion = (isPositiveReaction: boolean) =>
-    {
-        const userChoice = itemTypeToUserChoice(item[Field.TYPE])
-        const currentDomainDescription = getSnapshotDomainDescription(userChoice, domainDescriptionSnapshot)
-        const currentTextFilteringVariation = getSnapshotTextFilteringVariation(userChoice, textFilteringVariationSnapshot)
+  const handleEditSuggestedItem = (): void => {
+    setSelectedSuggestedItem(item)
+    setEditedSuggestedItem(item)
+    setIsSuggestedItem(true)
+    setIsItemInConceptualModel(false)
+    setIsShowEditDialog(true)
+  }
 
-        const suggestionData: SuggestedItemUserEvaluationBody = {
-            domainDescription: currentDomainDescription, isPositive: isPositiveReaction, item: item, userChoice: userChoice,
-            textFilteringVariation: currentTextFilteringVariation
-        }
+  const handleSaveSuggestion = (isPositiveReaction: boolean) => {
+    const userChoice = itemTypeToUserChoice(item[Field.TYPE])
+    const currentDomainDescription = getSnapshotDomainDescription(userChoice, domainDescriptionSnapshot)
+    const currentTextFilteringVariation = getSnapshotTextFilteringVariation(userChoice, textFilteringVariationSnapshot)
 
-        postJson(SAVE_SUGGESTED_ITEM_URL, suggestionData)
-
-        setIsClicked(true)
+    const suggestionData: SuggestedItemUserEvaluationBody = {
+      domainDescription: currentDomainDescription,
+      isPositive: isPositiveReaction,
+      item: item,
+      userChoice: userChoice,
+      textFilteringVariation: currentTextFilteringVariation,
     }
 
-    
-    return (
-        <ButtonGroup
-            variant="outlined"
-            color={ SIDEBAR_BUTTON_COLOR }
-            fullWidth
-            size="small"
-            disabled={ isDisabled }
-            sx={{ marginTop: "15px" }}>
+    postJson(SAVE_SUGGESTED_ITEM_URL, suggestionData)
 
-            <Tooltip title="Like" enterDelay={TOOLTIP_ENTER_DELAY_MS} leaveDelay={TOOLTIP_LEAVE_DELAY_MS}>
-                <Button
-                    size={ SIDEBAR_BUTTON_SIZE }
-                    sx={{ textTransform: textTransform }}
-                    disabled={isClicked}
-                    onClick={ () => { handleSaveSuggestion(true) } }
-                    >
-                        <ThumbUpIcon/>
-                </Button>
-            </Tooltip>
+    setIsClicked(true)
+  }
 
-            <Tooltip title="Add" enterDelay={TOOLTIP_ENTER_DELAY_MS} leaveDelay={TOOLTIP_LEAVE_DELAY_MS}>
-                <Button
-                    size={ SIDEBAR_BUTTON_SIZE }
-                    sx={{ textTransform: textTransform }}
-                    onClick={ handleAddItem }
-                    >
-                        <AddIcon/>
-                </Button>
-            </Tooltip>
-            
+  return (
+    <ButtonGroup
+      variant="outlined"
+      color={SIDEBAR_BUTTON_COLOR}
+      fullWidth
+      size="small"
+      disabled={isDisabled}
+      sx={{ marginTop: "15px" }}
+    >
+      <Tooltip title="Like" enterDelay={TOOLTIP_ENTER_DELAY_MS} leaveDelay={TOOLTIP_LEAVE_DELAY_MS}>
+        <Button
+          size={SIDEBAR_BUTTON_SIZE}
+          sx={{ textTransform: textTransform }}
+          disabled={isClicked}
+          onClick={() => {
+            handleSaveSuggestion(true)
+          }}
+        >
+          <ThumbUpIcon />
+        </Button>
+      </Tooltip>
 
-            <Tooltip title="Edit" enterDelay={TOOLTIP_ENTER_DELAY_MS} leaveDelay={TOOLTIP_LEAVE_DELAY_MS}>
-                <Button
-                    size="small"
-                    sx={{ textTransform: textTransform }}
-                    onClick={ handleEditSuggestedItem }
-                    >
-                        <EditIcon/>
-                </Button>
-            </Tooltip>
+      <Tooltip title="Add" enterDelay={TOOLTIP_ENTER_DELAY_MS} leaveDelay={TOOLTIP_LEAVE_DELAY_MS}>
+        <Button size={SIDEBAR_BUTTON_SIZE} sx={{ textTransform: textTransform }} onClick={handleAddItem}>
+          <AddIcon />
+        </Button>
+      </Tooltip>
 
+      <Tooltip title="Edit" enterDelay={TOOLTIP_ENTER_DELAY_MS} leaveDelay={TOOLTIP_LEAVE_DELAY_MS}>
+        <Button size="small" sx={{ textTransform: textTransform }} onClick={handleEditSuggestedItem}>
+          <EditIcon />
+        </Button>
+      </Tooltip>
 
-            <HighlightSingleItemButton item={item} tooltipEnterDelay={TOOLTIP_ENTER_DELAY_MS} tooltipLeaveDelay={TOOLTIP_LEAVE_DELAY_MS} textTransform={textTransform}/>
+      <HighlightSingleItemButton
+        item={item}
+        tooltipEnterDelay={TOOLTIP_ENTER_DELAY_MS}
+        tooltipLeaveDelay={TOOLTIP_LEAVE_DELAY_MS}
+        textTransform={textTransform}
+      />
 
-            <Tooltip title="Dislike" enterDelay={TOOLTIP_ENTER_DELAY_MS} leaveDelay={TOOLTIP_LEAVE_DELAY_MS}>
-                <Button
-                    size={ SIDEBAR_BUTTON_SIZE }
-                    sx={{ textTransform: textTransform }}
-                    disabled={isClicked}
-                    onClick={ () => { handleSaveSuggestion(false) } }
-                    >
-                    <ThumbDownIcon/>
-                </Button>
-            </Tooltip>
-
-        </ButtonGroup>
-    )
+      <Tooltip title="Dislike" enterDelay={TOOLTIP_ENTER_DELAY_MS} leaveDelay={TOOLTIP_LEAVE_DELAY_MS}>
+        <Button
+          size={SIDEBAR_BUTTON_SIZE}
+          sx={{ textTransform: textTransform }}
+          disabled={isClicked}
+          onClick={() => {
+            handleSaveSuggestion(false)
+          }}
+        >
+          <ThumbDownIcon />
+        </Button>
+      </Tooltip>
+    </ButtonGroup>
+  )
 }
 
 export default ControlButtons
