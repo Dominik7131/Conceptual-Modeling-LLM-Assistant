@@ -4,6 +4,7 @@ import os
 from collections.abc import Iterator
 from typing import Any
 
+import openai
 from openai.types.chat import ChatCompletionMessageParam
 
 from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME, LogLevel
@@ -29,7 +30,7 @@ class LLMAssistant:
         self.semantic_text_filterer = SemanticTextFilterer()
 
         self.prompt_manager = PromptManager()
-        self.output_generator = LLMManager(llm_backend_url)
+        self.output_generator = LLMManager(openai.OpenAI(base_url=llm_backend_url, api_key="sk-no-key-required"))
 
         self.messages: list[ChatCompletionMessageParam] = []
         self.suggested_classes: list[str] = []

@@ -1,7 +1,8 @@
+import json
 from dataclasses import dataclass
-from types import SimpleNamespace
 
-import pytest
+import httpx2
+import openai
 from pytest_cases import parametrize_with_cases
 
 from definitions.utility import UserChoice
@@ -149,18 +150,24 @@ class GenerateStreamCases:
         )
 
 
-def _stream(llm_output: str) -> list[SimpleNamespace]:
-    """Split the LLM output into chunks the way the streaming chat completion delivers it."""
+def _create_client(llm_output: str) -> openai.OpenAI:
+    """Create a client whose transport streams the LLM output in chunks, so no request leaves the process."""
     chunk_length = 7
     texts = [llm_output[start : start + chunk_length] for start in range(0, len(llm_output), chunk_length)]
-    return [SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=text))]) for text in texts]
+    chunks = [{"choices": [{"index": 0, "delta": {"content": text}}]} for text in texts]
+    events = [f"data: {json.dumps(chunk)}\n\n" for chunk in chunks]
+    events.append("data: [DONE]\n\n")
+
+    def stream_chat_completion(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(200, headers={"Content-Type": "text/event-stream"}, text="".join(events))
+
+    http_client = httpx2.Client(transport=httpx2.MockTransport(stream_chat_completion))
+    return openai.OpenAI(base_url="http://llm-server-tests/v1", api_key="sk-no-key-required", http_client=http_client)
 
 
 @parametrize_with_cases("case", cases=GenerateStreamCases)
-def test_generate_stream(case: GenerateStreamCase, monkeypatch: pytest.MonkeyPatch) -> None:
-    llm_manager = LLMManager("http://localhost:8080/v1")
-    completions = SimpleNamespace(create=lambda **_: _stream(case.llm_output))
-    monkeypatch.setattr(llm_manager, "client", SimpleNamespace(chat=SimpleNamespace(completions=completions)))
+def test_generate_stream(case: GenerateStreamCase) -> None:
+    llm_manager = LLMManager(_create_client(case.llm_output))
 
     items = llm_manager.generate_stream(
         messages=[], user_choice=case.user_choice, source_class=case.source_class, field_name=case.field_name

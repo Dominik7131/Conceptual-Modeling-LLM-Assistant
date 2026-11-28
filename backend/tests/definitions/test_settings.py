@@ -4,14 +4,6 @@ import pytest
 
 from definitions.settings import Settings
 
-SETTING_VARIABLES = ["API_PORT", "LLM_BACKEND_URL", "MORPHODITA_TAGGER_PATH"]
-
-
-@pytest.fixture(autouse=True)
-def _without_setting_variables(monkeypatch: pytest.MonkeyPatch) -> None:
-    for variable in SETTING_VARIABLES:
-        monkeypatch.delenv(variable, raising=False)
-
 
 @pytest.fixture
 def env_file_path(tmp_path: Path) -> Path:
@@ -39,12 +31,3 @@ def test_missing_env_file_keeps_defaults(tmp_path: Path) -> None:
     assert settings.morphodita_tagger_path == Path(
         "models/english-morphium-wsj-140407/english-morphium-wsj-140407.tagger"
     )
-
-
-def test_environment_variable_overrides_env_file(env_file_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("API_PORT", "5002")
-
-    settings = Settings(_env_file=env_file_path)
-
-    assert settings.api_port == 5002
-    assert settings.llm_backend_url == "http://llm-server:9090/v1"

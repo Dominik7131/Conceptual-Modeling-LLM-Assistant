@@ -30,9 +30,9 @@ ITEM_MODELS: dict[str, type[SuggestedObject]] = {
 
 
 class LLMManager:
-    def __init__(self, llm_backend_url: str) -> None:
+    def __init__(self, client: openai.OpenAI) -> None:
 
-        self.client = openai.OpenAI(base_url=llm_backend_url, api_key="sk-no-key-required")
+        self.client = client
         self.logger = logging.getLogger(LOGGER_NAME)
 
         self.item = ""
