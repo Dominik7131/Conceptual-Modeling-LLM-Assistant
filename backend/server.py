@@ -1,8 +1,6 @@
 import argparse
 import functools
-import json
-import os
-import time
+from pathlib import Path
 
 import timeout_decorator
 from flask import Flask, request
@@ -12,8 +10,9 @@ from definitions.utility import Field, UserChoice
 from utils.llm_assistant import LLMAssistant
 from utils.original_text_merger import merge
 from utils.prompt_manager import PromptManager
+from utils.suggestion_storage import SuggestionStorage
 
-STORAGE_DIRECTORY = "storage"
+STORAGE_DIRECTORY = Path("storage")
 DEFAULT_PORT = 5000
 
 app = Flask(__name__)
@@ -30,6 +29,11 @@ def get_llm_assistant() -> LLMAssistant:
 @functools.cache
 def get_prompt_manager() -> PromptManager:
     return PromptManager()
+
+
+@functools.cache
+def get_suggestion_storage() -> SuggestionStorage:
+    return SuggestionStorage(STORAGE_DIRECTORY)
 
 
 @app.route("/suggest/items", methods=["POST"])
@@ -143,15 +147,6 @@ def merge_original_texts():
     return result
 
 
-def save_item_to_storage(item):
-
-    timestamp = time.strftime("%Y-%m-%d-%H-%M-%S")
-    file_to_write_path = f"{os.path.join(STORAGE_DIRECTORY, timestamp)}.json"
-
-    with open(file_to_write_path, "w", encoding="utf-8") as file:
-        json.dump(item, file)
-
-
 @app.route("/save/suggested_item", methods=["POST"])
 def save_suggested_item():
 
@@ -176,7 +171,7 @@ def save_suggested_item():
         )
         completed_item["filtered_domain_description"] = relevant_texts
 
-    save_item_to_storage(completed_item)
+    get_suggestion_storage().save(completed_item)
 
     return "Done"
 
@@ -216,7 +211,7 @@ def save_suggested_single_field():
     )
     completed_item["filtered_domain_description"] = relevant_texts
 
-    save_item_to_storage(completed_item)
+    get_suggestion_storage().save(completed_item)
 
     return "Done"
 
@@ -246,7 +241,7 @@ def save_suggested_summary():
     )
     completed_item["prompt"] = prompt
 
-    save_item_to_storage(completed_item)
+    get_suggestion_storage().save(completed_item)
 
     return "Done"
 
@@ -261,9 +256,6 @@ def main():
 
     parser = argparse.ArgumentParser(description="Start LLM assistant server")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="Port to run the server on")
-
-    if not os.path.exists(STORAGE_DIRECTORY):
-        os.makedirs(STORAGE_DIRECTORY)
 
     args = parser.parse_args()
     port = args.port
