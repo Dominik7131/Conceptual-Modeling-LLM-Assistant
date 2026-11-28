@@ -7,7 +7,7 @@ from definitions.logging import LOGGER_NAME
 from definitions.utility import UserChoice
 
 
-def split(original_text):
+def split(original_text: str) -> list[str]:
 
     # Split original text if it contains more parts:
     # E.g.: "The insurance contract shall always contain... the limit of the insurance benefit"
@@ -18,7 +18,9 @@ def split(original_text):
     return original_text_parts
 
 
-def find_in_domain_description(original_text, domain_description, user_choice):
+def find_in_domain_description(
+    original_text: str, domain_description: str, user_choice: str
+) -> tuple[list[int], int, int]:
 
     # Convert all text to lowercase as LLM sometimes does not generate case-sensitive original text
     domain_description = domain_description.lower()
@@ -66,7 +68,7 @@ def find_in_domain_description(original_text, domain_description, user_choice):
     return result, original_text_parts_found, original_text_parts_total
 
 
-def sort_original_text_indexes(numbers):
+def sort_original_text_indexes(numbers: list[int]) -> list[int]:
 
     tuples = pair_consecutive_elements(numbers)
 
@@ -79,7 +81,7 @@ def sort_original_text_indexes(numbers):
     return numbers
 
 
-def remove_redundancy(numbers):
+def remove_redundancy(numbers: list[int]) -> list[int]:
 
     # E.g. [(10, 20), (10, 30)] -> [(10, 30)]
     for index, number in enumerate(numbers):
@@ -97,7 +99,7 @@ def remove_redundancy(numbers):
     return numbers
 
 
-def pair_consecutive_elements(numbers):
+def pair_consecutive_elements(numbers: list[int]) -> list[tuple[int, int]]:
 
     # Ensure the list has an even number of elements
     if len(numbers) % 2 != 0:
@@ -107,13 +109,13 @@ def pair_consecutive_elements(numbers):
     return [(numbers[i], numbers[i + 1]) for i in range(0, len(numbers), 2)]
 
 
-def tuples_to_list(tuples):
+def tuples_to_list(tuples: list[tuple[int, int]]) -> list[int]:
 
     # Use list comprehension to flatten the list of tuples into a single list
     return [item for tup in tuples for item in tup]
 
 
-def get_longest_substring(s1, s2):
+def get_longest_substring(s1: str, s2: str) -> str:
 
     seq_match = SequenceMatcher(None, s1, s2)
 
@@ -125,7 +127,7 @@ def get_longest_substring(s1, s2):
     return ""
 
 
-def find_original_text_indexes(original_text_parts, domain_description):
+def find_original_text_indexes(original_text_parts: list[str], domain_description: str) -> tuple[list[int], bool]:
 
     result = []
     for part in original_text_parts:
@@ -155,7 +157,7 @@ def find_original_text_indexes(original_text_parts, domain_description):
     return result, is_everything_found
 
 
-def find_substrings(original_text, domain_description):
+def find_substrings(original_text: str, domain_description: str) -> list[int]:
 
     longest_substring = get_longest_substring(domain_description, original_text)
 
@@ -209,7 +211,7 @@ def find_substrings(original_text, domain_description):
     return result
 
 
-def show_in_domain_description(original_text_indexes, domain_description):
+def show_in_domain_description(original_text_indexes: list[int], domain_description: str) -> None:
 
     start_at_index = 0
 

@@ -81,7 +81,7 @@ def split_into_sentences(text: str) -> list[str]:
     return sentences
 
 
-def get_sentences(text):
+def get_sentences(text: str) -> list[str]:
 
     # Divide the text into: sentences and bullet points
     lines = text.split(sep="\n")
@@ -100,7 +100,7 @@ def get_sentences(text):
     return sentences
 
 
-def split_into_chunks(domain_description):
+def split_into_chunks(domain_description: str) -> tuple[list[str], list[str]]:
 
     original_chunks = get_sentences(domain_description)
     enhanced_chunks = []

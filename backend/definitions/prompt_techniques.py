@@ -11,7 +11,7 @@ class PromptTechniques(StrEnum):
 
 
 # The undefined cases use the baseline variation by default
-SELECTED_PROMPT_TECHNIQUES = {
+SELECTED_PROMPT_TECHNIQUES: dict[str, PromptTechniques] = {
     UserChoice.CLASSES: PromptTechniques.N_SHOT,
     UserChoice.ATTRIBUTES: PromptTechniques.N_SHOT_COT,
     UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS: PromptTechniques.N_SHOT_COT,

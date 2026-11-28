@@ -1,6 +1,7 @@
 import json
 import os
 import re
+from typing import Any
 
 import requests
 
@@ -19,7 +20,7 @@ attributes_count = [0] * DOMAIN_DESCRIPTIONS_TEXTS
 associations_count = [0] * DOMAIN_DESCRIPTIONS_TEXTS
 
 
-def get_text_from_indexes(indexes, text):
+def get_text_from_indexes(indexes: list[int], text: str) -> list[str]:
 
     relevant_texts = []
     index = 0
@@ -36,7 +37,7 @@ def get_text_from_indexes(indexes, text):
     return relevant_texts
 
 
-def load_model(model_file_path):
+def load_model(model_file_path: str) -> dict[str, Any]:
 
     with open(model_file_path, encoding="utf-8") as file:
         model = json.load(file)
@@ -49,7 +50,9 @@ def load_model(model_file_path):
     return model
 
 
-def create_suggestions_two_known_classes(dictionary, model, text):
+def create_suggestions_two_known_classes(
+    dictionary: dict[str, list[int]], model: dict[str, Any], text: str
+) -> tuple[list[dict[Field, str]], list[dict[str, str]]]:
 
     associations = model["relationships"]
     generalizations = model["generalizations"]
@@ -95,7 +98,11 @@ def create_suggestions_two_known_classes(dictionary, model, text):
     return associations2_out_suggestions, generalizations2_out_suggestions
 
 
-def get_relevant_texts(dictionary, text, model, file_path):
+def get_relevant_texts(
+    dictionary: dict[str, list[int]], text: str, model: dict[str, Any], file_path: str
+) -> tuple[
+    list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]
+]:
 
     classes = model["classes"]
     attributes = model["attributes"]
@@ -195,7 +202,7 @@ def get_relevant_texts(dictionary, text, model, file_path):
     )
 
 
-def print_result(tags_indexes, text):
+def print_result(tags_indexes: dict[str, list[int]], text: str) -> None:
 
     for key, value in tags_indexes.items():
         print(f"{key}: {value}")
@@ -207,7 +214,7 @@ def print_result(tags_indexes, text):
     print()
 
 
-def find_end_index(tag, text, text_index):
+def find_end_index(tag: str, text: str, text_index: int) -> int:
 
     end_enclosed_tag = "</" + tag + ">"
     while text_index < len(text):
@@ -220,7 +227,7 @@ def find_end_index(tag, text, text_index):
     raise ValueError(f"End tag not found in the text: {end_enclosed_tag}")
 
 
-def get_tags_indexes(tags, text):
+def get_tags_indexes(tags: list[str], text: str) -> dict[str, list[int]]:
 
     dictionary = {}
     text_index = 0
@@ -248,13 +255,13 @@ def get_tags_indexes(tags, text):
     return dictionary
 
 
-def write_json_to_file(output_file_path, content_to_write):
+def write_json_to_file(output_file_path: str, content_to_write: object) -> None:
 
     with open(output_file_path, "w", encoding="utf-8") as file:
         json.dump(content_to_write, file)
 
 
-def count_conceptual_model_elements(model, index):
+def count_conceptual_model_elements(model: dict[str, Any], index: int) -> None:
 
     classes = model["classes"]
     attributes = model["attributes"]
@@ -265,7 +272,7 @@ def count_conceptual_model_elements(model, index):
     associations_count[index] = len(associations)
 
 
-def print_conceptual_model_total_elements_csv():
+def print_conceptual_model_total_elements_csv() -> None:
 
     header = "text_name,classes_total,attributes_total,associations_total"
     print(header)
@@ -275,7 +282,7 @@ def print_conceptual_model_total_elements_csv():
         print(row)
 
 
-def main():
+def main() -> None:
 
     for index, domain_model in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):

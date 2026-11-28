@@ -1,6 +1,9 @@
 import logging
+from collections.abc import Iterator
+from typing import Any
 
 import openai
+from openai.types.chat import ChatCompletionMessageParam
 from pydantic import ValidationError
 
 from definitions.logging import LOGGER_NAME, LOGGING_LEVEL
@@ -30,7 +33,7 @@ ITEM_MODELS: dict[str, type[SuggestedObject]] = {
 
 
 class LLMManager:
-    def __init__(self):
+    def __init__(self) -> None:
 
         self.client = openai.OpenAI(base_url=LLM_BACKEND_URL, api_key="sk-no-key-required")
         self.logger = logging.getLogger(LOGGER_NAME)
@@ -44,13 +47,21 @@ class LLMManager:
         self.is_disable_json_nesting = True
 
         self.user_choice = ""
-        self.messages = []
+        self.messages: list[ChatCompletionMessageParam] = []
         self.source_class = ""
         self.target_class = ""
         self.field_name = ""
-        self.conceptual_model = {}
+        self.conceptual_model: dict[str, Any] = {}
 
-    def _reset(self, messages, user_choice="", source_class="", target_class="", field_name="", conceptual_model=None):
+    def _reset(
+        self,
+        messages: list[ChatCompletionMessageParam],
+        user_choice: str = "",
+        source_class: str = "",
+        target_class: str = "",
+        field_name: str = "",
+        conceptual_model: dict[str, Any] | None = None,
+    ) -> None:
 
         self.user_choice = user_choice
         self.source_class = source_class.lower()
@@ -69,15 +80,15 @@ class LLMManager:
         self.opened_curly_brackets_count = 0
         self.parsed_message = ""
 
-    def _log_full_message(self):
+    def _log_full_message(self) -> None:
 
         self.logger.info(f"\nFull message: {self.parsed_message}")
 
-    def _log_remove_item(self, completed_item):
+    def _log_remove_item(self, completed_item: dict[str, Any]) -> None:
 
         self.logger.info(f"Removing: {completed_item}")
 
-    def process_character(self, char):
+    def process_character(self, char: str) -> bool:
 
         if char == "{":
             if self.opened_curly_brackets_count == 1 and self.is_disable_json_nesting:
@@ -105,8 +116,14 @@ class LLMManager:
         return False
 
     def generate_stream(
-        self, messages, user_choice, source_class, target_class="", field_name="", conceptual_model=None
-    ):
+        self,
+        messages: list[ChatCompletionMessageParam],
+        user_choice: str,
+        source_class: str,
+        target_class: str = "",
+        field_name: str = "",
+        conceptual_model: dict[str, Any] | None = None,
+    ) -> Iterator[dict[str, Any]]:
         """Sends given messages to LLM and returns generator object containing all successfully parsed objects.
 
         :param messages: messages to send to the LLM.
@@ -169,21 +186,21 @@ class LLMManager:
         self._log_full_message()
         return
 
-    def _parse_classes(self, item):
+    def _parse_classes(self, item: dict[str, Any]) -> tuple[dict[str, Any], bool]:
 
         if self._does_class_already_exist(item):
             return item, False
 
         return item, True
 
-    def _parse_attribute(self, item):
+    def _parse_attribute(self, item: dict[str, Any]) -> tuple[dict[str, Any], bool]:
 
         if self._does_attribute_already_exist(item):
             return item, False
 
         return item, True
 
-    def _parse_associations1(self, completed_item):
+    def _parse_associations1(self, completed_item: dict[str, Any]) -> tuple[dict[str, Any], bool]:
 
         # Replace "s" for "z" to solve differences between British and American English
         # E.g.:
@@ -215,7 +232,7 @@ class LLMManager:
 
         return completed_item, True
 
-    def _parse_associations2(self, completed_item):
+    def _parse_associations2(self, completed_item: dict[str, Any]) -> tuple[dict[str, Any], bool]:
 
         if self._does_association_already_exist(completed_item):
             return completed_item, False
@@ -249,7 +266,7 @@ class LLMManager:
 
         return completed_item, is_item_ok
 
-    def _does_class_already_exist(self, completed_item):
+    def _does_class_already_exist(self, completed_item: dict[str, Any]) -> bool:
 
         if UserChoice.CLASSES not in self.conceptual_model:
             return False
@@ -264,7 +281,7 @@ class LLMManager:
 
         return False
 
-    def _does_attribute_already_exist(self, completed_item):
+    def _does_attribute_already_exist(self, completed_item: dict[str, Any]) -> bool:
 
         if UserChoice.ATTRIBUTES not in self.conceptual_model:
             return False
@@ -282,7 +299,7 @@ class LLMManager:
 
         return False
 
-    def _does_association_already_exist(self, completed_item):
+    def _does_association_already_exist(self, completed_item: dict[str, Any]) -> bool:
 
         associations_string = "relationships"
         if associations_string not in self.conceptual_model:
@@ -310,7 +327,7 @@ class LLMManager:
 
         return False
 
-    def _log_debug_info(self, completed_item):
+    def _log_debug_info(self, completed_item: dict[str, Any]) -> None:
 
         self.logger.debug(f"Completed item: {completed_item['name']}")
 
@@ -322,7 +339,7 @@ class LLMManager:
 
         self.logger.debug("\n")
 
-    def _parse_item_streamed_output(self):
+    def _parse_item_streamed_output(self) -> Iterator[tuple[dict[str, Any], bool]]:
         """Yields a tuple containing parsed item and True if parsing of this item was successful otherwise False."""
         # Replace invalid JSON characters
         self.item = self.item.replace("\\_", " ")
@@ -335,7 +352,7 @@ class LLMManager:
             item_model = ITEM_MODELS.get(self.user_choice, SuggestedItem)
 
         try:
-            completed_item = item_model.model_validate_json(self.item).to_item()
+            completed_item: dict[str, Any] = item_model.model_validate_json(self.item).to_item()
 
         except ValidationError as error:
             self.logger.error(f"Invalid item: {self.item}\n{error}\n")

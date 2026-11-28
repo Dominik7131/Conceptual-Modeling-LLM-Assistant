@@ -1,6 +1,10 @@
 import json
 import logging
 import os
+from collections.abc import Iterator
+from typing import Any
+
+from openai.types.chat import ChatCompletionMessageParam
 
 from definitions.logging import LOG_DIRECTORY, LOG_FILE_PATH, LOGGER_NAME
 from definitions.utility import CLASSES_BLACK_LIST, Field, TextFilteringVariation, UserChoice
@@ -16,7 +20,7 @@ IS_SYSTEM_MSG = True
 
 
 class LLMAssistant:
-    def __init__(self):
+    def __init__(self) -> None:
 
         self._setup_logging()
 
@@ -26,11 +30,11 @@ class LLMAssistant:
         self.prompt_manager = PromptManager()
         self.output_generator = LLMManager()
 
-        self.messages = []
-        self.suggested_classes = []
+        self.messages: list[ChatCompletionMessageParam] = []
+        self.suggested_classes: list[str] = []
         self.is_some_item_generated = False
 
-    def _setup_logging(self):
+    def _setup_logging(self) -> None:
 
         if not os.path.exists(LOG_DIRECTORY):
             os.makedirs(LOG_DIRECTORY)
@@ -38,7 +42,7 @@ class LLMAssistant:
         logging.basicConfig(level=logging.DEBUG, format="%(message)s", filename=LOG_FILE_PATH, filemode="w")
         self.logger = logging.getLogger(LOGGER_NAME)
 
-    def _append_default_messages(self, user_choice, is_domain_description=False):
+    def _append_default_messages(self, user_choice: str, is_domain_description: bool = False) -> None:
 
         if IS_SYSTEM_MSG:
             system_prompt = self.prompt_manager.create_system_prompt(user_choice, is_domain_description)
@@ -47,7 +51,7 @@ class LLMAssistant:
 
         self.messages.append({"role": "system", "content": system_prompt})
 
-    def _get_text_filterer(self, text_filtering_variation):
+    def _get_text_filterer(self, text_filtering_variation: str) -> SyntacticTextFilterer | SemanticTextFilterer:
 
         if text_filtering_variation == TextFilteringVariation.SYNTACTIC:
             return self.syntactic_text_filterer
@@ -57,7 +61,7 @@ class LLMAssistant:
 
         raise ValueError(f"Received unexpected text filtering variation: {text_filtering_variation}")
 
-    def get_relevant_texts(self, source_class, domain_description, filtering_variation):
+    def get_relevant_texts(self, source_class: str, domain_description: str, filtering_variation: str) -> str:
 
         if filtering_variation == TextFilteringVariation.NONE or domain_description == "":
             return domain_description
@@ -73,15 +77,15 @@ class LLMAssistant:
 
         return relevant_texts
 
-    def _log_sending_prompt_message(self, messages):
+    def _log_sending_prompt_message(self, messages: str) -> None:
 
         self.logger.info(f"\nSending this prompt to llm:\n{messages}\n")
 
-    def _empty_generator(self):
+    def _empty_generator(self) -> Iterator[str]:
 
         yield from ()
 
-    def _get_original_text_indexes(self, item, user_choice, domain_description):
+    def _get_original_text_indexes(self, item: dict[str, Any], user_choice: str, domain_description: str) -> list[int]:
 
         original_text_indexes = []
 
@@ -96,7 +100,9 @@ class LLMAssistant:
 
         return original_text_indexes
 
-    def process_item(self, item, user_choice, domain_description):
+    def process_item(
+        self, item: dict[str, Any], user_choice: str, domain_description: str
+    ) -> tuple[dict[str, Any] | str, bool]:
 
         suggestion_dictionary = json.loads(json.dumps(item))
 
@@ -125,15 +131,15 @@ class LLMAssistant:
 
     def _get_output(
         self,
-        user_choice,
-        source_class,
-        target_class,
-        is_domain_description,
-        domain_description,
-        relevant_texts,
-        items_count_to_suggest,
-        conceptual_model,
-    ):
+        user_choice: str,
+        source_class: str,
+        target_class: str,
+        is_domain_description: bool,
+        domain_description: str,
+        relevant_texts: str,
+        items_count_to_suggest: int,
+        conceptual_model: dict[str, object],
+    ) -> Iterator[str]:
 
         max_attempts_count = 2
 
@@ -190,14 +196,14 @@ class LLMAssistant:
 
     def suggest_items(
         self,
-        source_class,
-        target_class,
-        user_choice,
-        domain_description,
-        conceptual_model=None,
-        text_filtering_variation=TextFilteringVariation.SYNTACTIC,
-        items_count_to_suggest=5,
-    ):
+        source_class: str,
+        target_class: str,
+        user_choice: str,
+        domain_description: str,
+        conceptual_model: dict[str, object] | None = None,
+        text_filtering_variation: str = TextFilteringVariation.SYNTACTIC,
+        items_count_to_suggest: int = 5,
+    ) -> Iterator[str]:
 
         source_class = source_class.strip()
         target_class = target_class.strip()
@@ -239,16 +245,16 @@ class LLMAssistant:
 
     def suggest_single_field(
         self,
-        user_choice,
-        name,
-        description,
-        original_text,
-        source_class,
-        target_class,
-        domain_description,
-        field_name,
-        text_filtering_variation=TextFilteringVariation.SYNTACTIC,
-    ):
+        user_choice: str,
+        name: str,
+        description: str,
+        original_text: str,
+        source_class: str,
+        target_class: str,
+        domain_description: str,
+        field_name: str,
+        text_filtering_variation: str = TextFilteringVariation.SYNTACTIC,
+    ) -> str:
 
         source_class = source_class.strip()
         target_class = target_class.strip()
@@ -299,7 +305,9 @@ class LLMAssistant:
 
         return ""
 
-    def suggest_summary_plain_text(self, conceptual_model, domain_description, style):
+    def suggest_summary_plain_text(
+        self, conceptual_model: dict[str, object], domain_description: str, style: str
+    ) -> str:
 
         user_choice = UserChoice.SUMMARY_PLAIN_TEXT
 
@@ -329,7 +337,7 @@ class LLMAssistant:
 
         return ""
 
-    def suggest_summary_descriptions(self, conceptual_model, domain_description):
+    def suggest_summary_descriptions(self, conceptual_model: dict[str, object], domain_description: str) -> str:
 
         user_choice = UserChoice.SUMMARY_DESCRIPTIONS
 

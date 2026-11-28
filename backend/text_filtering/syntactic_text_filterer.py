@@ -5,18 +5,18 @@ from utils.text_splitter import split_into_chunks
 
 
 class SyntacticTextFilterer:
-    def __init__(self):
+    def __init__(self) -> None:
 
         self.tagger = MorphoditaTagger()
 
-        self.chunks = []
-        self.enhanced_chunks = []
+        self.chunks: list[str] = []
+        self.enhanced_chunks: list[str] = []
 
-    def _load_chunks(self, domain_description):
+    def _load_chunks(self, domain_description: str) -> None:
 
         self.enhanced_chunks, self.chunks = split_into_chunks(domain_description)
 
-    def get(self, clss, domain_description):
+    def get(self, clss: str, domain_description: str) -> list[str]:
 
         result = []
 
@@ -38,7 +38,7 @@ class SyntacticTextFilterer:
         return result
 
 
-def main():
+def main() -> None:
 
     # Simple usage example
     default_class = "student"

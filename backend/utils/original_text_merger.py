@@ -1,4 +1,4 @@
-def merge(numbers):
+def merge(numbers: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
 
     numbers = sorted(numbers, key=lambda x: (x[0], x[1]))
     numbers = remove_duplicates(numbers)
@@ -61,7 +61,7 @@ def merge(numbers):
     return numbers
 
 
-def remove_duplicates(data):
+def remove_duplicates(data: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
 
     seen = set()
     unique_elements = []

@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+from typing import TYPE_CHECKING, Any
 
 from definitions.domain_modelling import (
     DOMAIN_DESCRIPTIONS_COUNT,
@@ -11,6 +12,9 @@ from definitions.domain_modelling import (
 from definitions.utility import TextFilteringVariation, UserChoice
 from text_filtering.syntactic_text_filterer import SyntacticTextFilterer
 from utils.text_splitter import split_into_sentences
+
+if TYPE_CHECKING:
+    from text_filtering.semantic_text_filterer import SemanticTextFilterer
 
 CSV_SEPARATOR = ","
 CSV_HEADER = (
@@ -32,15 +36,15 @@ precision_max = [0] * (DOMAIN_TEXTS_COUNT + 1)
 
 
 def compare_texts(
-    expected_relevant_texts,
-    actual_relevant_texts,
-    domain_description_path,
-    user_choice,
-    name,
-    source_class="",
-    target_class="",
-    is_print_failed_tests=False,
-):
+    expected_relevant_texts: list[str],
+    actual_relevant_texts: list[str],
+    domain_description_path: str,
+    user_choice: str,
+    name: str,
+    source_class: str = "",
+    target_class: str = "",
+    is_print_failed_tests: bool = False,
+) -> tuple[int, int]:
 
     total_tests = 0
     successful_tests = 0
@@ -86,7 +90,9 @@ def compare_texts(
     return total_tests, successful_tests
 
 
-def get_actual_relevant_texts(domain_description, source_class, text_finder):
+def get_actual_relevant_texts(
+    domain_description: str, source_class: str, text_finder: SyntacticTextFilterer | SemanticTextFilterer | None
+) -> list[str]:
 
     if text_finder is None:
         return split_into_sentences(domain_description)
@@ -95,14 +101,14 @@ def get_actual_relevant_texts(domain_description, source_class, text_finder):
 
 
 def process_test_casses_attributes(
-    test_case,
-    actual_relevant_texts,
-    all_expected_relevant_texts,
-    domain_description_path,
-    text_index,
-    clss,
-    is_print_failed_tests,
-):
+    test_case: dict[str, Any],
+    actual_relevant_texts: list[str],
+    all_expected_relevant_texts: list[str],
+    domain_description_path: str,
+    text_index: int,
+    clss: str,
+    is_print_failed_tests: bool,
+) -> None:
 
     test_name = UserChoice.ATTRIBUTES
 
@@ -137,14 +143,14 @@ def process_test_casses_attributes(
 
 
 def process_test_casses_associations(
-    test_case,
-    actual_relevant_texts,
-    all_expected_relevant_texts,
-    domain_description_path,
-    text_index,
-    clss,
-    is_print_failed_tests,
-):
+    test_case: dict[str, Any],
+    actual_relevant_texts: list[str],
+    all_expected_relevant_texts: list[str],
+    domain_description_path: str,
+    text_index: int,
+    clss: str,
+    is_print_failed_tests: bool,
+) -> None:
 
     test_name = "associations"
 
@@ -186,7 +192,7 @@ def process_test_casses_associations(
         recall_associations_max[-1] += current_total
 
 
-def calculate_precision(text_index, expected_relevant_texts, actual_relevant_texts):
+def calculate_precision(text_index: int, expected_relevant_texts: list[str], actual_relevant_texts: list[str]) -> None:
 
     for expected_text in expected_relevant_texts:
         for actual_text in actual_relevant_texts:
@@ -200,13 +206,13 @@ def calculate_precision(text_index, expected_relevant_texts, actual_relevant_tex
 
 
 def process_test_cases(
-    test_cases,
-    text_index,
-    text_finder,
-    domain_description,
-    domain_description_path,
-    is_print_failed_tests,
-):
+    test_cases: list[dict[str, Any]],
+    text_index: int,
+    text_finder: SyntacticTextFilterer | SemanticTextFilterer | None,
+    domain_description: str,
+    domain_description_path: str,
+    is_print_failed_tests: bool,
+) -> None:
 
     for test_case in test_cases:
         clss = test_case["class"]
@@ -249,7 +255,7 @@ def process_test_cases(
         calculate_precision(text_index, expected_relevant_texts, actual_relevant_texts)
 
 
-def run_test(filtering_variation, is_print_failed_tests):
+def run_test(filtering_variation: str, is_print_failed_tests: bool) -> None:
 
     if filtering_variation == TextFilteringVariation.SYNTACTIC:
         text_finder = SyntacticTextFilterer()
@@ -300,7 +306,7 @@ def run_test(filtering_variation, is_print_failed_tests):
     print_evaluation()
 
 
-def print_recall(index):
+def print_recall(index: int) -> None:
 
     recall_classes_total = recall_classes[index] / recall_classes_max[index]
     recall_attributes_total = recall_attributes[index] / recall_attributes_max[index]
@@ -312,13 +318,13 @@ def print_recall(index):
     )
 
 
-def print_precision(index):
+def print_precision(index: int) -> None:
 
     precision_total = precision[index] / precision_max[index]
     print(f"{precision_total:0.2f}")
 
 
-def print_evaluation():
+def print_evaluation() -> None:
 
     print(CSV_HEADER)
 
@@ -335,7 +341,7 @@ def print_evaluation():
     print_precision(text_index)
 
 
-def main():
+def main() -> None:
 
     parser = argparse.ArgumentParser(description="Relevant texts tester")
     parser.add_argument(

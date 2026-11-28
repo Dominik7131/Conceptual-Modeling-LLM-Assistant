@@ -40,7 +40,7 @@ class SuggestionsEvaluator:
         with the "book information" generated element.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
 
         self.expected_classes, self.expected_attributes, self.expected_associations = [], [], []
 
@@ -66,7 +66,7 @@ class SuggestionsEvaluator:
         self.init_recall_data_structures()
         self.init_precision_data_structures()
 
-    def init_recall_data_structures(self):
+    def init_recall_data_structures(self) -> None:
 
         # Indexes correspond to texts in domain models and last index corresponds to all texts together
         self.recall_classes_strict = [0] * SCORE_LENGTH
@@ -89,7 +89,7 @@ class SuggestionsEvaluator:
         self.recall_attributes_max = [0] * SCORE_LENGTH
         self.recall_associations_max = [0] * SCORE_LENGTH
 
-    def init_precision_data_structures(self):
+    def init_precision_data_structures(self) -> None:
 
         self.precision_classes_strict = [0] * SCORE_LENGTH
         self.precision_attributes_strict = [0] * SCORE_LENGTH
@@ -111,7 +111,7 @@ class SuggestionsEvaluator:
         self.precision_attributes_max = [0] * SCORE_LENGTH
         self.precision_associations_max = [0] * SCORE_LENGTH
 
-    def get_domain_model_index(self, text_index):
+    def get_domain_model_index(self, text_index: int) -> int | None:
 
         for domain_model_index, count in enumerate(DOMAIN_DESCRIPTIONS_COUNT):
             text_index -= count
@@ -120,14 +120,14 @@ class SuggestionsEvaluator:
                 return domain_model_index
 
     def construct_expected_elements(
-        self, test_data_path_classes, test_data_path_attributes, test_data_path_associations
-    ):
+        self, test_data_path_classes: str, test_data_path_attributes: str, test_data_path_associations: str
+    ) -> None:
 
         self.construct_expected_classes(test_data_path_classes)
         self.construct_expected_attributes(test_data_path_attributes)
         self.construct_expected_associations(test_data_path_associations)
 
-    def construct_expected_classes(self, test_data_path):
+    def construct_expected_classes(self, test_data_path: str) -> None:
 
         with open(test_data_path, encoding="utf-8") as file:
             test_data = json.load(file)
@@ -143,7 +143,7 @@ class SuggestionsEvaluator:
         self.checked_classes_isa = [False] * len(self.expected_classes)
         self.checked_classes_list = [False] * len(self.expected_classes)
 
-    def construct_expected_attributes(self, test_data_path):
+    def construct_expected_attributes(self, test_data_path: str) -> None:
 
         with open(test_data_path, encoding="utf-8") as file:
             test_data = json.load(file)
@@ -164,7 +164,7 @@ class SuggestionsEvaluator:
         self.checked_attributes_isa = [False] * len(self.expected_attributes)
         self.checked_attributes_list = [False] * len(self.expected_attributes)
 
-    def construct_expected_associations(self, test_data_path):
+    def construct_expected_associations(self, test_data_path: str) -> None:
 
         with open(test_data_path, encoding="utf-8") as file:
             test_data = json.load(file)
@@ -185,8 +185,13 @@ class SuggestionsEvaluator:
         self.checked_associations_list = [False] * len(self.expected_associations)
 
     def check_suggestion(  # noqa: PLR0915
-        self, user_choice, matched_user_choice, matched_element, evaluated_path, source_class=""
-    ):
+        self,
+        user_choice: str,
+        matched_user_choice: str,
+        matched_element: str,
+        evaluated_path: str,
+        source_class: str = "",
+    ) -> None:
 
         if matched_element == "" or matched_element == "*":
             return
@@ -336,7 +341,9 @@ class SuggestionsEvaluator:
                     f"file: {evaluated_path}\n"
                 )
 
-    def compute_precision(self, user_choice, text_index, matched_class, matched_attribute, matched_association):
+    def compute_precision(
+        self, user_choice: str, text_index: int, matched_class: str, matched_attribute: str, matched_association: str
+    ) -> None:
 
         if user_choice == UserChoice.CLASSES:
             precision_elements_strict, precision_elements_construct, precision_elements_isa, precision_elements_list = (
@@ -412,7 +419,7 @@ class SuggestionsEvaluator:
             precision_elements_isa[-1] += 1
             precision_elements_isa[text_index] += 1
 
-    def evaluate_classes(self, evaluated_path, text_index):
+    def evaluate_classes(self, evaluated_path: str, text_index: int) -> None:
 
         with open(evaluated_path, newline="", encoding="utf-8") as file:
             reader = csv.reader(file, delimiter=SEPARATOR)
@@ -448,7 +455,7 @@ class SuggestionsEvaluator:
                     evaluated_path,
                 )
 
-    def evaluate_attributes(self, evaluated_path, text_index):
+    def evaluate_attributes(self, evaluated_path: str, text_index: int) -> None:
 
         with open(evaluated_path, newline="", encoding="utf-8") as file:
             reader = csv.reader(file, delimiter=SEPARATOR)
@@ -498,7 +505,7 @@ class SuggestionsEvaluator:
                     source_class=source_class,
                 )
 
-    def evaluate_associations(self, evaluated_path, text_index):
+    def evaluate_associations(self, evaluated_path: str, text_index: int) -> None:
 
         with open(evaluated_path, newline="", encoding="utf-8") as file:
             reader = csv.reader(file, delimiter=SEPARATOR)
@@ -552,7 +559,7 @@ class SuggestionsEvaluator:
                     source_class=inputed_class,
                 )
 
-    def check_file(self, path, user_choice):
+    def check_file(self, path: str, user_choice: str) -> bool:
 
         if IS_SKIP_CLASS_FILES and user_choice == UserChoice.CLASSES:
             return True
@@ -568,13 +575,13 @@ class SuggestionsEvaluator:
             return False
         return True
 
-    def compute_recall_wrapper(self, text_index):
+    def compute_recall_wrapper(self, text_index: int) -> None:
 
         self.compute_recall(UserChoice.CLASSES, text_index)
         self.compute_recall(UserChoice.ATTRIBUTES, text_index)
         self.compute_recall(UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS, text_index)
 
-    def compute_recall(self, user_choice, text_index):
+    def compute_recall(self, user_choice: str, text_index: int) -> None:
 
         if user_choice == UserChoice.CLASSES:
             checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
@@ -647,7 +654,7 @@ class SuggestionsEvaluator:
                 recall_list[-1] += 1
                 recall_list[text_index] += 1
 
-    def print_recall(self, index, is_csv):
+    def print_recall(self, index: int, is_csv: bool) -> None:
 
         if self.recall_classes_max[index] != 0:
             recall_classes_strict_percentage = self.recall_classes_strict[index] / self.recall_classes_max[index]
@@ -777,7 +784,7 @@ class SuggestionsEvaluator:
         print()
         print()
 
-    def print_precision(self, index, is_csv):
+    def print_precision(self, index: int, is_csv: bool) -> None:
 
         if self.precision_classes_max[index] != 0:
             precision_classes_strict_percentage = (
@@ -914,7 +921,7 @@ class SuggestionsEvaluator:
             f" - {precision_associations_list_percentage:0.2f}"
         )
 
-    def print_evaluation(self, is_csv):
+    def print_evaluation(self, is_csv: bool) -> None:
 
         if is_csv:
             header_text_name = "text-name"
@@ -951,7 +958,7 @@ class SuggestionsEvaluator:
         self.print_precision(text_index, is_csv)
 
 
-def main():
+def main() -> None:
 
     parser = argparse.ArgumentParser(description="Suggestions generator")
     parser.add_argument(
