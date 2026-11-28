@@ -21,6 +21,10 @@
 
       npm run format
 
+- run the unit tests once
+
+      CI=true npm test
+
 - build the app for production
 
       npm run build
