@@ -74,7 +74,7 @@ class FindInDomainDescriptionCases:
 @parametrize_with_cases("case", cases=FindInDomainDescriptionCases)
 def test_find_in_domain_description(case: FindInDomainDescriptionCase) -> None:
     original_text_indexes, _, _ = find_in_domain_description(
-        case.original_text, case.domain_description, user_choice=UserChoice.ATTRIBUTES.value
+        case.original_text, case.domain_description, user_choice=UserChoice.ATTRIBUTES
     )
 
     assert original_text_indexes == case.expected_original_text_indexes

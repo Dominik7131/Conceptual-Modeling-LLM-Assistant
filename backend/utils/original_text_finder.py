@@ -47,7 +47,7 @@ def find_in_domain_description(original_text, domain_description, user_choice):
         if is_original_text_found:
             original_text_parts_found += 1
 
-        elif user_choice != UserChoice.CLASSES.value:
+        elif user_choice != UserChoice.CLASSES:
             new_result = find_substrings(original_text_part, domain_description)
             if new_result:
                 is_original_text_found = True
@@ -57,7 +57,7 @@ def find_in_domain_description(original_text, domain_description, user_choice):
 
     # If we get a lot of original text indexes there is probably some bug in our recovery strategy
     # In that case reset the original text indexes
-    is_reset_result = user_choice != UserChoice.CLASSES.value and len(result) > 10
+    is_reset_result = user_choice != UserChoice.CLASSES and len(result) > 10
     if is_reset_result:
         result = []
 

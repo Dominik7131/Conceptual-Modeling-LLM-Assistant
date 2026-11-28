@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class PromptSymbols(Enum):
+class PromptSymbols(StrEnum):
     SOURCE_CLASS = "{source_class}"
     TARGET_CLASS = "{target_class}"
     DOMAIN_DESCRIPTION = "{domain_description}"

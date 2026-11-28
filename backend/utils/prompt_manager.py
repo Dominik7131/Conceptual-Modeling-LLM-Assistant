@@ -55,17 +55,17 @@ class PromptManager:
         if conceptual_model is None:
             conceptual_model = {}
 
-        replacements = {
-            PromptSymbols.SOURCE_CLASS.value: source_class,
-            PromptSymbols.TARGET_CLASS.value: target_class,
-            PromptSymbols.DOMAIN_DESCRIPTION.value: relevant_texts,
-            PromptSymbols.ITEMS_COUNT_TO_SUGGEST.value: str(items_count_to_suggest),
-            PromptSymbols.CONCEPTUAL_MODEL.value: json.dumps(conceptual_model),
-            PromptSymbols.ATTRIBUTE_NAME.value: attribute_name,
-            PromptSymbols.ASSOCIATION_NAME.value: association_name,
-            PromptSymbols.DESCRIPTION.value: description,
-            PromptSymbols.ORIGINAL_TEXT.value: original_text,
-            PromptSymbols.SUMMARY_STYLE.value: summary_plain_text_style,
+        replacements: dict[str, str] = {
+            PromptSymbols.SOURCE_CLASS: source_class,
+            PromptSymbols.TARGET_CLASS: target_class,
+            PromptSymbols.DOMAIN_DESCRIPTION: relevant_texts,
+            PromptSymbols.ITEMS_COUNT_TO_SUGGEST: str(items_count_to_suggest),
+            PromptSymbols.CONCEPTUAL_MODEL: json.dumps(conceptual_model),
+            PromptSymbols.ATTRIBUTE_NAME: attribute_name,
+            PromptSymbols.ASSOCIATION_NAME: association_name,
+            PromptSymbols.DESCRIPTION: description,
+            PromptSymbols.ORIGINAL_TEXT: original_text,
+            PromptSymbols.SUMMARY_STYLE: summary_plain_text_style,
         }
 
         # Substitute all the special symbols in the given prompt

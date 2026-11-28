@@ -109,7 +109,7 @@ class LLMManager:
 
         # E.g.: "classNames": {[{ "name": "customer"}, {...}]}
         # To parse only the inner item {"name": "customer"}, we need to reset parsing when we encounter the "{" symbol
-        self.is_disable_json_nesting = self.user_choice != UserChoice.SUMMARY_DESCRIPTIONS.value
+        self.is_disable_json_nesting = self.user_choice != UserChoice.SUMMARY_DESCRIPTIONS
 
         for text in output:
             if text.choices[0].delta.content is None:
@@ -172,28 +172,24 @@ class LLMManager:
 
     def _parse_data_type(self, item):
 
-        if Field.DATA_TYPE.value not in item:
+        if Field.DATA_TYPE not in item:
             return item
 
-        is_unknown_data_type = item[Field.DATA_TYPE.value] not in DEFINED_DATA_TYPES
+        is_unknown_data_type = item[Field.DATA_TYPE] not in DEFINED_DATA_TYPES
         if is_unknown_data_type:
             self.logger.info("Converting unknown data type to string")
-            item[Field.DATA_TYPE.value] = "string"
+            item[Field.DATA_TYPE] = "string"
 
         return item
 
     def _parse_associations1(self, completed_item):
 
-        is_no_source_class = (
-            Field.SOURCE_CLASS.value not in completed_item or not completed_item[Field.SOURCE_CLASS.value]
-        )
+        is_no_source_class = Field.SOURCE_CLASS not in completed_item or not completed_item[Field.SOURCE_CLASS]
         if is_no_source_class:
             self.logger.info(f"No source class: {completed_item}")
             return completed_item, False
 
-        is_no_target_class = (
-            Field.TARGET_CLASS.value not in completed_item or not completed_item[Field.TARGET_CLASS.value]
-        )
+        is_no_target_class = Field.TARGET_CLASS not in completed_item or not completed_item[Field.TARGET_CLASS]
         if is_no_target_class:
             self.logger.info(f"No target class: {completed_item}")
             return completed_item, False
@@ -202,8 +198,8 @@ class LLMManager:
         # E.g.:
         # - input: motoriSed vehicle with S
         # - LLM output: motoriZed vehicle with Z
-        source_class_generated = completed_item[Field.SOURCE_CLASS.value].lower().replace("s", "z")
-        target_class_generated = completed_item[Field.TARGET_CLASS.value].lower().replace("s", "z")
+        source_class_generated = completed_item[Field.SOURCE_CLASS].lower().replace("s", "z")
+        target_class_generated = completed_item[Field.TARGET_CLASS].lower().replace("s", "z")
 
         source_class_replaced = self.source_class.replace("s", "z")
         target_class_replaced = self.source_class.replace("s", "z")
@@ -235,7 +231,7 @@ class LLMManager:
 
         is_item_ok = True
 
-        if Field.SOURCE_CLASS.value in completed_item and Field.TARGET_CLASS.value in completed_item:
+        if Field.SOURCE_CLASS in completed_item and Field.TARGET_CLASS in completed_item:
             source_class_generated = completed_item["source"].lower().replace("s", "z")
             target_class_generated = completed_item["target"].lower().replace("s", "z")
 
@@ -255,7 +251,7 @@ class LLMManager:
                 )
 
             if not is_match or is_none:
-                completed_item[Field.NAME.value] = (
+                completed_item[Field.NAME] = (
                     f"Deleted: Inputed classes are not contained in source and target classes: {completed_item['name']}"
                 )
                 is_item_ok = False
@@ -279,9 +275,9 @@ class LLMManager:
             self.logger.error(f"No {self.field_name} in the item")
 
         # If we generated the field "name" then convert the name into a standard convention
-        is_field_name = self.field_name == Field.NAME.value
+        is_field_name = self.field_name == Field.NAME
         if is_field_name:
-            item[Field.NAME.value] = convert_string_to_standard_convention(item[Field.NAME.value])
+            item[Field.NAME] = convert_string_to_standard_convention(item[Field.NAME])
 
         item = self._parse_data_type(item)
 
@@ -289,13 +285,13 @@ class LLMManager:
 
     def _does_class_already_exist(self, completed_item):
 
-        if UserChoice.CLASSES.value not in self.conceptual_model:
+        if UserChoice.CLASSES not in self.conceptual_model:
             return False
 
-        classes = self.conceptual_model[UserChoice.CLASSES.value]
+        classes = self.conceptual_model[UserChoice.CLASSES]
 
         for clss in classes:
-            is_class_present = completed_item[Field.NAME.value] == clss["title"].lower()
+            is_class_present = completed_item[Field.NAME] == clss["title"].lower()
             if is_class_present:
                 self.logger.info(f"Class is already present: {completed_item}")
                 return True
@@ -304,13 +300,13 @@ class LLMManager:
 
     def _does_attribute_already_exist(self, completed_item):
 
-        if UserChoice.ATTRIBUTES.value not in self.conceptual_model:
+        if UserChoice.ATTRIBUTES not in self.conceptual_model:
             return False
 
-        attributes = self.conceptual_model[UserChoice.ATTRIBUTES.value]
+        attributes = self.conceptual_model[UserChoice.ATTRIBUTES]
 
         for attribute in attributes:
-            is_name_same = completed_item[Field.NAME.value] == attribute["iri"].replace("-", " ")
+            is_name_same = completed_item[Field.NAME] == attribute["iri"].replace("-", " ")
             is_source_class_same = self.source_class == attribute["domain"].replace("-", " ")
 
             is_attribute_present = is_name_same and is_source_class_same
@@ -329,9 +325,9 @@ class LLMManager:
         associations = self.conceptual_model[associations_string]
 
         for association in associations:
-            is_name_same = completed_item[Field.NAME.value] == association[Field.IRI.value].replace("-", " ")
-            domain_association = association[Field.DOMAIN.value].replace("-", " ")
-            range_association = association[Field.RANGE.value].replace("-", " ")
+            is_name_same = completed_item[Field.NAME] == association[Field.IRI].replace("-", " ")
+            domain_association = association[Field.DOMAIN].replace("-", " ")
+            range_association = association[Field.RANGE].replace("-", " ")
 
             is_source_class_same = self.source_class == domain_association
             is_target_class_same = self.target_class == range_association
@@ -350,20 +346,20 @@ class LLMManager:
 
     def _convert_names_into_standard_convention(self, completed_item):
 
-        if not isinstance(completed_item[Field.NAME.value], str):
+        if not isinstance(completed_item[Field.NAME], str):
             return completed_item, False
 
         is_item_ok = True
-        completed_item[Field.NAME.value] = convert_string_to_standard_convention(completed_item[Field.NAME.value])
+        completed_item[Field.NAME] = convert_string_to_standard_convention(completed_item[Field.NAME])
 
-        if Field.SOURCE_CLASS.value in completed_item:
-            completed_item[Field.SOURCE_CLASS.value] = convert_string_to_standard_convention(
-                completed_item[Field.SOURCE_CLASS.value]
+        if Field.SOURCE_CLASS in completed_item:
+            completed_item[Field.SOURCE_CLASS] = convert_string_to_standard_convention(
+                completed_item[Field.SOURCE_CLASS]
             )
 
-        if Field.TARGET_CLASS.value in completed_item:
-            completed_item[Field.TARGET_CLASS.value] = convert_string_to_standard_convention(
-                completed_item[Field.TARGET_CLASS.value]
+        if Field.TARGET_CLASS in completed_item:
+            completed_item[Field.TARGET_CLASS] = convert_string_to_standard_convention(
+                completed_item[Field.TARGET_CLASS]
             )
 
         return completed_item, is_item_ok
@@ -373,7 +369,7 @@ class LLMManager:
         self.logger.debug(f"Completed item: {completed_item['name']}")
 
         for key in completed_item:
-            if key == Field.NAME.value:
+            if key == Field.NAME:
                 continue
 
             self.logger.debug(f"- {key}: {completed_item[key]}")
@@ -391,7 +387,7 @@ class LLMManager:
 
         except ValueError:
             self.logger.error(f"Cannot decode JSON: {self.item}\n")
-            completed_item = {Field.NAME.value: f"Error: {self.item}"}
+            completed_item = {Field.NAME: f"Error: {self.item}"}
             yield completed_item, False
             return
 
@@ -403,19 +399,15 @@ class LLMManager:
             yield completed_item, is_item_ok
             return
 
-        if self.user_choice == UserChoice.SUMMARY_PLAIN_TEXT.value:
+        if self.user_choice == UserChoice.SUMMARY_PLAIN_TEXT:
             is_item_ok = self._check_summary_plain_text(completed_item)
             yield completed_item, is_item_ok
 
-        elif self.user_choice == UserChoice.SUMMARY_DESCRIPTIONS.value:
+        elif self.user_choice == UserChoice.SUMMARY_DESCRIPTIONS:
             yield completed_item, is_item_ok
             return
 
-        if (
-            Field.NAME.value not in completed_item
-            or not completed_item[Field.NAME.value]
-            or completed_item[Field.NAME.value] == "none"
-        ):
+        if Field.NAME not in completed_item or not completed_item[Field.NAME] or completed_item[Field.NAME] == "none":
             self.logger.info(f"No name: {completed_item}")
             is_item_ok = False
             yield completed_item, is_item_ok
@@ -427,16 +419,16 @@ class LLMManager:
             yield completed_item, is_item_ok
             return
 
-        if self.user_choice == UserChoice.CLASSES.value:
+        if self.user_choice == UserChoice.CLASSES:
             completed_item, is_item_ok = self._parse_classes(completed_item)
 
-        if self.user_choice == UserChoice.ATTRIBUTES.value:
+        if self.user_choice == UserChoice.ATTRIBUTES:
             completed_item, is_item_ok = self._parse_attribute(completed_item)
 
-        elif self.user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
+        elif self.user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS:
             completed_item, is_item_ok = self._parse_associations1(completed_item)
 
-        elif self.user_choice == UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES.value:
+        elif self.user_choice == UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES:
             completed_item, is_item_ok = self._parse_associations2(completed_item)
 
         self._log_debug_info(completed_item)

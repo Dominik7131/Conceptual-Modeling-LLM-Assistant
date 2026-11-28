@@ -84,7 +84,7 @@ def suggest_single_field_with_timeout(body_data):
     text_filtering_variation = body_data["textFilteringVariation"]
 
     if user_choice == "associations":
-        user_choice = UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value
+        user_choice = UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS
 
     single_field = get_llm_assistant().suggest_single_field(
         user_choice=user_choice,
@@ -120,10 +120,10 @@ def suggest_summary_with_timeout(body_data):
     conceptual_model = body_data["conceptualModel"]
     style = body_data.get("style", "")
 
-    if summary_type == UserChoice.SUMMARY_PLAIN_TEXT.value:
+    if summary_type == UserChoice.SUMMARY_PLAIN_TEXT:
         return get_llm_assistant().suggest_summary_plain_text(conceptual_model, domain_description, style)
 
-    if summary_type == UserChoice.SUMMARY_DESCRIPTIONS.value:
+    if summary_type == UserChoice.SUMMARY_DESCRIPTIONS:
         return get_llm_assistant().suggest_summary_descriptions(conceptual_model, domain_description)
 
     raise ValueError(f"Received unexpected summary type: {summary_type}")
@@ -168,10 +168,10 @@ def save_suggested_item():
     prompt = get_prompt_manager().get_prompt(user_choice=user_choice, is_domain_description=is_domain_description)
     completed_item["prompt"] = prompt
 
-    if user_choice not in UserChoice.CLASSES.value:
+    if user_choice not in UserChoice.CLASSES:
         relevant_texts = get_llm_assistant().get_relevant_texts(
             domain_description=domain_description,
-            source_class=item[Field.SOURCE_CLASS.value],
+            source_class=item[Field.SOURCE_CLASS],
             filtering_variation=text_filtering_variation,
         )
         completed_item["filtered_domain_description"] = relevant_texts
@@ -201,9 +201,9 @@ def save_suggested_single_field():
         "is_positive": is_positive,
     }
 
-    if field_name == Field.NAME.value:
-        completed_item[Field.DESCRIPTION.value] = item[Field.DESCRIPTION.value]
-        completed_item[Field.ORIGINAL_TEXT.value] = item[Field.ORIGINAL_TEXT.value]
+    if field_name == Field.NAME:
+        completed_item[Field.DESCRIPTION] = item[Field.DESCRIPTION]
+        completed_item[Field.ORIGINAL_TEXT] = item[Field.ORIGINAL_TEXT]
 
     is_domain_description = domain_description != ""
     prompt = get_prompt_manager().get_prompt(
