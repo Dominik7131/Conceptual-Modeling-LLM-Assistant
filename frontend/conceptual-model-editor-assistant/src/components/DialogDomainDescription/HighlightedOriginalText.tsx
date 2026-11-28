@@ -1,73 +1,64 @@
 import { useRecoilValue } from "recoil"
 import { Typography, styled } from "@mui/material"
-import Tooltip, { TooltipProps, tooltipClasses  } from "@mui/material/Tooltip"
+import Tooltip, { TooltipProps, tooltipClasses } from "@mui/material/Tooltip"
 import { domainDescriptionState } from "../../atoms/domainDescription"
 import { originalTextIndexesListState, tooltipsState } from "../../atoms/originalTextIndexes"
 import { ORIGINAL_TEXT_ID } from "../../definitions/utility"
 
+const HighlightedOriginalText: React.FC = (): JSX.Element => {
+  const domainDescription = useRecoilValue(domainDescriptionState)
 
-const HighlightedOriginalText: React.FC = (): JSX.Element =>
-{
-    const domainDescription = useRecoilValue(domainDescriptionState)
-  
-    const originalTextIndexes = useRecoilValue(originalTextIndexesListState)
-    const tooltips = useRecoilValue(tooltipsState)
-    
-    let lastStop = 0
-    let texts = []
+  const originalTextIndexes = useRecoilValue(originalTextIndexesListState)
+  const tooltips = useRecoilValue(tooltipsState)
 
-    for (let i = 0; i < originalTextIndexes.length; i += 2)
-    {
-        const highightedTextStart = originalTextIndexes[i]
-        const highightedTextEnd = originalTextIndexes[i + 1]
+  let lastStop = 0
+  let texts = []
 
-        texts.push(domainDescription.slice(lastStop, highightedTextStart))
-        texts.push(domainDescription.slice(highightedTextStart, highightedTextEnd))
-        lastStop = originalTextIndexes[i + 1]
-    }
+  for (let i = 0; i < originalTextIndexes.length; i += 2) {
+    const highightedTextStart = originalTextIndexes[i]
+    const highightedTextEnd = originalTextIndexes[i + 1]
 
-    texts.push(domainDescription.slice(lastStop)) // Append the remaining part of the text
+    texts.push(domainDescription.slice(lastStop, highightedTextStart))
+    texts.push(domainDescription.slice(highightedTextStart, highightedTextEnd))
+    lastStop = originalTextIndexes[i + 1]
+  }
 
-    // Define a styled span component
-    const HoverSpan = styled("span")(() => ({ transition: "background 0.3s ease", "&:hover": { background: "#77dae6" }, }))
+  texts.push(domainDescription.slice(lastStop)) // Append the remaining part of the text
 
-    // Tooltip from https://mui.com/material-ui/react-tooltip/#customization
-    const HtmlTooltip = styled(({ className, ...props }: TooltipProps) => (
-        <Tooltip {...props} classes={{ popper: className }} />
-        ))(() => ({
-        [`& .${tooltipClasses.tooltip}`]:
-        {
-            backgroundColor: "#6d6d6d",
-            color: "#ffffff",
-            maxWidth: "100%",
-        },
-    }))
+  // Define a styled span component
+  const HoverSpan = styled("span")(() => ({ transition: "background 0.3s ease", "&:hover": { background: "#77dae6" } }))
 
+  // Tooltip from https://mui.com/material-ui/react-tooltip/#customization
+  const HtmlTooltip = styled(({ className, ...props }: TooltipProps) => (
+    <Tooltip {...props} classes={{ popper: className }} />
+  ))(() => ({
+    [`& .${tooltipClasses.tooltip}`]: {
+      backgroundColor: "#6d6d6d",
+      color: "#ffffff",
+      maxWidth: "100%",
+    },
+  }))
 
-    const getTooltip = (originalTextIndex : number) =>
-    {
-        const tooltipIndex = (originalTextIndex - 1) / 2
-        return tooltips[tooltipIndex]
-    }
+  const getTooltip = (originalTextIndex: number) => {
+    const tooltipIndex = (originalTextIndex - 1) / 2
+    return tooltips[tooltipIndex]
+  }
 
-
-    return (
-        <Typography component="span" whiteSpace="pre-wrap">
-            { texts.map((text, index) =>
-            (
-                index % 2 === 0 ? <span key={index}>{text}</span> :
-                <HtmlTooltip title={<Typography color="inherit">{ getTooltip(index) }</Typography>} arrow key={index}>
-                  <HoverSpan
-                    id={`${ORIGINAL_TEXT_ID}-${index}`}
-                    className="highlight"
-                    key={index}
-                  >
-                    {text}
-                  </HoverSpan>
-                </HtmlTooltip>
-            ))}
-        </Typography>
-    )
+  return (
+    <Typography component="span" whiteSpace="pre-wrap">
+      {texts.map((text, index) =>
+        index % 2 === 0 ? (
+          <span key={index}>{text}</span>
+        ) : (
+          <HtmlTooltip title={<Typography color="inherit">{getTooltip(index)}</Typography>} arrow key={index}>
+            <HoverSpan id={`${ORIGINAL_TEXT_ID}-${index}`} className="highlight" key={index}>
+              {text}
+            </HoverSpan>
+          </HtmlTooltip>
+        ),
+      )}
+    </Typography>
+  )
 }
 
 export default HighlightedOriginalText

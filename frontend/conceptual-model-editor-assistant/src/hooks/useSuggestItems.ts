@@ -15,9 +15,7 @@ import { edgesState, nodesState } from "../atoms/conceptualModel"
 import { ConceptualModelJson } from "../definitions/conceptualModelJSON"
 import { convertConceptualModelToJSON } from "../utils/serialization"
 
-
-const useSuggestItems = () =>
-{
+const useSuggestItems = () => {
   const setSuggestedClasses = useSetRecoilState(suggestedClassesState)
   const setSuggestedAttributes = useSetRecoilState(suggestedAttributesState)
   const setSuggestedAssociations = useSetRecoilState(suggestedAssociationsState)
@@ -37,9 +35,11 @@ const useSuggestItems = () =>
 
   const { fetchSuggestedItems } = useFetchSuggestedItems()
 
-
-  const onSuggestItems = (userChoice: UserChoiceItem, sourceItemName: string | null, targetItemName: string | null): void =>
-  {
+  const onSuggestItems = (
+    userChoice: UserChoiceItem,
+    sourceItemName: string | null,
+    targetItemName: string | null,
+  ): void => {
     const currentDomainDescription = isIgnoreDomainDescription ? "" : domainDescription
 
     sourceItemName = sourceItemName !== null ? sourceItemName : ""
@@ -58,8 +58,12 @@ const useSuggestItems = () =>
     const conceptualModelJSON: ConceptualModelJson = convertConceptualModelToJSON(nodes, edges)
 
     const bodyData: ItemSuggestionBody = {
-      sourceClass: sourceItemName, targetClass: targetItemName, userChoice: userChoice, domainDescription: currentDomainDescription,
-      textFilteringVariation: textFilteringVariation, conceptualModel: conceptualModelJSON
+      sourceClass: sourceItemName,
+      targetClass: targetItemName,
+      userChoice: userChoice,
+      domainDescription: currentDomainDescription,
+      textFilteringVariation: textFilteringVariation,
+      conceptualModel: conceptualModelJSON,
     }
 
     const bodyDataJSON = JSON.stringify(bodyData)

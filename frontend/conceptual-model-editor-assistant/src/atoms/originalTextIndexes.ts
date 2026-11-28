@@ -1,19 +1,16 @@
 import { atom } from "recoil"
 
-
 export const originalTextIndexesListState = atom<number[]>({
-    key: "originalTextIndexesListState",
-    default: [],
+  key: "originalTextIndexesListState",
+  default: [],
 })
-
 
 export const regeneratedOriginalTextIndexesState = atom<number[]>({
-    key: "regeneratedOriginalTextIndexesState",
-    default: [],
+  key: "regeneratedOriginalTextIndexesState",
+  default: [],
 })
 
-
 export const tooltipsState = atom<string[]>({
-    key: "tooltipsState",
-    default: [],
+  key: "tooltipsState",
+  default: [],
 })

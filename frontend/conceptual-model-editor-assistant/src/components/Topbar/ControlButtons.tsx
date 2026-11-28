@@ -13,66 +13,62 @@ import { isShowEditDialogState } from "../../atoms/dialogs"
 import { isSuggestedItemState, selectedSuggestedItemState, editedSuggestedItemState } from "../../atoms/suggestions"
 import { BLANK_CLASS } from "../../definitions/conceptualModel"
 
+const ControlButtons: React.FC = (): JSX.Element => {
+  const setIsSuggestedItem = useSetRecoilState(isSuggestedItemState)
+  const setIsShowEditDialog = useSetRecoilState(isShowEditDialogState)
+  const setIsItemInConceptualModel = useSetRecoilState(isItemInConceptualModelState)
 
-const ControlButtons: React.FC = (): JSX.Element =>
-{
-    const setIsSuggestedItem = useSetRecoilState(isSuggestedItemState)
-    const setIsShowEditDialog = useSetRecoilState(isShowEditDialogState)
-    const setIsItemInConceptualModel = useSetRecoilState(isItemInConceptualModelState)
+  const setSelectedSuggestedItem = useSetRecoilState(selectedSuggestedItemState)
+  const setEditedSuggestedItem = useSetRecoilState(editedSuggestedItemState)
 
-    const setSelectedSuggestedItem = useSetRecoilState(selectedSuggestedItemState)
-    const setEditedSuggestedItem = useSetRecoilState(editedSuggestedItemState)
+  const { onSuggestItems } = useSuggestItems()
 
-    const { onSuggestItems } = useSuggestItems()
+  const onAddNewClass = (): void => {
+    setIsItemInConceptualModel(false)
+    setIsSuggestedItem(true)
+    setSelectedSuggestedItem(BLANK_CLASS)
+    setEditedSuggestedItem(BLANK_CLASS)
 
+    setIsShowEditDialog(true)
+  }
 
-    const onAddNewClass = () : void =>
-    {    
-        setIsItemInConceptualModel(false)
-        setIsSuggestedItem(true)
-        setSelectedSuggestedItem(BLANK_CLASS)
-        setEditedSuggestedItem(BLANK_CLASS)
-    
-        setIsShowEditDialog(true)
-    }
+  return (
+    <>
+      <DomainDescriptionTextArea />
 
+      <Stack direction="row" justifyContent="space-between">
+        <Stack direction="row" spacing={2}>
+          <Button
+            variant="contained"
+            sx={{ textTransform: "none" }}
+            disableElevation
+            startIcon={<AutoFixNormalIcon />}
+            onClick={() => onSuggestItems(UserChoiceItem.CLASSES, null, null)}
+          >
+            Suggest classes
+          </Button>
 
-    return (
-        <>
-            <DomainDescriptionTextArea/>
-            
-            <Stack direction="row" justifyContent="space-between">
-                <Stack direction="row" spacing={2}>
-                    <Button
-                        variant="contained"
-                        sx={{textTransform: "none"}}
-                        disableElevation
-                        startIcon={<AutoFixNormalIcon/>}
-                        onClick={() => onSuggestItems(UserChoiceItem.CLASSES, null, null)}>
-                            Suggest classes
-                    </Button>
+          <Button
+            variant="contained"
+            sx={{ textTransform: "none" }}
+            disableElevation
+            startIcon={<AddIcon />}
+            onClick={onAddNewClass}
+          >
+            Add new class
+          </Button>
+        </Stack>
 
-                    <Button
-                        variant="contained"
-                        sx={{textTransform: "none"}}
-                        disableElevation
-                        startIcon={<AddIcon/>}
-                        onClick={ onAddNewClass }>
-                            Add new class
-                    </Button>
-                </Stack>
+        <Stack direction="row" spacing={2}>
+          <SummaryPlainTextButton />
 
-                <Stack direction="row" spacing={2}>
+          <SummaryDescriptionsButton />
 
-                    <SummaryPlainTextButton/>
-
-                    <SummaryDescriptionsButton/>
-                    
-                    <HighlightSelectedItemsButton/>
-                </Stack>
-            </Stack>
-        </>
-    )
+          <HighlightSelectedItemsButton />
+        </Stack>
+      </Stack>
+    </>
+  )
 }
 
 export default ControlButtons
