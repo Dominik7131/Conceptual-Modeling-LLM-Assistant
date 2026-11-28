@@ -72,6 +72,6 @@ export const enum ItemFieldUIName
   CARDINALITY = "Cardinality",
   SOURCE_CARDINALITY = "Source cardinality",
   TARGET_CARDINALITY = "Target cardinality",
-  GENERAl_CLASS = "General class",
+  GENERAL_CLASS = "General class",
   SPECIAL_CLASS = "Special class",
 }
