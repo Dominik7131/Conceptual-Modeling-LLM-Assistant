@@ -15,6 +15,6 @@ class SuggestionStorage:
         timestamp = time.strftime("%Y-%m-%d-%H-%M-%S")
         path = self._directory / f"{timestamp}.json"
         with path.open("w", encoding="utf-8") as file:
-            json.dump(suggestion, file)
+            json.dump(suggestion, file, indent=4)
 
         return path
