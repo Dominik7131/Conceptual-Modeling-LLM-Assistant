@@ -1,6 +1,8 @@
 """The suggestion endpoints: items, a single field of an item and a summary of a conceptual model."""
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Response
 from fastapi.responses import StreamingResponse
 from pydantic import Field
 
@@ -71,7 +73,7 @@ async def suggest_single_field(
 
 
 class SuggestSummaryReq(ReqModel):
-    summary_type: UserChoice
+    summary_type: Literal[UserChoice.SUMMARY_PLAIN_TEXT, UserChoice.SUMMARY_DESCRIPTIONS]
     domain_description: str
     conceptual_model: dict[str, object]
     style: str = ""
@@ -87,8 +89,6 @@ async def suggest_summary(
         summary = await llm_assistant_service.suggest_summary_plain_text(
             req.conceptual_model, req.domain_description, req.style
         )
-    elif req.summary_type == UserChoice.SUMMARY_DESCRIPTIONS:
-        summary = await llm_assistant_service.suggest_summary_descriptions(req.conceptual_model, req.domain_description)
     else:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Unexpected summary type: {req.summary_type.value}")
+        summary = await llm_assistant_service.suggest_summary_descriptions(req.conceptual_model, req.domain_description)
     return Response(content=summary, media_type=JSON_MEDIA_TYPE)
