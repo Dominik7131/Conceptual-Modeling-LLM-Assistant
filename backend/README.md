@@ -28,6 +28,20 @@ To use any of the backend scripts:
 <br/>
 
 
+## Settings
+- the backend loads its settings from the `backend/.env` file, [.env.example](.env.example) lists every variable with its default value
+- to change a setting, copy the example file and edit the copy:
+
+      cp .env.example .env
+
+- a missing `.env` file or a missing variable keeps the default value
+- an environment variable overrides the value from the `.env` file
+- git ignores the `.env` file, so your values stay local
+
+
+<br/>
+
+
 ## How to run LLM assistant server
 - download a model for syntactic text filtering from [this page](https://lindat.mff.cuni.cz/repository/xmlui/handle/11858/00-097C-0000-0023-68D9-0)
     - here is a [link to download model english-morphium-wsj-140407.zip](https://lindat.mff.cuni.cz/repository/xmlui/bitstream/handle/11858/00-097C-0000-0023-68D9-0/english-morphium-wsj-140407.zip?sequence=3&isAllowed=y)
@@ -39,7 +53,8 @@ To use any of the backend scripts:
 
       uv run python start_api.py
     - default port is 5000
-    - different port can be passed via `--port` argument
+    - different port can be set in the `API_PORT` variable, see [Settings](#settings)
+    - the `--port` argument overrides the `API_PORT` variable
     - the interactive API documentation is served at `/docs/swagger`, the OpenAPI schema at `/docs/openapi.json`
     - if you are using our frontend, then make sure that it is sending requests to the corresponding port which can be set in the `REACT_APP_BASE_URL` variable, see the [frontend README](../frontend/conceptual-model-editor-assistant/README.md)
     - if you encounter some error, check `logs` directory
@@ -85,7 +100,7 @@ To use any of the backend scripts:
 
       ./llm_server.sh
     - the default port is 8080 and can be changed via the `PORT` variable
-        - when changing the port, make sure that the [LLM Manager](utils/llm_manager.py) works with the corresponding port
+        - when changing the port, set the corresponding `LLM_BACKEND_URL` variable, see [Settings](#settings)
     - note: loading a LLM for the first time is slow
 
 

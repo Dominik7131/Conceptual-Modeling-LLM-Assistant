@@ -5,6 +5,7 @@ import time
 from typing import Any, TextIO
 
 from definitions.domain_modelling import DOMAIN_DESCRIPTIONS_COUNT, DOMAIN_MODELING_DIRECTORY_PATH, DOMAIN_MODELS
+from definitions.settings import Settings
 from definitions.utility import Field, FieldUI, TextFilteringVariation, UserChoice
 from utils.llm_assistant import LLMAssistant
 
@@ -367,7 +368,7 @@ def main() -> None:
     is_csv_output = args.output_format == "csv"
 
     # The expected output comes from the test files alone, so that mode skips loading the models.
-    llm_assistant = None if is_generate_expected_output else LLMAssistant()
+    llm_assistant = None if is_generate_expected_output else LLMAssistant(Settings().llm_backend_url)
 
     for index, domain_model in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):

@@ -17,9 +17,6 @@ from utils.suggested_item import (
     SuggestedSummaryPlainText,
 )
 
-PORT = 8080
-LLM_BACKEND_URL = f"http://localhost:{PORT}/v1"
-
 TEMPERATURE = 0
 MODEL_ID = ""
 
@@ -33,9 +30,9 @@ ITEM_MODELS: dict[str, type[SuggestedObject]] = {
 
 
 class LLMManager:
-    def __init__(self) -> None:
+    def __init__(self, llm_backend_url: str) -> None:
 
-        self.client = openai.OpenAI(base_url=LLM_BACKEND_URL, api_key="sk-no-key-required")
+        self.client = openai.OpenAI(base_url=llm_backend_url, api_key="sk-no-key-required")
         self.logger = logging.getLogger(LOGGER_NAME)
         self.logger.setLevel(LOGGING_LEVEL)
 

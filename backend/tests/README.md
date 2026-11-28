@@ -46,3 +46,11 @@
 - purpose: test each endpoint of the LLM assistant server through an HTTP client bound to the FastAPI app
 - the LLM assistant and the prompt manager are replaced by the stubs in [api](api/), so no test loads a model, calls an LLM or reads a prompt file
 - test data: a request body per endpoint, the scripted answer of the LLM assistant, the expected response or the expected saved JSON file
+
+
+<br />
+
+
+## [definitions/test_settings.py](definitions/test_settings.py)
+- purpose: test if we load the settings from the `.env` file, keep the defaults without it and let an environment variable override it
+- test data: `.env` file written to a temporary directory
