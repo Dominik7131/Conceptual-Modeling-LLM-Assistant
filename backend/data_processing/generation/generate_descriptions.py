@@ -59,6 +59,9 @@ def generate_actual_output(
             llm_assistant, test_cases, text_filtering_variation, user_choice, domain_description
         )
 
+    else:
+        raise ValueError(f'Unexpected user choice: "{user_choice}".')
+
     with open(actual_output_file_path, "w", encoding="utf-8") as file:
         for result in results:
             file.write(f"{result}\n")

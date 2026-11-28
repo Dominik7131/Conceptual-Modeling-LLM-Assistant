@@ -8,83 +8,6 @@
       "severity": "error"
     },
     {
-      "column": 42,
-      "path": "data_processing/evaluation/evaluate_suggestions.py",
-      "name": "unbound-name",
-      "concise_description": "`matched_element_id` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "data_processing/evaluation/evaluate_suggestions.py",
-      "name": "unbound-name",
-      "concise_description": "`is_isa` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "data_processing/evaluation/evaluate_suggestions.py",
-      "name": "unbound-name",
-      "concise_description": "`precision_elements_list` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "data_processing/evaluation/evaluate_suggestions.py",
-      "name": "unbound-name",
-      "concise_description": "`precision_elements_strict` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "data_processing/evaluation/evaluate_suggestions.py",
-      "name": "unbound-name",
-      "concise_description": "`precision_elements_construct` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "data_processing/evaluation/evaluate_suggestions.py",
-      "name": "unbound-name",
-      "concise_description": "`precision_elements_isa` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "data_processing/evaluation/evaluate_suggestions.py",
-      "name": "unbound-name",
-      "concise_description": "`precision_elements_construct` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "data_processing/evaluation/evaluate_suggestions.py",
-      "name": "unbound-name",
-      "concise_description": "`precision_elements_isa` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "data_processing/evaluation/evaluate_suggestions.py",
-      "name": "unbound-name",
-      "concise_description": "`precision_elements_isa` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "data_processing/generation/generate_descriptions.py",
-      "name": "unbound-name",
-      "concise_description": "`results` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "data_processing/generation/generate_suggestions.py",
-      "name": "unbound-name",
-      "concise_description": "`llm_assistant` may be uninitialized",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "server.py",
       "name": "missing-attribute",
@@ -152,20 +75,6 @@
       "path": "utils/llm_assistant.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `get`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "utils/original_text_finder.py",
-      "name": "unbound-name",
-      "concise_description": "`start_index` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "utils/original_text_finder.py",
-      "name": "unbound-name",
-      "concise_description": "`end_index` may be uninitialized",
       "severity": "error"
     },
     {
