@@ -45,8 +45,8 @@ To use any of the backend scripts:
 ## How to run LLM assistant server
 - download a model for syntactic text filtering from [this page](https://lindat.mff.cuni.cz/repository/xmlui/handle/11858/00-097C-0000-0023-68D9-0)
     - here is a [link to download model english-morphium-wsj-140407.zip](https://lindat.mff.cuni.cz/repository/xmlui/bitstream/handle/11858/00-097C-0000-0023-68D9-0/english-morphium-wsj-140407.zip?sequence=3&isAllowed=y)
-    - extract the files
-    - set path to the `.tagger` file inside [backend/text_filtering/morphodita-config.json](../backend/text_filtering/morphodita-config.json)
+    - extract the zip file into the `backend/models` directory, git ignores this directory
+    - if you keep the `.tagger` file somewhere else, set its path in the `MORPHODITA_TAGGER_PATH` variable, see [Settings](#settings)
 - note: the model for semantic text filtering will download automatically
 
 - run python server
