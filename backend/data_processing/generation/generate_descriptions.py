@@ -32,14 +32,14 @@ def generate_class_descriptions(llm_assistant, test_cases, text_filtering_variat
             user_choice=user_choice,
             domain_description=domain_description,
             text_filtering_variation=text_filtering_variation,
-            field_name=Field.DESCRIPTION.value,
+            field_name=Field.DESCRIPTION,
             original_text="",
             description="",
             name="",
         )
 
         parsed_field = json.loads(single_field)
-        description = parsed_field[Field.DESCRIPTION.value]
+        description = parsed_field[Field.DESCRIPTION]
         result.append(f'"{class_name}"{CSV_SEPARATOR}"{description}"{CSV_SEPARATOR}')
 
     return result
@@ -54,7 +54,7 @@ def generate_actual_output(
 
     test_cases = test_data[user_choice]
 
-    if user_choice == UserChoice.CLASSES.value:
+    if user_choice == UserChoice.CLASSES:
         results = generate_class_descriptions(
             llm_assistant, test_cases, text_filtering_variation, user_choice, domain_description
         )
@@ -73,24 +73,24 @@ def main():
     parser.add_argument(
         "--user_choice",
         choices=[
-            UserChoice.CLASSES.value,
-            UserChoice.ATTRIBUTES.value,
-            UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
-            UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES.value,
+            UserChoice.CLASSES,
+            UserChoice.ATTRIBUTES,
+            UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS,
+            UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES,
         ],
         type=str,
-        default=UserChoice.CLASSES.value,
+        default=UserChoice.CLASSES,
         help="Elements to generate",
     )
     parser.add_argument(
         "--filtering",
         choices=[
-            TextFilteringVariation.NONE.value,
-            TextFilteringVariation.SYNTACTIC.value,
-            TextFilteringVariation.SEMANTIC.value,
+            TextFilteringVariation.NONE,
+            TextFilteringVariation.SYNTACTIC,
+            TextFilteringVariation.SEMANTIC,
         ],
         type=str,
-        default=TextFilteringVariation.SYNTACTIC.value,
+        default=TextFilteringVariation.SYNTACTIC,
         help="Text filtering variation",
     )
 

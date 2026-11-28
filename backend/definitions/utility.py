@@ -1,11 +1,11 @@
-from enum import Enum
+from enum import StrEnum
 
 CLASSES_BLACK_LIST = ["employee", "department", "manager"]
 
 PRONOUNS_TO_DETECT = ["It", "He", "She", "This", "These", "The", "They"]
 
 
-class UserChoice(Enum):
+class UserChoice(StrEnum):
     CLASSES = "classes"
     ATTRIBUTES = "attributes"
     ASSOCIATIONS_ONE_KNOWN_CLASS = "associations1"
@@ -15,23 +15,23 @@ class UserChoice(Enum):
     SINGLE_FIELD = "singleField"
 
 
-class TextFilteringVariation(Enum):
+class TextFilteringVariation(StrEnum):
     NONE = "none"
     SYNTACTIC = "syntactic"
     SEMANTIC = "semantic"
 
 
-class DataType(Enum):
+class DataType(StrEnum):
     STRING = "string"
     NUMBER = "number"
     TIME = "time"
     BOOLEAN = "boolean"
 
 
-DEFINED_DATA_TYPES = [DataType.STRING.value, DataType.NUMBER.value, DataType.TIME.value, DataType.BOOLEAN.value]
+DEFINED_DATA_TYPES = [DataType.STRING, DataType.NUMBER, DataType.TIME, DataType.BOOLEAN]
 
 
-class Field(Enum):
+class Field(StrEnum):
     IRI = "iri"
     NAME = "name"
     TITLE = "title"
@@ -46,7 +46,7 @@ class Field(Enum):
     TARGET_CLASS = "target"
 
 
-class FieldUI(Enum):
+class FieldUI(StrEnum):
     NAME = "name"
     DESCRIPTION = "description"
     ORIGINAL_TEXT = "original text"

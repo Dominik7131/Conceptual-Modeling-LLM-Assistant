@@ -70,18 +70,18 @@ def create_suggestions_two_known_classes(dictionary, model, text):
 
         result_two_known_classes.append(
             {
-                Field.NAME.value: association_name,
-                Field.SOURCE_CLASS.value: source_class,
-                Field.TARGET_CLASS.value: target_class,
+                Field.NAME: association_name,
+                Field.SOURCE_CLASS: source_class,
+                Field.TARGET_CLASS: target_class,
                 "relevant_texts": relevant_texts,
             }
         )
         associations2_out_suggestions.append(
             {
-                Field.NAME.value: association_name,
-                Field.SOURCE_CLASS.value: source_class,
-                Field.TARGET_CLASS.value: target_class,
-                Field.ORIGINAL_TEXT.value: " ".join(relevant_texts),
+                Field.NAME: association_name,
+                Field.SOURCE_CLASS: source_class,
+                Field.TARGET_CLASS: target_class,
+                Field.ORIGINAL_TEXT: " ".join(relevant_texts),
             }
         )
 
@@ -118,7 +118,7 @@ def get_relevant_texts(dictionary, text, model, file_path):
         indexes = dictionary[class_name]
         relevant_texts_classes = get_text_from_indexes(indexes, text)
 
-        classes_suggestions.append({"class": class_name, Field.ORIGINAL_TEXT.value: " ".join(relevant_texts_classes)})
+        classes_suggestions.append({"class": class_name, Field.ORIGINAL_TEXT: " ".join(relevant_texts_classes)})
 
         attributes_out = []
         attributes_out_suggestions = []
@@ -135,7 +135,7 @@ def get_relevant_texts(dictionary, text, model, file_path):
                 relevant_texts_attributes = get_text_from_indexes(indexes, text)
                 attributes_out.append({"name": attribute_name, "relevant_texts": relevant_texts_attributes})
                 attributes_out_suggestions.append(
-                    {"name": attribute_name, Field.ORIGINAL_TEXT.value: " ".join(relevant_texts_attributes)}
+                    {"name": attribute_name, Field.ORIGINAL_TEXT: " ".join(relevant_texts_attributes)}
                 )
 
         associations_out = []
@@ -165,9 +165,9 @@ def get_relevant_texts(dictionary, text, model, file_path):
                 associations_out_suggestions.append(
                     {
                         "name": association_name,
-                        Field.SOURCE_CLASS.value: source_class,
-                        Field.TARGET_CLASS.value: target_class,
-                        Field.ORIGINAL_TEXT.value: " ".join(relevant_texts_associations),
+                        Field.SOURCE_CLASS: source_class,
+                        Field.TARGET_CLASS: target_class,
+                        Field.ORIGINAL_TEXT: " ".join(relevant_texts_associations),
                     }
                 )
 
@@ -288,10 +288,10 @@ def main():
             classes_suggestions_output_file_name = f"classes-expected-suggestions-0{file_index}.json"
             attributes_suggestions_output_file_name = f"attributes-expected-suggestions-0{file_index}.json"
             associations1_suggestions_output_file_name = (
-                f"{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value}-expected-suggestions-0{file_index}.json"
+                f"{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS}-expected-suggestions-0{file_index}.json"
             )
             associations2_suggestions_output_file_name = (
-                f"{UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES.value}-expected-suggestions-0{file_index}.json"
+                f"{UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES}-expected-suggestions-0{file_index}.json"
             )
 
             file_path = os.path.join(DOMAIN_MODELING_DIRECTORY_PATH, domain_model, file_name)
@@ -343,14 +343,10 @@ def main():
             relevant_text_test_cases_1 = {"test_cases": relevant_texts1}
             relevant_text_test_cases_2 = {"test_cases": relevant_texts2}
 
-            classes_expected_suggestions = {UserChoice.CLASSES.value: classes_suggestions}
-            attributes_expected_suggestions = {UserChoice.ATTRIBUTES.value: attributes_suggestions}
-            associations1_expected_suggestions = {
-                UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value: associations_suggestions
-            }
-            associations2_expected_suggestions = {
-                UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES.value: associations2_suggestions
-            }
+            classes_expected_suggestions = {UserChoice.CLASSES: classes_suggestions}
+            attributes_expected_suggestions = {UserChoice.ATTRIBUTES: attributes_suggestions}
+            associations1_expected_suggestions = {UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS: associations_suggestions}
+            associations2_expected_suggestions = {UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES: associations2_suggestions}
 
             write_json_to_file(one_known_class_output_file_path, relevant_text_test_cases_1)
             write_json_to_file(two_known_classes_output_file_path, relevant_text_test_cases_2)

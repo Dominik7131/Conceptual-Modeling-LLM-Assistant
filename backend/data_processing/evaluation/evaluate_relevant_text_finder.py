@@ -59,14 +59,14 @@ def compare_texts(
                 print(f"- file: {domain_description_path}")
 
                 # Name in uppercase represents the class used for filtering
-                if user_choice == UserChoice.CLASSES.value:
+                if user_choice == UserChoice.CLASSES:
                     print(f"- CLASS: {name}")
 
-                elif user_choice == UserChoice.ATTRIBUTES.value:
+                elif user_choice == UserChoice.ATTRIBUTES:
                     print(f"- SOURCE CLASS: {source_class}")
                     print(f"- attribute name: {name}")
 
-                elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
+                elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS:
                     if source_class != "":
                         print(f"- SOURCE CLASS: {source_class}")
                     else:
@@ -74,7 +74,7 @@ def compare_texts(
 
                     print(f"- association name: {name}")
 
-                elif user_choice == UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES.value:
+                elif user_choice == UserChoice.ASSOCIATIONS_TWO_KNOWN_CLASSES:
                     print(f"- SOURCE CLASS: {source_class}")
                     print(f"- TARGET CLASS: {target_class}")
                     print(f"- association name: {name}")
@@ -104,12 +104,12 @@ def process_test_casses_attributes(
     is_print_failed_tests,
 ):
 
-    test_name = UserChoice.ATTRIBUTES.value
+    test_name = UserChoice.ATTRIBUTES
 
     if test_name not in test_case:
         raise ValueError(f"Unknown test name: {test_name}")
 
-    attributes_tests = test_case[UserChoice.ATTRIBUTES.value]
+    attributes_tests = test_case[UserChoice.ATTRIBUTES]
 
     for attributes_test in attributes_tests:
         name = attributes_test["name"]
@@ -125,7 +125,7 @@ def process_test_casses_attributes(
             actual_relevant_texts,
             domain_description_path,
             name=name,
-            user_choice=UserChoice.ATTRIBUTES.value,
+            user_choice=UserChoice.ATTRIBUTES,
             source_class=clss,
             is_print_failed_tests=is_print_failed_tests,
         )
@@ -174,7 +174,7 @@ def process_test_casses_associations(
             actual_relevant_texts,
             domain_description_path,
             name=name,
-            user_choice=UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+            user_choice=UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS,
             source_class=source_class,
             target_class=target_class,
             is_print_failed_tests=is_print_failed_tests,
@@ -219,7 +219,7 @@ def process_test_cases(
             actual_relevant_texts,
             domain_description_path,
             name=clss,
-            user_choice=UserChoice.CLASSES.value,
+            user_choice=UserChoice.CLASSES,
             is_print_failed_tests=is_print_failed_tests,
         )
 
@@ -251,10 +251,10 @@ def process_test_cases(
 
 def run_test(filtering_variation, is_print_failed_tests):
 
-    if filtering_variation == TextFilteringVariation.SYNTACTIC.value:
+    if filtering_variation == TextFilteringVariation.SYNTACTIC:
         text_finder = SyntacticTextFilterer()
 
-    elif filtering_variation == TextFilteringVariation.SEMANTIC.value:
+    elif filtering_variation == TextFilteringVariation.SEMANTIC:
         # Imported here because the semantic filterer loads PyTorch, which the other variations do not need.
         from text_filtering.semantic_text_filterer import SemanticTextFilterer  # noqa: PLC0415
 
@@ -341,12 +341,12 @@ def main():
     parser.add_argument(
         "--filtering",
         choices=[
-            TextFilteringVariation.NONE.value,
-            TextFilteringVariation.SYNTACTIC.value,
-            TextFilteringVariation.SEMANTIC.value,
+            TextFilteringVariation.NONE,
+            TextFilteringVariation.SYNTACTIC,
+            TextFilteringVariation.SEMANTIC,
         ],
         type=str,
-        default=TextFilteringVariation.SYNTACTIC.value,
+        default=TextFilteringVariation.SYNTACTIC,
         help="Choose variation for domain description filtering",
     )
     parser.add_argument("--print_failed_tests", action="store_true", default=False, help="")

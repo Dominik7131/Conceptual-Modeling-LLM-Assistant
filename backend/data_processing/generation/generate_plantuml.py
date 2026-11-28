@@ -65,16 +65,14 @@ def generate_plantuml(filtering_variation):
     for index, model_name in enumerate(DOMAIN_MODELS):
         for i in range(DOMAIN_DESCRIPTIONS_COUNT[index]):
             file_index = i + 1
-            classes_path = os.path.join(
-                DIRECTORY_PATH, f"{model_name}-{UserChoice.CLASSES.value}-actual-0{file_index}.csv"
-            )
+            classes_path = os.path.join(DIRECTORY_PATH, f"{model_name}-{UserChoice.CLASSES}-actual-0{file_index}.csv")
             attributes_path = os.path.join(
                 DIRECTORY_PATH,
-                f"{model_name}-{UserChoice.ATTRIBUTES.value}-{filtering_variation}-actual-0{file_index}.csv",
+                f"{model_name}-{UserChoice.ATTRIBUTES}-{filtering_variation}-actual-0{file_index}.csv",
             )
             associations_path = os.path.join(
                 DIRECTORY_PATH,
-                f"{model_name}-{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value}-{filtering_variation}-actual-0{file_index}.csv",
+                f"{model_name}-{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS}-{filtering_variation}-actual-0{file_index}.csv",
             )
 
             if not os.path.isfile(classes_path):
@@ -128,12 +126,12 @@ def main():
     parser.add_argument(
         "--filtering",
         choices=[
-            TextFilteringVariation.NONE.value,
-            TextFilteringVariation.SYNTACTIC.value,
-            TextFilteringVariation.SEMANTIC.value,
+            TextFilteringVariation.NONE,
+            TextFilteringVariation.SYNTACTIC,
+            TextFilteringVariation.SEMANTIC,
         ],
         type=str,
-        default=TextFilteringVariation.SYNTACTIC.value,
+        default=TextFilteringVariation.SYNTACTIC,
         help="Text filtering variation",
     )
 

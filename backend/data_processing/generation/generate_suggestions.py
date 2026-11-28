@@ -29,9 +29,9 @@ def create_classes_expected_output(test_cases):
     result = []
     for test_case in test_cases:
         class_name = test_case["class"]
-        original_text = test_case[Field.ORIGINAL_TEXT.value]
+        original_text = test_case[Field.ORIGINAL_TEXT]
 
-        clss = f"Class: {class_name}\n- {FieldUI.ORIGINAL_TEXT.value}: {original_text}\n\n"
+        clss = f"Class: {class_name}\n- {FieldUI.ORIGINAL_TEXT}: {original_text}\n\n"
         result.append(clss)
 
     return result
@@ -47,9 +47,9 @@ def create_attributes_expected_output(test_cases):
         expected_output = test_case["expected_output"]
 
         for index, output in enumerate(expected_output):
-            name = output[Field.NAME.value]
-            original_text = output[Field.ORIGINAL_TEXT.value]
-            entry = f"{index + 1}) {name}\n- {FieldUI.ORIGINAL_TEXT.value}: {original_text}\n\n"
+            name = output[Field.NAME]
+            original_text = output[Field.ORIGINAL_TEXT]
+            entry = f"{index + 1}) {name}\n- {FieldUI.ORIGINAL_TEXT}: {original_text}\n\n"
             result.append(entry)
 
     return result
@@ -65,16 +65,16 @@ def create_associations1_expected_output(test_cases):
         expected_output = test_case["expected_output"]
 
         for index, output in enumerate(expected_output):
-            name = output[Field.NAME.value]
-            original_text = output[Field.ORIGINAL_TEXT.value]
-            source_class = output[Field.SOURCE_CLASS.value]
-            target_class = output[Field.TARGET_CLASS.value]
+            name = output[Field.NAME]
+            original_text = output[Field.ORIGINAL_TEXT]
+            source_class = output[Field.SOURCE_CLASS]
+            target_class = output[Field.TARGET_CLASS]
 
             entry = (
                 f"{index + 1}) {name}\n"
-                f"- {FieldUI.ORIGINAL_TEXT.value}: {original_text}\n"
-                f"- {FieldUI.SOURCE_CLASS.value}: {source_class}\n"
-                f"- {FieldUI.TARGET_CLASS.value}: {target_class}\n"
+                f"- {FieldUI.ORIGINAL_TEXT}: {original_text}\n"
+                f"- {FieldUI.SOURCE_CLASS}: {source_class}\n"
+                f"- {FieldUI.TARGET_CLASS}: {target_class}\n"
                 f"\n"
             )
             result.append(entry)
@@ -89,13 +89,13 @@ def generate_expected_output(test_file_path, output_file_path, user_choice):
 
     test_cases = test_data[user_choice]
 
-    if user_choice == UserChoice.CLASSES.value:
+    if user_choice == UserChoice.CLASSES:
         expected_output = create_classes_expected_output(test_cases)
 
-    elif user_choice == UserChoice.ATTRIBUTES.value:
+    elif user_choice == UserChoice.ATTRIBUTES:
         expected_output = create_attributes_expected_output(test_cases)
 
-    elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
+    elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS:
         expected_output = create_associations1_expected_output(test_cases)
 
     else:
@@ -144,7 +144,7 @@ def create_classes_actual_output(llm_assistant, test_cases, user_choice, domain_
     for suggested_item in iterator:
         suggested_item = json.loads(suggested_item)
 
-        class_name = suggested_item[Field.NAME.value]
+        class_name = suggested_item[Field.NAME]
 
         # Warn about examples being leaked into actual output
         if class_name in CLASSES_IN_EXAMPLE:
@@ -202,8 +202,8 @@ def create_attributes_actual_output(
         for index, suggested_item in enumerate(iterator):
             suggested_item = json.loads(suggested_item)
 
-            name = suggested_item[Field.NAME.value]
-            original_text = suggested_item[Field.ORIGINAL_TEXT.value]
+            name = suggested_item[Field.NAME]
+            original_text = suggested_item[Field.ORIGINAL_TEXT]
 
             if is_csv_output:
                 original_text = original_text.replace('"', "'")
@@ -211,7 +211,7 @@ def create_attributes_actual_output(
                     f'"{name}"{CSV_SEPARATOR}"{source_class}"{CSV_SEPARATOR}"{original_text}"{CSV_SEPARATOR}{CSV_SEPARATOR}{CSV_SEPARATOR}'
                 )
             else:
-                result.append(f"{index + 1}) {name}\n- {FieldUI.ORIGINAL_TEXT.value}: {original_text}\n\n")
+                result.append(f"{index + 1}) {name}\n- {FieldUI.ORIGINAL_TEXT}: {original_text}\n\n")
 
     return result
 
@@ -251,15 +251,15 @@ def create_associations1_actual_output(
         for index, suggested_item in enumerate(iterator):
             suggested_item = json.loads(suggested_item)
 
-            name = suggested_item[Field.NAME.value]
+            name = suggested_item[Field.NAME]
 
-            if Field.ORIGINAL_TEXT.value in suggested_item:
-                original_text = suggested_item[Field.ORIGINAL_TEXT.value]
+            if Field.ORIGINAL_TEXT in suggested_item:
+                original_text = suggested_item[Field.ORIGINAL_TEXT]
             else:
                 original_text = ""
 
-            source_class = suggested_item[Field.SOURCE_CLASS.value].lower()
-            target_class = suggested_item[Field.TARGET_CLASS.value].lower()
+            source_class = suggested_item[Field.SOURCE_CLASS].lower()
+            target_class = suggested_item[Field.TARGET_CLASS].lower()
 
             if is_csv_output:
                 original_text = original_text.replace('"', "'")
@@ -269,9 +269,9 @@ def create_associations1_actual_output(
             else:
                 result.append(
                     f"{index + 1}) {name}\n"
-                    f"- {FieldUI.ORIGINAL_TEXT.value}: {original_text}\n"
-                    f"- {FieldUI.SOURCE_CLASS.value}: {source_class}\n"
-                    f"- {FieldUI.TARGET_CLASS.value}: {target_class}\n"
+                    f"- {FieldUI.ORIGINAL_TEXT}: {original_text}\n"
+                    f"- {FieldUI.SOURCE_CLASS}: {source_class}\n"
+                    f"- {FieldUI.TARGET_CLASS}: {target_class}\n"
                     f"\n"
                 )
 
@@ -293,17 +293,17 @@ def generate_actual_output(
 
     test_cases = test_data[user_choice]
 
-    if user_choice == UserChoice.CLASSES.value:
+    if user_choice == UserChoice.CLASSES:
         results = create_classes_actual_output(
             llm_assistant, test_cases, user_choice, domain_description, is_csv_output
         )
 
-    elif user_choice == UserChoice.ATTRIBUTES.value:
+    elif user_choice == UserChoice.ATTRIBUTES:
         results = create_attributes_actual_output(
             llm_assistant, test_cases, user_choice, domain_description, text_filtering_variation, is_csv_output
         )
 
-    elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
+    elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS:
         results = create_associations1_actual_output(
             llm_assistant, test_cases, user_choice, domain_description, text_filtering_variation, is_csv_output
         )
@@ -321,21 +321,21 @@ def main():
     parser = argparse.ArgumentParser(description="Suggestions generator")
     parser.add_argument(
         "--user_choice",
-        choices=[UserChoice.CLASSES.value, UserChoice.ATTRIBUTES.value, UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value],
+        choices=[UserChoice.CLASSES, UserChoice.ATTRIBUTES, UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS],
         type=str,
-        default=UserChoice.CLASSES.value,
+        default=UserChoice.CLASSES,
         help="Elements to generate",
     )
     parser.add_argument("--output_format", choices=["txt", "csv"], type=str, default="csv", help="Output file format")
     parser.add_argument(
         "--filtering",
         choices=[
-            TextFilteringVariation.NONE.value,
-            TextFilteringVariation.SYNTACTIC.value,
-            TextFilteringVariation.SEMANTIC.value,
+            TextFilteringVariation.NONE,
+            TextFilteringVariation.SYNTACTIC,
+            TextFilteringVariation.SEMANTIC,
         ],
         type=str,
-        default=TextFilteringVariation.SYNTACTIC.value,
+        default=TextFilteringVariation.SYNTACTIC,
         help="Text filtering variation",
     )
     parser.add_argument(
@@ -376,7 +376,7 @@ def main():
 
             output_file_extension = ".csv" if is_csv_output else ".txt"
 
-            if user_choice == UserChoice.CLASSES.value:
+            if user_choice == UserChoice.CLASSES:
                 text_filtering_name = "-"
             else:
                 text_filtering_name = f"-{text_filtering_variation}-"

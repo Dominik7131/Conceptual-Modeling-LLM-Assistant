@@ -49,17 +49,17 @@ class LLMAssistant:
 
     def _get_text_filterer(self, text_filtering_variation):
 
-        if text_filtering_variation == TextFilteringVariation.SYNTACTIC.value:
+        if text_filtering_variation == TextFilteringVariation.SYNTACTIC:
             return self.syntactic_text_filterer
 
-        if text_filtering_variation == TextFilteringVariation.SEMANTIC.value:
+        if text_filtering_variation == TextFilteringVariation.SEMANTIC:
             return self.semantic_text_filterer
 
         raise ValueError(f"Received unexpected text filtering variation: {text_filtering_variation}")
 
     def get_relevant_texts(self, source_class, domain_description, filtering_variation):
 
-        if filtering_variation == TextFilteringVariation.NONE.value or domain_description == "":
+        if filtering_variation == TextFilteringVariation.NONE or domain_description == "":
             return domain_description
 
         text_filterer = self._get_text_filterer(filtering_variation)
@@ -85,8 +85,8 @@ class LLMAssistant:
 
         original_text_indexes = []
 
-        if Field.ORIGINAL_TEXT.value in item:
-            original_text = item[Field.ORIGINAL_TEXT.value]
+        if Field.ORIGINAL_TEXT in item:
+            original_text = item[Field.ORIGINAL_TEXT]
             original_text_indexes, _, _ = find_in_domain_description(
                 original_text=original_text, user_choice=user_choice, domain_description=domain_description
             )
@@ -100,7 +100,7 @@ class LLMAssistant:
 
         suggestion_dictionary = json.loads(json.dumps(item))
 
-        if user_choice == UserChoice.CLASSES.value:
+        if user_choice == UserChoice.CLASSES:
             if suggestion_dictionary["name"] in self.suggested_classes:
                 self.logger.info(f"Skipping duplicate class: {suggestion_dictionary['name']}")
                 return item, True
@@ -111,14 +111,14 @@ class LLMAssistant:
 
             self.suggested_classes.append(suggestion_dictionary["name"])
 
-            if Field.ORIGINAL_TEXT.value not in suggestion_dictionary:
+            if Field.ORIGINAL_TEXT not in suggestion_dictionary:
                 # Find occurencies of the class name in the domain description
-                item[Field.ORIGINAL_TEXT.value] = suggestion_dictionary["name"]
+                item[Field.ORIGINAL_TEXT] = suggestion_dictionary["name"]
 
         original_text_indexes = self._get_original_text_indexes(
             item=item, user_choice=user_choice, domain_description=domain_description
         )
-        suggestion_dictionary[Field.ORIGINAL_TEXT_INDEXES.value] = original_text_indexes
+        suggestion_dictionary[Field.ORIGINAL_TEXT_INDEXES] = original_text_indexes
 
         json_item = json.dumps(suggestion_dictionary)
         return json_item, False
@@ -168,7 +168,7 @@ class LLMAssistant:
                 conceptual_model=conceptual_model,
             )
 
-            if user_choice == UserChoice.CLASSES.value:
+            if user_choice == UserChoice.CLASSES:
                 self.suggested_classes = []
 
             for item in items_iterator:
@@ -195,7 +195,7 @@ class LLMAssistant:
         user_choice,
         domain_description,
         conceptual_model=None,
-        text_filtering_variation=TextFilteringVariation.SYNTACTIC.value,
+        text_filtering_variation=TextFilteringVariation.SYNTACTIC,
         items_count_to_suggest=5,
     ):
 
@@ -210,7 +210,7 @@ class LLMAssistant:
         self.messages = []
         self._append_default_messages(user_choice=user_choice, is_domain_description=is_domain_description)
 
-        if user_choice != UserChoice.CLASSES.value:
+        if user_choice != UserChoice.CLASSES:
             relevant_texts = self.get_relevant_texts(
                 source_class=source_class,
                 domain_description=domain_description,
@@ -247,7 +247,7 @@ class LLMAssistant:
         target_class,
         domain_description,
         field_name,
-        text_filtering_variation=TextFilteringVariation.SYNTACTIC.value,
+        text_filtering_variation=TextFilteringVariation.SYNTACTIC,
     ):
 
         source_class = source_class.strip()
@@ -292,14 +292,14 @@ class LLMAssistant:
             original_text_indexes = self._get_original_text_indexes(
                 item=item, user_choice=user_choice, domain_description=domain_description
             )
-            item_object[Field.ORIGINAL_TEXT_INDEXES.value] = original_text_indexes
+            item_object[Field.ORIGINAL_TEXT_INDEXES] = original_text_indexes
 
             json_item = json.dumps(item_object)
             return json_item
 
     def suggest_summary_plain_text(self, conceptual_model, domain_description, style):
 
-        user_choice = UserChoice.SUMMARY_PLAIN_TEXT.value
+        user_choice = UserChoice.SUMMARY_PLAIN_TEXT
 
         is_domain_description = domain_description != ""
         prompt = self.prompt_manager.create_prompt(
@@ -329,7 +329,7 @@ class LLMAssistant:
 
     def suggest_summary_descriptions(self, conceptual_model, domain_description):
 
-        user_choice = UserChoice.SUMMARY_DESCRIPTIONS.value
+        user_choice = UserChoice.SUMMARY_DESCRIPTIONS
 
         is_domain_description = domain_description != ""
         prompt = self.prompt_manager.create_prompt(

@@ -133,7 +133,7 @@ class SuggestionsEvaluator:
             test_data = json.load(file)
 
         self.expected_classes = []
-        test_cases = test_data[UserChoice.CLASSES.value]
+        test_cases = test_data[UserChoice.CLASSES]
 
         for test_case in test_cases:
             self.expected_classes.append(test_case["class"].replace(" ", "-").lower())
@@ -170,7 +170,7 @@ class SuggestionsEvaluator:
             test_data = json.load(file)
 
         self.expected_associations = []
-        test_cases = test_data[UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value]
+        test_cases = test_data[UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS]
 
         for test_case in test_cases:
             expected_output = test_case["expected_output"]
@@ -191,7 +191,7 @@ class SuggestionsEvaluator:
         if matched_element == "" or matched_element == "*":
             return
 
-        if matched_user_choice == UserChoice.CLASSES.value:
+        if matched_user_choice == UserChoice.CLASSES:
             checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
                 self.checked_classes_strict,
                 self.checked_classes_construct,
@@ -200,7 +200,7 @@ class SuggestionsEvaluator:
             )
             expected_elements = self.expected_classes
 
-        elif matched_user_choice == UserChoice.ATTRIBUTES.value:
+        elif matched_user_choice == UserChoice.ATTRIBUTES:
             checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
                 self.checked_attributes_strict,
                 self.checked_attributes_construct,
@@ -209,7 +209,7 @@ class SuggestionsEvaluator:
             )
             expected_elements = self.expected_attributes
 
-        elif matched_user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
+        elif matched_user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS:
             checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
                 self.checked_associations_strict,
                 self.checked_associations_construct,
@@ -243,7 +243,7 @@ class SuggestionsEvaluator:
             if is_isa:
                 element = element[1:]
 
-            if user_choice == UserChoice.CLASSES.value or matched_user_choice == UserChoice.CLASSES.value:
+            if user_choice == UserChoice.CLASSES or matched_user_choice == UserChoice.CLASSES:
                 matched_element_id = element.replace(" ", "-").lower()
             else:
                 if is_isa:
@@ -256,9 +256,7 @@ class SuggestionsEvaluator:
                 # However, class does not have source class in its ID
                 # so when class matches some attribute and association
                 # we need to remove this source class from ID
-                if (
-                    user_choice == UserChoice.CLASSES.value and matched_user_choice != UserChoice.CLASSES.value
-                ) or is_isa:
+                if (user_choice == UserChoice.CLASSES and matched_user_choice != UserChoice.CLASSES) or is_isa:
                     expected_element = expected_element.split(";")[0]
 
                 if expected_element != matched_element_id:
@@ -340,7 +338,7 @@ class SuggestionsEvaluator:
 
     def compute_precision(self, user_choice, text_index, matched_class, matched_attribute, matched_association):
 
-        if user_choice == UserChoice.CLASSES.value:
+        if user_choice == UserChoice.CLASSES:
             precision_elements_strict, precision_elements_construct, precision_elements_isa, precision_elements_list = (
                 self.precision_classes_strict,
                 self.precision_classes_construct,
@@ -348,7 +346,7 @@ class SuggestionsEvaluator:
                 self.precision_classes_list,
             )
 
-        elif user_choice == UserChoice.ATTRIBUTES.value:
+        elif user_choice == UserChoice.ATTRIBUTES:
             precision_elements_strict, precision_elements_construct, precision_elements_isa, precision_elements_list = (
                 self.precision_attributes_strict,
                 self.precision_attributes_construct,
@@ -356,7 +354,7 @@ class SuggestionsEvaluator:
                 self.precision_attributes_list,
             )
 
-        elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
+        elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS:
             precision_elements_strict, precision_elements_construct, precision_elements_isa, precision_elements_list = (
                 self.precision_associations_strict,
                 self.precision_associations_construct,
@@ -383,17 +381,17 @@ class SuggestionsEvaluator:
         is_strict_association = not is_association_list and not is_association_isa and matched_association != ""
 
         is_not_construct = (
-            (user_choice != UserChoice.CLASSES.value and is_strict_class)
-            or (user_choice != UserChoice.ATTRIBUTES.value and is_strict_attribute)
-            or (user_choice != UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value and is_strict_association)
+            (user_choice != UserChoice.CLASSES and is_strict_class)
+            or (user_choice != UserChoice.ATTRIBUTES and is_strict_attribute)
+            or (user_choice != UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS and is_strict_association)
         )
 
         is_isa = is_not_construct and (is_class_isa or is_attribute_isa or is_association_isa)
 
         is_strict = (
-            (user_choice == UserChoice.CLASSES.value and is_strict_class)
-            or (user_choice == UserChoice.ATTRIBUTES.value and is_strict_attribute)
-            or (user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value and is_strict_association)
+            (user_choice == UserChoice.CLASSES and is_strict_class)
+            or (user_choice == UserChoice.ATTRIBUTES and is_strict_attribute)
+            or (user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS and is_strict_association)
         )
 
         if is_strict:
@@ -433,21 +431,19 @@ class SuggestionsEvaluator:
                     continue
 
                 self.compute_precision(
-                    UserChoice.CLASSES.value, text_index, matched_class, matched_attribute, matched_association
+                    UserChoice.CLASSES, text_index, matched_class, matched_attribute, matched_association
                 )
 
                 # Check if suggested class matches some expected class
-                self.check_suggestion(UserChoice.CLASSES.value, UserChoice.CLASSES.value, matched_class, evaluated_path)
+                self.check_suggestion(UserChoice.CLASSES, UserChoice.CLASSES, matched_class, evaluated_path)
 
                 # Check if suggested class matches some expected attribute
-                self.check_suggestion(
-                    UserChoice.CLASSES.value, UserChoice.ATTRIBUTES.value, matched_attribute, evaluated_path
-                )
+                self.check_suggestion(UserChoice.CLASSES, UserChoice.ATTRIBUTES, matched_attribute, evaluated_path)
 
                 # Check if suggested class matches some expected association
                 self.check_suggestion(
-                    UserChoice.CLASSES.value,
-                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+                    UserChoice.CLASSES,
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS,
                     matched_association,
                     evaluated_path,
                 )
@@ -472,13 +468,13 @@ class SuggestionsEvaluator:
                     continue
 
                 self.compute_precision(
-                    UserChoice.ATTRIBUTES.value, text_index, matched_class, matched_attribute, matched_association
+                    UserChoice.ATTRIBUTES, text_index, matched_class, matched_attribute, matched_association
                 )
 
                 # Check if suggested attribute matches some expected class
                 self.check_suggestion(
-                    UserChoice.ATTRIBUTES.value,
-                    UserChoice.CLASSES.value,
+                    UserChoice.ATTRIBUTES,
+                    UserChoice.CLASSES,
                     matched_class,
                     evaluated_path,
                     source_class=source_class,
@@ -486,8 +482,8 @@ class SuggestionsEvaluator:
 
                 # Check if suggested attribute matches some expected attribute
                 self.check_suggestion(
-                    UserChoice.ATTRIBUTES.value,
-                    UserChoice.ATTRIBUTES.value,
+                    UserChoice.ATTRIBUTES,
+                    UserChoice.ATTRIBUTES,
                     matched_attribute,
                     evaluated_path,
                     source_class=source_class,
@@ -495,8 +491,8 @@ class SuggestionsEvaluator:
 
                 # Check if suggested attribute matches some expected association
                 self.check_suggestion(
-                    UserChoice.ATTRIBUTES.value,
-                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+                    UserChoice.ATTRIBUTES,
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS,
                     matched_association,
                     evaluated_path,
                     source_class=source_class,
@@ -522,7 +518,7 @@ class SuggestionsEvaluator:
                     continue
 
                 self.compute_precision(
-                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS,
                     text_index,
                     matched_class,
                     matched_attribute,
@@ -531,8 +527,8 @@ class SuggestionsEvaluator:
 
                 # Check if suggested association matches some expected class
                 self.check_suggestion(
-                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
-                    UserChoice.CLASSES.value,
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS,
+                    UserChoice.CLASSES,
                     matched_class,
                     evaluated_path,
                     source_class=inputed_class,
@@ -540,8 +536,8 @@ class SuggestionsEvaluator:
 
                 # Check if suggested association matches some expected attribute
                 self.check_suggestion(
-                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
-                    UserChoice.ATTRIBUTES.value,
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS,
+                    UserChoice.ATTRIBUTES,
                     matched_attribute,
                     evaluated_path,
                     source_class=inputed_class,
@@ -549,8 +545,8 @@ class SuggestionsEvaluator:
 
                 # Check if suggested association matches some expected association
                 self.check_suggestion(
-                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
-                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value,
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS,
+                    UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS,
                     matched_association,
                     evaluated_path,
                     source_class=inputed_class,
@@ -558,13 +554,13 @@ class SuggestionsEvaluator:
 
     def check_file(self, path, user_choice):
 
-        if IS_SKIP_CLASS_FILES and user_choice == UserChoice.CLASSES.value:
+        if IS_SKIP_CLASS_FILES and user_choice == UserChoice.CLASSES:
             return True
 
-        if IS_SKIP_ATTRIBUTE_FILES and user_choice == UserChoice.ATTRIBUTES.value:
+        if IS_SKIP_ATTRIBUTE_FILES and user_choice == UserChoice.ATTRIBUTES:
             return True
 
-        if IS_SKIP_ASSOCIATION_FILES and user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
+        if IS_SKIP_ASSOCIATION_FILES and user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS:
             return True
 
         if not os.path.isfile(path):
@@ -574,13 +570,13 @@ class SuggestionsEvaluator:
 
     def compute_recall_wrapper(self, text_index):
 
-        self.compute_recall(UserChoice.CLASSES.value, text_index)
-        self.compute_recall(UserChoice.ATTRIBUTES.value, text_index)
-        self.compute_recall(UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value, text_index)
+        self.compute_recall(UserChoice.CLASSES, text_index)
+        self.compute_recall(UserChoice.ATTRIBUTES, text_index)
+        self.compute_recall(UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS, text_index)
 
     def compute_recall(self, user_choice, text_index):
 
-        if user_choice == UserChoice.CLASSES.value:
+        if user_choice == UserChoice.CLASSES:
             checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
                 self.checked_classes_strict,
                 self.checked_classes_construct,
@@ -595,7 +591,7 @@ class SuggestionsEvaluator:
                 self.recall_classes_max,
             )
 
-        elif user_choice == UserChoice.ATTRIBUTES.value:
+        elif user_choice == UserChoice.ATTRIBUTES:
             checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
                 self.checked_attributes_strict,
                 self.checked_attributes_construct,
@@ -610,7 +606,7 @@ class SuggestionsEvaluator:
                 self.recall_attributes_max,
             )
 
-        elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value:
+        elif user_choice == UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS:
             checked_element_strict, checked_element_construct, checked_element_isa, checked_element_list = (
                 self.checked_associations_strict,
                 self.checked_associations_construct,
@@ -961,12 +957,12 @@ def main():
     parser.add_argument(
         "--filtering",
         choices=[
-            TextFilteringVariation.NONE.value,
-            TextFilteringVariation.SYNTACTIC.value,
-            TextFilteringVariation.SEMANTIC.value,
+            TextFilteringVariation.NONE,
+            TextFilteringVariation.SYNTACTIC,
+            TextFilteringVariation.SEMANTIC,
         ],
         type=str,
-        default=TextFilteringVariation.SYNTACTIC.value,
+        default=TextFilteringVariation.SYNTACTIC,
         help="Text filtering variation",
     )
     parser.add_argument("--dir", type=str, default="", help="The directory name with the data to evaluate")
@@ -985,35 +981,35 @@ def main():
             classes_expected_suggestions_path = os.path.join(
                 DOMAIN_MODELING_DIRECTORY_PATH,
                 domain_model,
-                f"{UserChoice.CLASSES.value}-expected-suggestions-0{file_index}.json",
+                f"{UserChoice.CLASSES}-expected-suggestions-0{file_index}.json",
             )
             attributes_expected_suggestions_path = os.path.join(
                 DOMAIN_MODELING_DIRECTORY_PATH,
                 domain_model,
-                f"{UserChoice.ATTRIBUTES.value}-expected-suggestions-0{file_index}.json",
+                f"{UserChoice.ATTRIBUTES}-expected-suggestions-0{file_index}.json",
             )
             associations_expected_suggestions_path = os.path.join(
                 DOMAIN_MODELING_DIRECTORY_PATH,
                 domain_model,
-                f"{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value}-expected-suggestions-0{file_index}.json",
+                f"{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS}-expected-suggestions-0{file_index}.json",
             )
 
             classes_evaluated_path = os.path.join(
-                manual_evaluation_dir_path, f"{domain_model}-{UserChoice.CLASSES.value}-actual-0{file_index}.csv"
+                manual_evaluation_dir_path, f"{domain_model}-{UserChoice.CLASSES}-actual-0{file_index}.csv"
             )
             attributes_evaluated_path = os.path.join(
                 manual_evaluation_dir_path,
-                f"{domain_model}-{UserChoice.ATTRIBUTES.value}-{args.filtering}-actual-0{file_index}.csv",
+                f"{domain_model}-{UserChoice.ATTRIBUTES}-{args.filtering}-actual-0{file_index}.csv",
             )
             associations_evaluated_path = os.path.join(
                 manual_evaluation_dir_path,
-                f"{domain_model}-{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value}-{args.filtering}-actual-0{file_index}.csv",
+                f"{domain_model}-{UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS}-{args.filtering}-actual-0{file_index}.csv",
             )
 
-            is_file = evaluator.check_file(classes_evaluated_path, UserChoice.CLASSES.value)
-            is_file = is_file and evaluator.check_file(attributes_evaluated_path, UserChoice.ATTRIBUTES.value)
+            is_file = evaluator.check_file(classes_evaluated_path, UserChoice.CLASSES)
+            is_file = is_file and evaluator.check_file(attributes_evaluated_path, UserChoice.ATTRIBUTES)
             is_file = is_file and evaluator.check_file(
-                associations_evaluated_path, UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS.value
+                associations_evaluated_path, UserChoice.ASSOCIATIONS_ONE_KNOWN_CLASS
             )
 
             if not is_file:
