@@ -57,7 +57,7 @@ To use any of the backend scripts:
     - the `--port` argument overrides the `API_PORT` variable
     - the interactive API documentation is served at `/docs/swagger`, the OpenAPI schema at `/docs/openapi.json`
     - if you are using our frontend, then make sure that it is sending requests to the corresponding port which can be set in the `REACT_APP_BASE_URL` variable, see the [frontend README](../frontend/conceptual-model-editor-assistant/README.md)
-    - if you encounter some error, check `logs` directory
+    - if you encounter some error, check `logs` directory: each run writes one `.jsonl` file with one JSON object per line (`timestamp` in UTC, `level`, `logger`, `message`)
 
 
 <br/>
